@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classless JSON Form</title>
+</head>
+
+<body>
+  <main></main>
+  <pre id="out" hidden></pre>
+
+  <script src="schema.js"></script>
+  <script src="cjf.js"></script>
+  <script>
+    CJF.render(document.querySelector('main'), modelSchema, viewSchema, data, {
+      onSubmit: function (values) {
+        var out = document.getElementById('out');
+        out.hidden = false;
+        out.textContent = JSON.stringify(values, null, 2);
+      }
+    });
+  </script>
+</body>
+
+</html>
