@@ -126,7 +126,7 @@
     M = model; D = data; R = root;
     const title = view.forms[0].title;
     const nav = view.forms.map((f, i) => `<li><a href="#" data-i="${i}">${esc(f.title)}</a></li>`).join('');
-    root.innerHTML = `<header><button id="menu" aria-label="menu">☰</button><h1 id="title">${esc(title)}</h1><nav id="nav"><ul>${nav}</ul></nav></header>` +
+    root.innerHTML = `<header><button id="menu">☰</button><h1 id="title">${esc(title)}</h1><nav id="nav"><ul>${nav}</ul></nav></header>` +
       view.forms.map(formHTML).join('');
     d.title = view.title;
 
