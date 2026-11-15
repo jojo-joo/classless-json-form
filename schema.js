@@ -29,37 +29,44 @@ const modelSchema = {
 };
 
 const viewSchema = {
-  forms: [{
-    title: "Forms Example",
-    children: [
-      { label: "Name", bind: "name" },
-      { label: "Age", bind: "age" },
-      { label: "Score", bind: "score" },
-      { label: "Plan", bind: "plan" },
-      { label: "Tags", bind: "tags" },
-      { label: "Active", bind: "active" },
-      {
-        label: "Formats",
-        children: [
-          { label: "Date time", bind: "dateTime" },
-          { label: "Date", bind: "date" },
-          { label: "Time", bind: "time" },
-          { label: "Duration", bind: "duration" },
-          { label: "Email", bind: "email" },
-          { label: "Hostname", bind: "hostname" },
-          { label: "IPv4", bind: "ipv4" },
-          { label: "IPv6", bind: "ipv6" },
-          { label: "URI", bind: "uri" },
-          { label: "URI reference", bind: "uriReference" },
-          { label: "UUID", bind: "uuid" }
-        ]
-      }
-    ],
-    buttons: [
-      { type: "reset", label: "Reset" },
-      { type: "submit", label: "Save" }
-    ]
-  }]
+  title: "Forms Example",
+  forms: [
+    {
+      title: "Account",
+      children: [
+        { label: "Name", bind: "name" },
+        { label: "Age", bind: "age" },
+        { label: "Score", bind: "score" },
+        { label: "Plan", bind: "plan" },
+        { label: "Tags", bind: "tags" },
+        { label: "Active", bind: "active" }
+      ],
+      buttons: [
+        { type: "reset", label: "Reset" },
+        { type: "submit", label: "Save" }
+      ]
+    },
+    {
+      title: "Formats",
+      children: [
+        { label: "Date time", bind: "dateTime" },
+        { label: "Date", bind: "date" },
+        { label: "Time", bind: "time" },
+        { label: "Duration", bind: "duration" },
+        { label: "Email", bind: "email" },
+        { label: "Hostname", bind: "hostname" },
+        { label: "IPv4", bind: "ipv4" },
+        { label: "IPv6", bind: "ipv6" },
+        { label: "URI", bind: "uri" },
+        { label: "URI reference", bind: "uriReference" },
+        { label: "UUID", bind: "uuid" }
+      ],
+      buttons: [
+        { type: "reset", label: "Reset" },
+        { type: "submit", label: "Save" }
+      ]
+    }
+  ]
 };
 
 const data = {

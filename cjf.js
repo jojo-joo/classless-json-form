@@ -106,12 +106,11 @@
   };
 
   const formHTML = (f, i) =>
-    `<form id="cjf-form-${i}">${nodes(f.children || [])}${actions(f.buttons)}</form>`;
+    `<form id="cjf-form-${i}"${i ? ' hidden' : ''}>${nodes(f.children || [])}${actions(f.buttons)}</form>`;
 
   const collect = form => {
     const out = {};
     for (const el of form.querySelectorAll('[name]')) {
-      if (el.disabled) continue;
       const p = el.name;
       if (el.type === 'checkbox') set(out, p, el.checked);
       else if (el.type === 'number') {
@@ -124,13 +123,29 @@
   const render = (root, model, view, data, options = {}) => {
     M = model; D = data;
     const title = view.forms[0].title;
-    root.innerHTML = `<header><h1>${esc(title)}</h1></header>` + view.forms.map(formHTML).join('');
-    d.title = title;
+    const nav = view.forms.map((f, i) => `<button data-i="${i}">${esc(f.title)}</button>`).join('');
+    root.innerHTML = `<header><button id="cjf-menu" aria-label="menu">☰</button><h1 id="cjf-title">${esc(title)}</h1><nav id="cjf-nav">${nav}</nav></header>` +
+      view.forms.map(formHTML).join('');
+    d.title = view.title;
+
+    const list = root.querySelector('#cjf-nav');
+    root.querySelector('#cjf-menu').onclick = () => list.classList.toggle('open');
+    list.onclick = e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const i = +b.dataset.i;
+      root.querySelectorAll('form').forEach((f, j) => f.hidden = i !== j);
+      root.querySelector('#cjf-title').textContent = view.forms[i].title;
+      list.classList.remove('open');
+    };
+
     if (!root.__cjf) {
       root.__cjf = 1;
       root.addEventListener('submit', e => {
         e.preventDefault();
-        options.onSubmit && options.onSubmit(collect(e.target), e.target);
+        const out = {};
+        root.querySelectorAll('form').forEach(f => Object.assign(out, collect(f)));
+        options.onSubmit && options.onSubmit(out, e.target);
       });
     }
     return root;
