@@ -13,9 +13,10 @@
     fieldset{border:1px solid #8884;border-radius:8px;padding:.6em 1em;margin:0 0 1em}
     legend{font-weight:600;padding:0 .4em}
     legend[data-req]::after,label[data-req]::after{content:" *";color:#c33}
-    row{display:grid;grid-template-columns:1fr 2fr;gap:12px;align-items:center;margin:.45em 0}
+    row{display:grid;grid-template-columns:1fr 2fr;gap:12px;align-items:center;min-height:2.75rem;margin:.45em 0;--pico-form-element-spacing-vertical:.4em}
     row>label{text-align:right}
     row>label,row>input,row>select{min-width:0}
+    row>input:not([type=checkbox]),row>select{margin:0}
     input,select{font:inherit;padding:.4em .5em;box-sizing:border-box;width:100%}
     input[type=checkbox]{width:1.25rem;height:1.25rem;margin:0;justify-self:start}
     [data-actions]{display:flex;gap:.5em;margin-top:1em}
