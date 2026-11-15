@@ -128,15 +128,16 @@
       view.forms.map(formHTML).join('');
     d.title = view.title;
 
-    const list = root.querySelector('#cjf-nav');
-    root.querySelector('#cjf-menu').onclick = () => list.classList.toggle('open');
+    const q = s => root.querySelector(s);
+    const list = q('#cjf-nav');
+    q('#cjf-menu').onclick = () => list.classList.toggle('open');
     list.onclick = e => {
       const a = e.target.closest('a');
       if (!a) return;
       e.preventDefault();
       const i = +a.dataset.i;
       root.querySelectorAll('form').forEach((f, j) => f.hidden = i !== j);
-      root.querySelector('#cjf-title').textContent = view.forms[i].title;
+      q('#cjf-title').textContent = view.forms[i].title;
       list.classList.remove('open');
     };
 
