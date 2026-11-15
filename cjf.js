@@ -88,8 +88,10 @@
   const nodes = list => {
     let h = '';
     for (const n of list) {
-      if (n.children) {
-        h += `<fieldset>${n.label ? `<legend>${esc(n.label)}</legend>` : ''}${nodes(n.children)}</fieldset>`;
+      if (n.group) {
+        h += `<fieldset>${n.label ? `<legend>${esc(n.label)}</legend>` : ''}${nodes(n.group)}</fieldset>`;
+      } else if (n.accordion) {
+        h += `<details><summary>${esc(n.label || '')}</summary>${nodes(n.accordion)}</details>`;
       } else if (n.bind) {
         h += fieldHTML(n);
       }
@@ -108,7 +110,7 @@
   };
 
   const formHTML = (f, i) =>
-    `<form id="form-${i}" data-layout="${f.layout || 'aligned'}"${i ? ' hidden' : ''}>${nodes(f.children || [])}${actions(f.buttons)}</form>`;
+    `<form id="form-${i}" data-layout="${f.layout || 'aligned'}"${i ? ' hidden' : ''}>${nodes(f.group || [])}${actions(f.buttons)}</form>`;
 
   const collect = form => {
     const out = {};
