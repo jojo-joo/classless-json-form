@@ -33,9 +33,12 @@
 
   const fieldAt = p => {
     const a = p.split('.');
-    let s = M;
-    for (const k of a) s = s.items || s.properties[k];
-    return s;
+    let s = M, r = false;
+    for (const k of a) {
+      if (s.items) { r = false; s = s.items; }
+      else { r = !!(s.required && s.required.includes(k)); s = s.properties[k]; }
+    }
+    return [s, r];
   };
 
   const inputHTML = (s, p, id) => {
@@ -65,10 +68,10 @@
   const ctrl = (s, p, id) => s.enum ? selectHTML(s, p, id) : inputHTML(s, p, id);
 
   const fieldHTML = n => {
-    const p = n.bind, s = fieldAt(p);
+    const p = n.bind, [s, r] = fieldAt(p);
     if (s.items) {
       const arr = get(D, p) || [];
-      let h = `<fieldset><legend>${esc(n.label || '')}</legend>`;
+      let h = `<fieldset><legend${r ? ' data-req' : ''}>${esc(n.label || '')}</legend>`;
       for (let i = 0; i < arr.length; i++) {
         const q = p + '.' + i, id = `cjf-${q.replace(/[^\w-]/g, '-')}`;
         h += `<row><label for="${id}">${i + 1}</label>${ctrl(s.items, q, id)}</row>`;
@@ -76,7 +79,7 @@
       return `${h}</fieldset>`;
     }
     const id = `cjf-${p.replace(/[^\w-]/g, '-')}`;
-    const lab = `<label for="${id}">${esc(n.label || '')}</label>`;
+    const lab = `<label${r ? ' data-req' : ''} for="${id}">${esc(n.label || '')}</label>`;
     return `<row>${lab}${ctrl(s, p, id)}</row>`;
   };
 

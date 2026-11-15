@@ -12,6 +12,7 @@
     h2{font-size:1.35em;margin:.2em 0 1em}
     fieldset{border:1px solid #8884;border-radius:8px;padding:.6em 1em;margin:0 0 1em}
     legend{font-weight:600;padding:0 .4em}
+    legend[data-req]::after,label[data-req]::after{content:" *";color:#c33}
     row{display:grid;grid-template-columns:1fr 2fr;gap:12px;align-items:center;margin:.45em 0}
     row>label{text-align:right}
     row>label,row>input,row>select{min-width:0}
