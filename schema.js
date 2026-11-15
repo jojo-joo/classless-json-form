@@ -33,6 +33,7 @@ const viewSchema = {
   forms: [
     {
       title: "Account",
+      layout: "stacked",
       children: [
         { label: "Name", bind: "name" },
         { label: "Age", bind: "age" },

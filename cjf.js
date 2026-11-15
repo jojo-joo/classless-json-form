@@ -108,7 +108,7 @@
   };
 
   const formHTML = (f, i) =>
-    `<form id="form-${i}"${i ? ' hidden' : ''}>${nodes(f.children || [])}${actions(f.buttons)}</form>`;
+    `<form id="form-${i}" data-layout="${f.layout || 'aligned'}"${i ? ' hidden' : ''}>${nodes(f.children || [])}${actions(f.buttons)}</form>`;
 
   const collect = form => {
     const out = {};

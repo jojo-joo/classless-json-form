@@ -19,6 +19,8 @@
     #nav a{display:block;padding:12px 32px;color:inherit;text-decoration:none}
     #nav a:hover{background:var(--pico-secondary-background,ButtonFace)}
     form[hidden]{display:none}
+    form[data-layout=stacked] row{display:block}
+    form[data-layout=stacked] row>label{display:block;text-align:left;margin-bottom:4px}
     fieldset{border:1px solid #8884;border-radius:8px;padding:.6em 1em;margin:0 0 1em}
     legend{font-weight:600;padding:0 .4em}
     legend[data-req]::after,label[data-req]::after{content:" *";color:#c33}
