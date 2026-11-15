@@ -73,7 +73,7 @@
     const p = n.bind, [s, r] = fieldAt(p);
     if (s.items) {
       const arr = get(D, p) || [];
-      let h = `<fieldset><legend${r ? ' data-req' : ''}>${esc(n.label || '')}</legend>`;
+      let h = `<fieldset><legend${r ? ' data-req' : ''}>${esc(n.title || '')}</legend>`;
       for (let i = 0; i < arr.length; i++) {
         const q = p + '.' + i, id = q.replace(/[^\w-]/g, '-');
         h += `<row><label for="${id}">${i + 1}</label>${ctrl(s.items, q, id)}</row>`;
@@ -81,17 +81,17 @@
       return `${h}</fieldset>`;
     }
     const id = p.replace(/[^\w-]/g, '-');
-    const lab = `<label${r ? ' data-req' : ''} for="${id}">${esc(n.label || '')}</label>`;
+    const lab = `<label${r ? ' data-req' : ''} for="${id}">${esc(n.title || '')}</label>`;
     return `<row>${lab}${ctrl(s, p, id)}</row>`;
   };
 
   const nodes = list => {
     let h = '';
     for (const n of list) {
-      if (n.group) {
-        h += `<fieldset>${n.label ? `<legend>${esc(n.label)}</legend>` : ''}${nodes(n.group)}</fieldset>`;
-      } else if (n.accordion) {
-        h += `<details><summary>${esc(n.label || '')}</summary>${nodes(n.accordion)}</details>`;
+      if (n.elements) {
+        h += n.type === 'accordion'
+          ? `<details><summary>${esc(n.title || '')}</summary>${nodes(n.elements)}</details>`
+          : nodes(n.elements);
       } else if (n.bind) {
         h += fieldHTML(n);
       }
@@ -104,13 +104,13 @@
     let h = '<div data-actions>';
     for (const b of list) {
       const t = b.type === 'reset' ? 'reset' : 'submit';
-      h += `<input type="${t}" value="${esc(b.label || (t === 'reset' ? 'Reset' : 'Save'))}">`;
+      h += `<input type="${t}" value="${esc(b.title || (t === 'reset' ? 'Reset' : 'Save'))}">`;
     }
     return `${h}</div>`;
   };
 
   const formHTML = (f, i) =>
-    `<form id="form-${i}" data-layout="${f.layout || 'aligned'}"${i ? ' hidden' : ''}>${nodes(f.group || [])}${actions(f.buttons)}</form>`;
+    `<form id="form-${i}" data-layout="${f.type.slice(5)}"${i ? ' hidden' : ''}>${nodes(f.elements)}${actions(f.buttons)}</form>`;
 
   const collect = form => {
     const out = {};

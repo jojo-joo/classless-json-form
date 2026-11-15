@@ -65,24 +65,24 @@ const modelSchema = {
     info: {
       type: "object",
       properties: {
-        device_id: { type: "string" },
-        product_name: { type: "string" },
-        model_name: { type: "string" },
-        hardware_version: { type: "string" },
-        firmware_version: { type: "string" },
-        api_version: { type: "string" },
-        up_time: { type: "string" },
-        boot_count: { type: "number" },
-        restart_reason: { type: "string" },
-        ap_rssi: { type: "string" },
-        mac_address: { type: "string" },
-        ip_address: { type: "string" },
-        gateway_ip: { type: "string" },
-        subnet_mask: { type: "string" },
-        main_dns: { type: "string" },
-        backup_dns: { type: "string" },
-        mqtt_client_id: { type: "string" },
-        mqtt_topic: { type: "string" }
+        device_id: { type: "string", "readOnly": true},
+        product_name: { type: "string", "readOnly": true },
+        model_name: { type: "string", "readOnly": true },
+        hardware_version: { type: "string", "readOnly": true },
+        firmware_version: { type: "string", "readOnly": true },
+        api_version: { type: "string", "readOnly": true },
+        up_time: { type: "string", "readOnly": true },
+        boot_count: { type: "number", "readOnly": true },
+        restart_reason: { type: "string", "readOnly": true },
+        ap_rssi: { type: "string", "readOnly": true },
+        mac_address: { type: "string", "readOnly": true },
+        ip_address: { type: "string", "readOnly": true },
+        gateway_ip: { type: "string", "readOnly": true },
+        subnet_mask: { type: "string", "readOnly": true },
+        main_dns: { type: "string", "readOnly": true },
+        backup_dns: { type: "string", "readOnly": true },
+        mqtt_client_id: { type: "string", "readOnly": true },
+        mqtt_topic: { type: "string", "readOnly": true }
       }
     },
     system: {
@@ -101,122 +101,113 @@ const viewSchema = {
   forms: [
     {
       title: "Status",
-      layout: "stacked",
-      group: [
-        { label: "Device ID", bind: "status.device_id" },
-        { label: "Date time", bind: "status.date_time" },
-        { label: "Online", bind: "status.online" }
+      type: "form-aligned",
+      elements: [
+        { title: "Device ID", bind: "status.device_id" },
+        { title: "Date time", bind: "status.date_time" },
+        { title: "Online", bind: "status.online" }
       ],
       buttons: [
-        { type: "reset", label: "Reset" },
-        { type: "submit", label: "Save" }
+        { type: "reset", title: "Reset" },
+        { type: "submit", title: "Save" }
       ]
     },
     {
       title: "Config",
-      group: [
+      type: "form-aligned",
+      elements: [
         {
-          label: "WiFi",
-          accordion: [
-            { label: "SSID", bind: "config.wifi.ssid" },
-            { label: "Password", bind: "config.wifi.password" },
-            { label: "BSSID", bind: "config.wifi.bssid" },
-            { label: "Auto Profile", bind: "config.wifi.auto_prof" },
-            { label: "Max Reconnects", bind: "config.wifi.max_reconnects" },
-            { label: "Enable WiFi", bind: "config.wifi.enable" },
-            { label: "DHCP", bind: "config.wifi.dhcp" },
-            { label: "Static IP", bind: "config.wifi.static_ip" },
-            { label: "Gateway", bind: "config.wifi.gateway" },
-            { label: "Subnet", bind: "config.wifi.subnet" },
-            { label: "Main DNS", bind: "config.wifi.dns" }
+          title: "WiFi",
+          type:"accordion",
+          elements: [
+            { title: "SSID", bind: "config.wifi.ssid" },
+            { title: "Password", bind: "config.wifi.password" },
+            { title: "BSSID", bind: "config.wifi.bssid" },
+            { title: "Auto Profile", bind: "config.wifi.auto_prof" },
+            { title: "Max Reconnects", bind: "config.wifi.max_reconnects" },
+            { title: "Enable WiFi", bind: "config.wifi.enable" },
+            { title: "DHCP", bind: "config.wifi.dhcp" },
+            { title: "Static IP", bind: "config.wifi.static_ip" },
+            { title: "Gateway", bind: "config.wifi.gateway" },
+            { title: "Subnet", bind: "config.wifi.subnet" },
+            { title: "Main DNS", bind: "config.wifi.dns" }
           ]
         },
         {
-          label: "General",
-          accordion: [
-            { label: "Project", bind: "config.general.project" },
-            { label: "Group", bind: "config.general.group" },
-            { label: "Telemetry Period", bind: "config.general.tele_period" },
-            { label: "NTP Server", bind: "config.general.ntp" },
-            { label: "DNS Server", bind: "config.general.dns" },
-            { label: "Physical Operation", bind: "config.general.physical_operation" },
-            { label: "Restore State", bind: "config.general.restore_state" },
-            { label: "Web UI Username", bind: "config.general.webui_username" },
-            { label: "Web UI Password", bind: "config.general.webui_password" },
-            { label: "Auto Reboot", bind: "config.general.auto_reboot" }
+          title: "General",
+          type:"accordion",
+          elements: [
+            { title: "Project", bind: "config.general.project" },
+            { title: "Group", bind: "config.general.group" },
+            { title: "Telemetry Period", bind: "config.general.tele_period" },
+            { title: "NTP Server", bind: "config.general.ntp" },
+            { title: "DNS Server", bind: "config.general.dns" },
+            { title: "Physical Operation", bind: "config.general.physical_operation" },
+            { title: "Restore State", bind: "config.general.restore_state" },
+            { title: "Web UI Username", bind: "config.general.webui_username" },
+            { title: "Web UI Password", bind: "config.general.webui_password" },
+            { title: "Auto Reboot", bind: "config.general.auto_reboot" }
           ]
         },
         {
-          label: "MQTT",
-          accordion: [
-            { label: "Broker", bind: "config.mqtt.broker" },
-            { label: "Port", bind: "config.mqtt.port" },
-            { label: "Username", bind: "config.mqtt.username" },
-            { label: "Password", bind: "config.mqtt.password" },
-            { label: "Version 5", bind: "config.mqtt.v5" },
-            { label: "Clean Session", bind: "config.mqtt.clean" },
-            { label: "Auto Topic", bind: "config.mqtt.auto_topic" },
-            { label: "Telemetry Topic", bind: "config.mqtt.topic" }
+          title: "MQTT",
+          type:"accordion",
+          elements: [
+            { title: "Broker", bind: "config.mqtt.broker" },
+            { title: "Port", bind: "config.mqtt.port" },
+            { title: "Username", bind: "config.mqtt.username" },
+            { title: "Password", bind: "config.mqtt.password" },
+            { title: "Version 5", bind: "config.mqtt.v5" },
+            { title: "Clean Session", bind: "config.mqtt.clean" },
+            { title: "Auto Topic", bind: "config.mqtt.auto_topic" },
+            { title: "Telemetry Topic", bind: "config.mqtt.topic" }
           ]
         }
       ],
       buttons: [
-        { type: "reset", label: "Reset" },
-        { type: "submit", label: "Save" }
+        { type: "reset", title: "Reset" },
+        { type: "submit", title: "Save" }
       ]
     },
     {
       title: "Info",
-      group: [
-        {
-          label: "Device",
-          group: [
-            { label: "Device ID", bind: "info.device_id" },
-            { label: "Product Name", bind: "info.product_name" },
-            { label: "Model Name", bind: "info.model_name" },
-            { label: "Hardware Version", bind: "info.hardware_version" },
-            { label: "Firmware Version", bind: "info.firmware_version" },
-            { label: "API Version", bind: "info.api_version" },
-            { label: "Up Time", bind: "info.up_time" },
-            { label: "Boot Count", bind: "info.boot_count" },
-            { label: "Restart Reason", bind: "info.restart_reason" },
-            { label: "AP RSSI", bind: "info.ap_rssi" },
-            { label: "MAC Address", bind: "info.mac_address" }
-          ]
-        },
-        {
-          label: "Network",
-          group: [
-            { label: "IP Address", bind: "info.ip_address" },
-            { label: "Gateway IP", bind: "info.gateway_ip" },
-            { label: "Subnet Mask", bind: "info.subnet_mask" },
-            { label: "Main DNS", bind: "info.main_dns" },
-            { label: "Backup DNS", bind: "info.backup_dns" }
-          ]
-        },
-        {
-          label: "MQTT",
-          group: [
-            { label: "Client ID", bind: "info.mqtt_client_id" },
-            { label: "Telemetry Topic", bind: "info.mqtt_topic" }
-          ]
-        }
+      type: "form-aligned",
+      elements: [
+        { title: "Device ID", bind: "info.device_id" },
+        { title: "Product Name", bind: "info.product_name" },
+        { title: "Model Name", bind: "info.model_name" },
+        { title: "Hardware Version", bind: "info.hardware_version" },
+        { title: "Firmware Version", bind: "info.firmware_version" },
+        { title: "API Version", bind: "info.api_version" },
+        { title: "Up Time", bind: "info.up_time" },
+        { title: "Boot Count", bind: "info.boot_count" },
+        { title: "Restart Reason", bind: "info.restart_reason" },
+        { title: "AP RSSI", bind: "info.ap_rssi" },
+        { title: "MAC Address", bind: "info.mac_address" },
+        { title: "IP Address", bind: "info.ip_address" },
+        { title: "Gateway IP", bind: "info.gateway_ip" },
+        { title: "Subnet Mask", bind: "info.subnet_mask" },
+        { title: "Main DNS", bind: "info.main_dns" },
+        { title: "Backup DNS", bind: "info.backup_dns" },
+        { title: "Client ID", bind: "info.mqtt_client_id" },
+        { title: "Telemetry Topic", bind: "info.mqtt_topic" }
       ],
       buttons: [
-        { type: "reset", label: "Reset" },
-        { type: "submit", label: "Save" }
+        { type: "reset", title: "Reset" },
+        { type: "submit", title: "Save" }
       ]
     },
     {
       title: "System",
-      group: [
-        { label: "Restart", bind: "system.restart" },
-        { label: "Factory Reset", bind: "system.reset" },
-        { label: "Auto Reboot", bind: "system.auto_reboot" }
+      type: "form-aligned",
+      elements: [
+        { title: "Restart", bind: "system.restart" },
+        { title: "Factory Reset", bind: "system.reset" },
+        { title: "Auto Reboot", bind: "system.auto_reboot" }
       ],
       buttons: [
-        { type: "reset", label: "Reset" },
-        { type: "submit", label: "Save" }
+        { type: "reset", title: "Reset" },
+        { type: "submit", title: "Save" }
       ]
     }
   ]
