@@ -117,7 +117,7 @@ const viewSchema = {
       group: [
         {
           label: "WiFi",
-          group: [
+          accordion: [
             { label: "SSID", bind: "config.wifi.ssid" },
             { label: "Password", bind: "config.wifi.password" },
             { label: "BSSID", bind: "config.wifi.bssid" },
@@ -133,7 +133,7 @@ const viewSchema = {
         },
         {
           label: "General",
-          group: [
+          accordion: [
             { label: "Project", bind: "config.general.project" },
             { label: "Group", bind: "config.general.group" },
             { label: "Telemetry Period", bind: "config.general.tele_period" },
