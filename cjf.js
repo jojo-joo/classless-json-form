@@ -9,6 +9,7 @@
 
   let M, D, R;
   const q = s => R.querySelector(s);
+  const qa = (s, r = R) => r.querySelectorAll(s);
   const FMT = {
     email: 'email', uri: 'url', date: 'date',
     'date-time': 'datetime-local', time: 'time'
@@ -111,7 +112,7 @@
 
   const collect = form => {
     const out = {};
-    for (const el of form.querySelectorAll('[name]')) {
+    for (const el of qa('[name]', form)) {
       const p = el.name;
       if (el.type === 'checkbox') set(out, p, el.checked);
       else if (el.type === 'number') {
@@ -136,7 +137,7 @@
       if (!a) return;
       e.preventDefault();
       const i = +a.dataset.i;
-      root.querySelectorAll('form').forEach((f, j) => f.hidden = i !== j);
+      qa('form').forEach((f, j) => f.hidden = i !== j);
       q('#cjf-title').textContent = view.forms[i].title;
       list.classList.remove('open');
     };
@@ -146,7 +147,7 @@
       root.addEventListener('submit', e => {
         e.preventDefault();
         const out = {};
-        root.querySelectorAll('form').forEach(f => Object.assign(out, collect(f)));
+        qa('form').forEach(f => Object.assign(out, collect(f)));
         options.onSubmit && options.onSubmit(out, e.target);
       });
     }
