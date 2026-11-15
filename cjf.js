@@ -75,12 +75,12 @@
       const arr = get(D, p) || [];
       let h = `<fieldset><legend${r ? ' data-req' : ''}>${esc(n.label || '')}</legend>`;
       for (let i = 0; i < arr.length; i++) {
-        const q = p + '.' + i, id = `cjf-${q.replace(/[^\w-]/g, '-')}`;
+        const q = p + '.' + i, id = q.replace(/[^\w-]/g, '-');
         h += `<row><label for="${id}">${i + 1}</label>${ctrl(s.items, q, id)}</row>`;
       }
       return `${h}</fieldset>`;
     }
-    const id = `cjf-${p.replace(/[^\w-]/g, '-')}`;
+    const id = p.replace(/[^\w-]/g, '-');
     const lab = `<label${r ? ' data-req' : ''} for="${id}">${esc(n.label || '')}</label>`;
     return `<row>${lab}${ctrl(s, p, id)}</row>`;
   };
@@ -108,7 +108,7 @@
   };
 
   const formHTML = (f, i) =>
-    `<form id="cjf-form-${i}"${i ? ' hidden' : ''}>${nodes(f.children || [])}${actions(f.buttons)}</form>`;
+    `<form id="form-${i}"${i ? ' hidden' : ''}>${nodes(f.children || [])}${actions(f.buttons)}</form>`;
 
   const collect = form => {
     const out = {};
@@ -126,19 +126,19 @@
     M = model; D = data; R = root;
     const title = view.forms[0].title;
     const nav = view.forms.map((f, i) => `<li><a href="#" data-i="${i}">${esc(f.title)}</a></li>`).join('');
-    root.innerHTML = `<header><button id="cjf-menu" aria-label="menu">☰</button><h1 id="cjf-title">${esc(title)}</h1><nav id="cjf-nav"><ul>${nav}</ul></nav></header>` +
+    root.innerHTML = `<header><button id="menu" aria-label="menu">☰</button><h1 id="title">${esc(title)}</h1><nav id="nav"><ul>${nav}</ul></nav></header>` +
       view.forms.map(formHTML).join('');
     d.title = view.title;
 
-    const list = q('#cjf-nav');
-    q('#cjf-menu').onclick = () => list.classList.toggle('open');
+    const list = q('#nav');
+    q('#menu').onclick = () => list.classList.toggle('open');
     list.onclick = e => {
       const a = e.target.closest('a');
       if (!a) return;
       e.preventDefault();
       const i = +a.dataset.i;
       qa('form').forEach((f, j) => f.hidden = i !== j);
-      q('#cjf-title').textContent = view.forms[i].title;
+      q('#title').textContent = view.forms[i].title;
       list.classList.remove('open');
     };
 
