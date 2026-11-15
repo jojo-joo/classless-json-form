@@ -125,22 +125,19 @@
   const render = (root, model, view, data, options = {}) => {
     M = model; D = data; R = root;
     const title = view.forms[0].title;
-    const nav = view.forms.map((f, i) => `<li><a href="#" data-i="${i}">${esc(f.title)}</a></li>`).join('');
+    const nav = view.forms.map(f => `<li><a href="#">${esc(f.title)}</a></li>`).join('');
     root.innerHTML = `<header><button id="menu">☰</button><h1 id="title">${esc(title)}</h1><nav id="nav"><ul>${nav}</ul></nav></header>` +
       view.forms.map(formHTML).join('');
     d.title = view.title;
 
     const list = q('#nav');
     q('#menu').onclick = () => list.classList.toggle('open');
-    list.onclick = e => {
-      const a = e.target.closest('a');
-      if (!a) return;
+    qa('#nav a').forEach((a, i) => a.onclick = e => {
       e.preventDefault();
-      const i = +a.dataset.i;
       qa('form').forEach((f, j) => f.hidden = i !== j);
-      q('#title').textContent = view.forms[i].title;
+      q('#title').textContent = a.textContent;
       list.classList.remove('open');
-    };
+    });
 
     if (!root.__cjf) {
       root.__cjf = 1;
