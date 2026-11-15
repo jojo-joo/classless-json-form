@@ -70,9 +70,9 @@ const data = {
   tags: ["Art", "Code"],
   active: true,
 
-  dateTime: "2026-11-14T23:51:42+08:00",
+  dateTime: "2026-11-14T23:51:42",
   date: "2026-11-14",
-  time: "23:51:42+08:00",
+  time: "23:51:42",
   duration: "P1DT2H",
   email: "jeremy@example.org",
   hostname: "example.org",

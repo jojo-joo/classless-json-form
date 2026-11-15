@@ -8,7 +8,10 @@
   'use strict';
 
   let M, D;
-  const FMT = { email: 'email', uri: 'url', date: 'date' };
+  const FMT = {
+    email: 'email', uri: 'url', date: 'date',
+    'date-time': 'datetime-local', time: 'time'
+  };
 
   const esc = v => (v == null ? '' : String(v))
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -32,7 +35,6 @@
     const a = p.split('.');
     let s = M, r = false;
     for (const k of a) {
-      if (!s) break;
       if (s.items) { r = false; s = s.items; }
       else { r = !!(s.required && s.required.includes(k)); s = s.properties[k]; }
     }
@@ -50,6 +52,8 @@
       if (s.minimum !== undefined) a += ` min="${s.minimum}"`;
       if (s.maximum !== undefined) a += ` max="${s.maximum}"`;
       a += ` step="${s.multipleOf !== undefined ? s.multipleOf : 1}"`;
+    } else if (t === 'datetime-local' || t === 'time') {
+      a += ' step="1"';
     } else if (t === 'text' || t === 'email' || t === 'url') {
       if (s.minLength !== undefined) a += ` minlength="${s.minLength}"`;
       if (s.maxLength !== undefined) a += ` maxlength="${s.maxLength}"`;
@@ -77,7 +81,6 @@
 
   const fieldHTML = n => {
     const p = n.bind, [s, r] = fieldAt(p);
-    if (!s) throw new Error(`cjf: bad bind ${p}`);
     if (s.items) {
       const arr = get(D, p) || [];
       let h = `<fieldset><legend${r ? ' data-req' : ''}>${esc(n.label || '')}</legend>`;
@@ -154,12 +157,10 @@ pre{background:#8881;padding:1em;border-radius:8px;overflow:auto}
     (d.head || d.documentElement).appendChild(s);
   };
 
-  const render = (target, model, view, data, options = {}) => {
-    const root = typeof target === 'string' ? d.querySelector(target) : target;
-    if (!root) throw new Error('cjf: target not found');
-    M = model; D = data || {};
+  const render = (root, model, view, data, options = {}) => {
+    M = model; D = data;
     root.innerHTML = view.forms.map(formHTML).join('');
-    if (view.forms[0] && view.forms[0].title) d.title = view.forms[0].title;
+    d.title = view.forms[0].title;
     if (!root.__cjf) {
       root.__cjf = 1;
       root.addEventListener('submit', e => {
