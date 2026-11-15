@@ -1,6 +1,6 @@
 /*!
  * cjf.js v0.6 - classless JSON form
- * model: JSON Schema 2020-12 subset (type/format/enum/required/bounds)
+ * model: JSON Schema 2020-12 subset (type/format/enum)
  * view:  form / fieldset / field tree, bind = data path
  * data:  plain object
  */
@@ -33,32 +33,18 @@
 
   const fieldAt = p => {
     const a = p.split('.');
-    let s = M, r = false;
-    for (const k of a) {
-      if (s.items) { r = false; s = s.items; }
-      else { r = !!(s.required && s.required.includes(k)); s = s.properties[k]; }
-    }
-    return [s, r];
+    let s = M;
+    for (const k of a) s = s.items || s.properties[k];
+    return s;
   };
 
-  const inputHTML = (s, p, id, r) => {
+  const inputHTML = (s, p, id) => {
     const t = s.type === 'boolean' ? 'checkbox'
       : s.type === 'number' ? 'number'
         : FMT[s.format] || 'text';
     const v = get(D, p);
     let a = ` type="${t}" id="${id}" name="${p}"`;
-    if (r && t !== 'checkbox') a += ' required';
-    if (t === 'number') {
-      if (s.minimum !== undefined) a += ` min="${s.minimum}"`;
-      if (s.maximum !== undefined) a += ` max="${s.maximum}"`;
-      a += ` step="${s.multipleOf !== undefined ? s.multipleOf : 1}"`;
-    } else if (t === 'datetime-local' || t === 'time') {
-      a += ' step="1"';
-    } else if (t === 'text' || t === 'email' || t === 'url') {
-      if (s.minLength !== undefined) a += ` minlength="${s.minLength}"`;
-      if (s.maxLength !== undefined) a += ` maxlength="${s.maxLength}"`;
-      if (s.pattern) a += ` pattern="${esc(s.pattern)}"`;
-    }
+    if (t === 'datetime-local' || t === 'time') a += ' step="1"';
     if (t === 'checkbox') {
       if (v === true) a += ' checked';
     } else if (v !== undefined) {
@@ -67,32 +53,31 @@
     return `<input${a}>`;
   };
 
-  const selectHTML = (s, p, id, r) => {
+  const selectHTML = (s, p, id) => {
     const cur = get(D, p);
-    let h = `<select id="${id}" name="${p}"${r ? ' required' : ''}>`;
-    if (!r) h += '<option value=""></option>';
+    let h = `<select id="${id}" name="${p}"><option value=""></option>`;
     for (const v of s.enum) {
       h += `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(v)}</option>`;
     }
     return `${h}</select>`;
   };
 
-  const ctrl = (s, p, id, r) => s.enum ? selectHTML(s, p, id, r) : inputHTML(s, p, id, r);
+  const ctrl = (s, p, id) => s.enum ? selectHTML(s, p, id) : inputHTML(s, p, id);
 
   const fieldHTML = n => {
-    const p = n.bind, [s, r] = fieldAt(p);
+    const p = n.bind, s = fieldAt(p);
     if (s.items) {
       const arr = get(D, p) || [];
-      let h = `<fieldset><legend${r ? ' data-req' : ''}>${esc(n.label || '')}</legend>`;
+      let h = `<fieldset><legend>${esc(n.label || '')}</legend>`;
       for (let i = 0; i < arr.length; i++) {
         const q = p + '.' + i, id = `cjf-${q.replace(/[^\w-]/g, '-')}`;
-        h += `<row><label for="${id}">${i + 1}</label>${ctrl(s.items, q, id, true)}</row>`;
+        h += `<row><label for="${id}">${i + 1}</label>${ctrl(s.items, q, id)}</row>`;
       }
       return `${h}</fieldset>`;
     }
     const id = `cjf-${p.replace(/[^\w-]/g, '-')}`;
-    const lab = `<label${r ? ' data-req' : ''} for="${id}">${esc(n.label || '')}</label>`;
-    return `<row>${lab}${ctrl(s, p, id, r)}</row>`;
+    const lab = `<label for="${id}">${esc(n.label || '')}</label>`;
+    return `<row>${lab}${ctrl(s, p, id)}</row>`;
   };
 
   const nodes = list => {
@@ -133,30 +118,6 @@
     return out;
   };
 
-  const CSS = `:root{color-scheme:light dark}
-body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.5 system-ui,sans-serif}
-h2{font-size:1.35em;margin:.2em 0 1em}
-fieldset{border:1px solid #8884;border-radius:8px;padding:.6em 1em;margin:0 0 1em}
-legend{font-weight:600;padding:0 .4em}
-legend[data-req]::after,label[data-req]::after{content:" *";color:#c33}
-row{display:grid;grid-template-columns:1fr 2fr;gap:12px;align-items:center;margin:.45em 0}
-row>label{text-align:right}
-row>label,row>input,row>select{min-width:0}
-input,select{font:inherit;padding:.4em .5em;box-sizing:border-box;width:100%}
-input[type=checkbox]{width:1.25rem;height:1.25rem;margin:0;justify-self:start}
-[data-actions]{display:flex;gap:.5em;margin-top:1em}
-[data-actions] input{width:auto;padding:.5em 1.2em;cursor:pointer}
-pre{background:#8881;padding:1em;border-radius:8px;overflow:auto}
-@media(max-width:520px){row{grid-template-columns:1fr}row>label{text-align:left}}`;
-
-  const inject = () => {
-    if (d.getElementById('cjf-css')) return;
-    const s = d.createElement('style');
-    s.id = 'cjf-css';
-    s.textContent = CSS;
-    (d.head || d.documentElement).appendChild(s);
-  };
-
   const render = (root, model, view, data, options = {}) => {
     M = model; D = data;
     root.innerHTML = view.forms.map(formHTML).join('');
@@ -168,7 +129,6 @@ pre{background:#8881;padding:1em;border-radius:8px;overflow:auto}
         options.onSubmit && options.onSubmit(collect(e.target), e.target);
       });
     }
-    inject();
     return root;
   };
 
