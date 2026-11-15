@@ -49,6 +49,7 @@
         : FMT[s.format] || 'text';
     const v = get(D, p);
     let a = ` type="${t}" id="${id}" name="${p}"`;
+    if (s.readOnly) a += t === 'checkbox' ? ' disabled' : ' readonly';
     if (t === 'datetime-local' || t === 'time') a += ' step="1"';
     if (t === 'checkbox') {
       if (v === true) a += ' checked';
@@ -60,7 +61,7 @@
 
   const selectHTML = (s, p, id) => {
     const cur = get(D, p);
-    let h = `<select id="${id}" name="${p}"><option value=""></option>`;
+    let h = `<select id="${id}" name="${p}"${s.readOnly ? ' disabled' : ''}><option value=""></option>`;
     for (const v of s.enum) {
       h += `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(v)}</option>`;
     }
