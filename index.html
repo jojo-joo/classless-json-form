@@ -9,7 +9,8 @@
   <style>
     :root{color-scheme:light dark}
     body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.5 system-ui,sans-serif}
-    h2{font-size:1.35em;margin:.2em 0 1em}
+    main>header{position:sticky;top:0;z-index:9;display:flex;align-items:center;min-height:56px;margin:0 0 1em;background:var(--pico-background-color,Canvas);border-bottom:1px solid var(--pico-muted-border-color,#8884)}
+    main>header h1{font-size:1.35em;font-weight:600;margin:0}
     fieldset{border:1px solid #8884;border-radius:8px;padding:.6em 1em;margin:0 0 1em}
     legend{font-weight:600;padding:0 .4em}
     legend[data-req]::after,label[data-req]::after{content:" *";color:#c33}

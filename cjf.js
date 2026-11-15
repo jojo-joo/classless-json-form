@@ -106,7 +106,7 @@
   };
 
   const formHTML = (f, i) =>
-    `<form id="cjf-form-${i}">${f.title ? `<h2>${esc(f.title)}</h2>` : ''}${nodes(f.children || [])}${actions(f.buttons)}</form>`;
+    `<form id="cjf-form-${i}">${nodes(f.children || [])}${actions(f.buttons)}</form>`;
 
   const collect = form => {
     const out = {};
@@ -123,8 +123,9 @@
 
   const render = (root, model, view, data, options = {}) => {
     M = model; D = data;
-    root.innerHTML = view.forms.map(formHTML).join('');
-    d.title = view.forms[0].title;
+    const title = view.forms[0].title;
+    root.innerHTML = `<header><h1>${esc(title)}</h1></header>` + view.forms.map(formHTML).join('');
+    d.title = title;
     if (!root.__cjf) {
       root.__cjf = 1;
       root.addEventListener('submit', e => {

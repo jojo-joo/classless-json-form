@@ -30,7 +30,7 @@ const modelSchema = {
 
 const viewSchema = {
   forms: [{
-    title: "Account",
+    title: "Forms Example",
     children: [
       { label: "Name", bind: "name" },
       { label: "Age", bind: "age" },
