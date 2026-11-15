@@ -123,17 +123,18 @@
   const render = (root, model, view, data, options = {}) => {
     M = model; D = data;
     const title = view.forms[0].title;
-    const nav = view.forms.map((f, i) => `<button data-i="${i}">${esc(f.title)}</button>`).join('');
-    root.innerHTML = `<header><button id="cjf-menu" aria-label="menu">☰</button><h1 id="cjf-title">${esc(title)}</h1><nav id="cjf-nav">${nav}</nav></header>` +
+    const nav = view.forms.map((f, i) => `<li><a href="#" data-i="${i}">${esc(f.title)}</a></li>`).join('');
+    root.innerHTML = `<header><button id="cjf-menu" aria-label="menu">☰</button><h1 id="cjf-title">${esc(title)}</h1><nav id="cjf-nav"><ul>${nav}</ul></nav></header>` +
       view.forms.map(formHTML).join('');
     d.title = view.title;
 
     const list = root.querySelector('#cjf-nav');
     root.querySelector('#cjf-menu').onclick = () => list.classList.toggle('open');
     list.onclick = e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      const i = +b.dataset.i;
+      const a = e.target.closest('a');
+      if (!a) return;
+      e.preventDefault();
+      const i = +a.dataset.i;
       root.querySelectorAll('form').forEach((f, j) => f.hidden = i !== j);
       root.querySelector('#cjf-title').textContent = view.forms[i].title;
       list.classList.remove('open');
