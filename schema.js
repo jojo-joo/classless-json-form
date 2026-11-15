@@ -32,26 +32,26 @@ const viewSchema = {
   forms: [{
     title: "Account",
     children: [
-      { label: "Name", bind: "#/properties/name" },
-      { label: "Age", bind: "#/properties/age" },
-      { label: "Score", bind: "#/properties/score" },
-      { label: "Plan", bind: "#/properties/plan" },
-      { label: "Tags", bind: "#/properties/tags" },
-      { label: "Active", bind: "#/properties/active" },
+      { label: "Name", bind: "name" },
+      { label: "Age", bind: "age" },
+      { label: "Score", bind: "score" },
+      { label: "Plan", bind: "plan" },
+      { label: "Tags", bind: "tags" },
+      { label: "Active", bind: "active" },
       {
         label: "Formats",
         children: [
-          { label: "Date time", bind: "#/properties/dateTime" },
-          { label: "Date", bind: "#/properties/date" },
-          { label: "Time", bind: "#/properties/time" },
-          { label: "Duration", bind: "#/properties/duration" },
-          { label: "Email", bind: "#/properties/email" },
-          { label: "Hostname", bind: "#/properties/hostname" },
-          { label: "IPv4", bind: "#/properties/ipv4" },
-          { label: "IPv6", bind: "#/properties/ipv6" },
-          { label: "URI", bind: "#/properties/uri" },
-          { label: "URI reference", bind: "#/properties/uriReference" },
-          { label: "UUID", bind: "#/properties/uuid" }
+          { label: "Date time", bind: "dateTime" },
+          { label: "Date", bind: "date" },
+          { label: "Time", bind: "time" },
+          { label: "Duration", bind: "duration" },
+          { label: "Email", bind: "email" },
+          { label: "Hostname", bind: "hostname" },
+          { label: "IPv4", bind: "ipv4" },
+          { label: "IPv6", bind: "ipv6" },
+          { label: "URI", bind: "uri" },
+          { label: "URI reference", bind: "uriReference" },
+          { label: "UUID", bind: "uuid" }
         ]
       }
     ],
