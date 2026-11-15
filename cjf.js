@@ -7,7 +7,8 @@
 ((w, d) => {
   'use strict';
 
-  let M, D;
+  let M, D, R;
+  const q = s => R.querySelector(s);
   const FMT = {
     email: 'email', uri: 'url', date: 'date',
     'date-time': 'datetime-local', time: 'time'
@@ -121,14 +122,13 @@
   };
 
   const render = (root, model, view, data, options = {}) => {
-    M = model; D = data;
+    M = model; D = data; R = root;
     const title = view.forms[0].title;
     const nav = view.forms.map((f, i) => `<li><a href="#" data-i="${i}">${esc(f.title)}</a></li>`).join('');
     root.innerHTML = `<header><button id="cjf-menu" aria-label="menu">☰</button><h1 id="cjf-title">${esc(title)}</h1><nav id="cjf-nav"><ul>${nav}</ul></nav></header>` +
       view.forms.map(formHTML).join('');
     d.title = view.title;
 
-    const q = s => root.querySelector(s);
     const list = q('#cjf-nav');
     q('#cjf-menu').onclick = () => list.classList.toggle('open');
     list.onclick = e => {
