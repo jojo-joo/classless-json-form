@@ -164,7 +164,8 @@ input[type=checkbox]:not([role=switch]){width:1.25rem;height:1.25rem;margin:0;ju
 input:disabled,select:disabled,input[readonly]{opacity:.65;cursor:default}
 [data-actions]{display:flex;gap:.5em;margin-top:1em}
 [data-actions] input{width:auto;padding:.5em 1.2em;cursor:pointer}
-pre{background:#8881;padding:1em;border-radius:8px;overflow:auto}`;
+pre{background:#8881;padding:1em;border-radius:8px;overflow:auto}
+@media(max-width:520px){main>header{background:Canvas}}`;
 
   const inject = () => {
     if (d.getElementById('css')) return;
