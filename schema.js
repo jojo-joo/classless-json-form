@@ -13,7 +13,6 @@ const modelSchema = {
     plan: { type: "string", enum: ["free", "pro", "team"] },
     tags: { type: "array", items: { type: "string", enum: ["Art", "Code", "Music"] } },
     active: { type: "boolean" },
-
     dateTime: { type: "string", format: "date-time" },
     date: { type: "string", format: "date" },
     time: { type: "string", format: "time" },
@@ -24,7 +23,21 @@ const modelSchema = {
     ipv6: { type: "string", format: "ipv6" },
     uri: { type: "string", format: "uri" },
     uriReference: { type: "string", format: "uri-reference" },
-    uuid: { type: "string", format: "uuid" }
+    uuid: { type: "string", format: "uuid" },
+    demo: {
+      type: "object",
+      properties: {
+        flag: { type: "boolean" },
+        hideBoolean: { type: "string" },
+        disableBoolean: { type: "string" },
+        count: { type: "number" },
+        hideNumber: { type: "string" },
+        disableNumber: { type: "string" },
+        mode: { type: "string", enum: ["on", "off"] },
+        hideString: { type: "string" },
+        disableString: { type: "string" }
+      }
+    }
   }
 };
 
@@ -73,6 +86,25 @@ const viewSchema = {
         { type: "reset", title: "Reset" },
         { type: "submit", title: "Save" }
       ]
+    },
+    {
+      title: "Conditions",
+      type: "form-aligned-1-2",
+      elements: [
+        { title: "Flag (boolean)", bind: "demo.flag" },
+        { title: "Hide if flag = true", bind: "demo.hideBoolean", hide: { if: "demo.flag", eq: true } },
+        { title: "Disable if flag = true", bind: "demo.disableBoolean", disable: { if: "demo.flag", eq: true } },
+        { title: "Count (number)", bind: "demo.count" },
+        { title: "Hide if count = 3", bind: "demo.hideNumber", hide: { if: "demo.count", eq: 3 } },
+        { title: "Disable if count = 3", bind: "demo.disableNumber", disable: { if: "demo.count", eq: 3 } },
+        { title: "Mode (string)", bind: "demo.mode" },
+        { title: "Hide if mode = off", bind: "demo.hideString", hide: { if: "demo.mode", eq: "off" } },
+        { title: "Disable if mode = off", bind: "demo.disableString", disable: { if: "demo.mode", eq: "off" } }
+      ],
+      buttons: [
+        { type: "reset", title: "Reset" },
+        { type: "submit", title: "Save" }
+      ]
     }
   ]
 };
@@ -95,5 +127,16 @@ const data = {
   ipv6: "2001:db8::1",
   uri: "https://example.org/a?b=c",
   uriReference: "../a?b=c",
-  uuid: "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+  uuid: "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+  demo: {
+    flag: false,
+    hideBoolean: "visible while flag is false",
+    disableBoolean: "enabled while flag is false",
+    count: 3,
+    hideNumber: "hidden while count is 3",
+    disableNumber: "disabled while count is 3",
+    mode: "on",
+    hideString: "visible while mode is on",
+    disableString: "enabled while mode is on"
+  }
 };

@@ -1,11 +1,8 @@
 const modelSchema = {
-  $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://example.org/cjf/device.schema.json",
   type: "object",
   properties: {
     status: {
       type: "object",
-      required: ["device_id"],
       properties: {
         device_id: { type: "string" },
         date_time: { type: "string", format: "date-time" },
@@ -123,7 +120,7 @@ const viewSchema = {
             { title: "Max Reconnects", bind: "config.wifi.max_reconnects" },
             { title: "Enable WiFi", bind: "config.wifi.enable" },
             { title: "DHCP", bind: "config.wifi.dhcp" },
-            { title: "Static IP", bind: "config.wifi.static_ip" },
+            { title: "Static IP", bind: "config.wifi.static_ip", hide: { if: "config.wifi.dhcp", eq: true } },
             { title: "Gateway", bind: "config.wifi.gateway" },
             { title: "Subnet", bind: "config.wifi.subnet" },
             { title: "Main DNS", bind: "config.wifi.dns" }

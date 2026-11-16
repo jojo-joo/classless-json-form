@@ -83,7 +83,10 @@
     }
     const id = p.replace(/[^\w-]/g, '-');
     const lab = `<label${r ? ' data-req' : ''} for="${id}">${esc(n.title || '')}</label>`;
-    return `<row>${lab}${ctrl(s, p, id)}</row>`;
+    const c = n.hide || n.disable;
+    const a = n.hide ? 'hide' : n.disable ? 'disable' : '';
+    const ca = c ? ` data-act="${a}" data-if="${c.if}" data-eq="${esc(c.eq)}"` : '';
+    return `<row${ca}>${lab}${ctrl(s, p, id)}</row>`;
   };
 
   const nodes = list => {
@@ -127,6 +130,15 @@
     return out;
   };
 
+  const refresh = form => {
+    const d = collect(form);
+    qa('[data-if]', form).forEach(el => {
+      const on = String(get(d, el.dataset.if)) === el.dataset.eq;
+      if (el.dataset.act === 'hide') el.hidden = on;
+      else qa('input,select', el).forEach(x => x.disabled = on);
+    });
+  };
+
   const CSS = `:root{color-scheme:light dark}
 body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.5 system-ui,sans-serif}
 main>header{position:sticky;top:0;z-index:9;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:56px;margin:0 0 1em;background:transparent;border-bottom:1px solid #8884}
@@ -136,7 +148,7 @@ main>header{position:sticky;top:0;z-index:9;display:grid;grid-template-columns:1
 #nav.open{display:block}
 #nav button{display:block;width:100%;padding:12px 32px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 #nav button:hover{background:#8881}
-form[hidden]{display:none}
+[hidden]{display:none}
 form[data-layout=stacked] row{display:block}
 form[data-layout=stacked] row>label{display:block;text-align:left;margin-bottom:4px}
 legend{font-weight:600;padding:0 .4em}
@@ -146,7 +158,7 @@ row>label{text-align:right}
 row>label,row>input,row>select{min-width:0}
 input,select{font:inherit;box-sizing:border-box;width:100%}
 input[type=checkbox]{width:1.25rem;height:1.25rem;margin:0;justify-self:start}
-input[readonly],select[disabled]{opacity:.65;cursor:default}
+input:disabled,select:disabled,input[readonly]{opacity:.65;cursor:default}
 [data-actions]{display:flex;gap:.5em;margin-top:1em}
 [data-actions] input{width:auto;padding:.5em 1.2em;cursor:pointer}
 pre{background:#8881;padding:1em;border-radius:8px;overflow:auto}`;
@@ -174,9 +186,12 @@ pre{background:#8881;padding:1em;border-radius:8px;overflow:auto}`;
       q('#title').textContent = b.textContent;
       list.classList.remove('open');
     });
+    qa('form').forEach(refresh);
 
     if (!root.__cjf) {
       root.__cjf = 1;
+      root.addEventListener('input', e => e.target.form && refresh(e.target.form));
+      root.addEventListener('reset', e => setTimeout(() => refresh(e.target), 0));
       root.addEventListener('submit', e => {
         e.preventDefault();
         const out = {};
