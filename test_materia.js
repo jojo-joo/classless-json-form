@@ -101,7 +101,7 @@ const viewSchema = {
   forms: [
     {
       title: "Status",
-      type: "form-aligned-1-1",
+      type: "form-aligned-1-2",
       elements: [
         { title: "Device ID", bind: "status.device_id" },
         { title: "Date time", bind: "status.date_time" },
@@ -191,7 +191,7 @@ const viewSchema = {
     },
     {
       title: "System",
-      type: "form-aligned-1-1",
+      type: "form-aligned-1-2",
       elements: [
         { title: "Restart", bind: "system.restart" },
         { title: "Factory Reset", bind: "system.reset" },
