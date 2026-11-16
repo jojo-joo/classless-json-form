@@ -127,6 +127,39 @@
     return out;
   };
 
+  const CSS = `:root{color-scheme:light dark}
+body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.5 system-ui,sans-serif}
+main>header{position:sticky;top:0;z-index:9;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:56px;margin:0 0 1em;background:transparent;border-bottom:1px solid #8884}
+#menu{justify-self:start;width:auto;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:8px}
+#title{justify-self:center;font-size:1.35em;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav{position:absolute;top:100%;left:0;z-index:10;display:none;background:Canvas;border:1px solid #8884;border-top:0;border-radius:0 0 8px 0;overflow:hidden}
+#nav.open{display:block}
+#nav button{display:block;width:100%;padding:12px 32px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#nav button:hover{background:#8881}
+form[hidden]{display:none}
+form[data-layout=stacked] row{display:block;min-height:5.25em}
+form[data-layout=stacked] row>label{display:block;text-align:left;margin-bottom:4px}
+legend{font-weight:600;padding:0 .4em}
+legend[data-req]::after,label[data-req]::after{content:" *";color:#c33}
+row{display:grid;grid-template-columns:var(--cols,1fr 2fr);gap:1em;align-items:center;min-height:4.5em;margin:.25em 0}
+row>label{text-align:right}
+row>label,row>input,row>select{min-width:0}
+row>input:not([type=checkbox]),row>select{height:3.5em;margin:0;padding:.4em .75em}
+input,select{font:inherit;box-sizing:border-box;width:100%}
+input[type=checkbox]{width:1.25rem;height:1.25rem;margin:0;justify-self:start}
+input[readonly],select[disabled]{opacity:.65;cursor:default}
+[data-actions]{display:flex;gap:.5em;margin-top:1em}
+[data-actions] input{width:auto;padding:.5em 1.2em;cursor:pointer}
+pre{background:#8881;padding:1em;border-radius:8px;overflow:auto}`;
+
+  const inject = () => {
+    if (d.getElementById('css')) return;
+    const s = d.createElement('style');
+    s.id = 'css';
+    s.textContent = CSS;
+    (d.head || d.documentElement).appendChild(s);
+  };
+
   const render = (root, model, view, data, options = {}) => {
     M = model; D = data; R = root;
     const title = view.forms[0].title;
@@ -152,6 +185,7 @@
         options.onSubmit && options.onSubmit(out, e.target);
       });
     }
+    inject();
     return root;
   };
 
