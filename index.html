@@ -21,7 +21,7 @@
     form[data-layout=stacked] row>label{display:block;text-align:left;margin-bottom:4px}
     legend{font-weight:600;padding:0 .4em}
     legend[data-req]::after,label[data-req]::after{content:" *";color:#c33}
-    row{display:grid;grid-template-columns:1fr 2fr;gap:12px;align-items:center;min-height:2.75rem;margin:.45em 0}
+    row{display:grid;grid-template-columns:var(--cols,1fr 2fr);gap:12px;align-items:center;min-height:2.75rem;margin:.45em 0}
     row>label{text-align:right}
     row>label,row>input,row>select{min-width:0}
     row>input:not([type=checkbox]),row>select{margin:0;padding:.4em .5em}

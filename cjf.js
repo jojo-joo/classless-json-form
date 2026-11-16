@@ -87,11 +87,11 @@
   };
 
   const nodes = list => {
-    let h = '';
+    let h = '', open = 1;
     for (const n of list) {
       if (n.elements) {
         h += n.type === 'accordion'
-          ? `<details><summary>${esc(n.title || '')}</summary>${nodes(n.elements)}</details>`
+          ? `<details${open-- > 0 ? ' open' : ''}><summary>${esc(n.title || '')}</summary>${nodes(n.elements)}</details>`
           : nodes(n.elements);
       } else if (n.bind) {
         h += fieldHTML(n);
@@ -110,8 +110,10 @@
     return `${h}</div>`;
   };
 
-  const formHTML = (f, i) =>
-    `<form id="form-${i}" data-layout="${f.type.slice(5)}"${i ? ' hidden' : ''}>${nodes(f.elements)}${actions(f.buttons)}</form>`;
+  const formHTML = (f, i) => {
+    const c = f.type.startsWith('form-aligned-') ? f.type.slice(13).replace('-', 'fr ') + 'fr' : '';
+    return `<form id="form-${i}" data-layout="${f.type.slice(5)}"${c ? ` style="--cols:${c}"` : ''}${i ? ' hidden' : ''}>${nodes(f.elements)}${actions(f.buttons)}</form>`;
+  };
 
   const collect = form => {
     const out = {};
