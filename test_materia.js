@@ -132,7 +132,7 @@ const viewSchemas = [
             { title: "Auto Profile", bind: "config.wifi_auto_prof" },
             { title: "Max Reconnects", bind: "config.wifi_max_reconnects" },
             { title: "Enable WiFi", bind: "config.wifi_enable" },
-            { title: "DHCP", bind: "config.wifi_dhcp" },
+            { type: "switch", title: "DHCP", bind: "config.wifi_dhcp" },
             { title: "Static IP", bind: "config.wifi_static_ip", hide: { if: "config.wifi_dhcp", eq: true } },
             { title: "Gateway", bind: "config.wifi_gateway_ip", hide: { if: "config.wifi_dhcp", eq: true } },
             { title: "Subnet", bind: "config.wifi_sub_mask", hide: { if: "config.wifi_dhcp", eq: true } },

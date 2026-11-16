@@ -43,12 +43,14 @@
     return [s, r];
   };
 
-  const inputHTML = (s, p, id) => {
-    const t = s.type === 'boolean' ? 'checkbox'
+  const inputHTML = (s, p, id, sw) => {
+    const t = sw ? 'checkbox'
+      : s.type === 'boolean' ? 'checkbox'
       : s.type === 'number' ? 'number'
         : FMT[s.format] || 'text';
     const v = get(D, p);
     let a = ` type="${t}" id="${id}" name="${p}"`;
+    if (sw) a += ' role="switch"';
     if (s.readOnly) a += t === 'checkbox' ? ' disabled' : ' readonly';
     if (t === 'datetime-local' || t === 'time') a += ' step="1"';
     if (t === 'checkbox') {
@@ -68,10 +70,11 @@
     return `${h}</select>`;
   };
 
-  const ctrl = (s, p, id) => s.enum ? selectHTML(s, p, id) : inputHTML(s, p, id);
+  const ctrl = (s, p, id, sw) => s.enum ? selectHTML(s, p, id) : inputHTML(s, p, id, sw);
 
   const fieldHTML = n => {
     const p = n.bind, [s, r] = fieldAt(p);
+    const sw = n.type === 'switch';
     if (s.items) {
       const arr = get(D, p) || [];
       let h = `<fieldset><legend${r ? ' data-req' : ''}>${esc(n.title || '')}</legend>`;
@@ -86,7 +89,7 @@
     const c = n.hide || n.disable;
     const a = n.hide ? 'hide' : n.disable ? 'disable' : '';
     const ca = c ? ` data-act="${a}" data-if="${c.if}" data-eq="${esc(c.eq)}"` : '';
-    return `<row${ca}>${lab}${ctrl(s, p, id)}</row>`;
+    return `<row${ca}>${lab}${ctrl(s, p, id, sw)}</row>`;
   };
 
   const nodes = (list, g) => {
@@ -157,7 +160,7 @@ row{display:grid;grid-template-columns:var(--cols,1fr 2fr);gap:1em;align-items:c
 row>label{text-align:right}
 row>label,row>input,row>select{min-width:0}
 input,select{font:inherit;box-sizing:border-box;width:100%}
-input[type=checkbox]{width:1.25rem;height:1.25rem;margin:0;justify-self:start}
+input[type=checkbox]:not([role=switch]){width:1.25rem;height:1.25rem;margin:0;justify-self:start}
 input:disabled,select:disabled,input[readonly]{opacity:.65;cursor:default}
 [data-actions]{display:flex;gap:.5em;margin-top:1em}
 [data-actions] input{width:auto;padding:.5em 1.2em;cursor:pointer}

@@ -89,7 +89,7 @@ const viewSchemas = [
       title: "Conditions",
       type: "form-aligned-1-2",
       elements: [
-        { title: "Flag (boolean)", bind: "demo.flag" },
+        { title: "Flag (boolean)", bind: "demo.flag", type: "switch" },
         { title: "Hide if flag = true", bind: "demo.hideBoolean", hide: { if: "demo.flag", eq: true } },
         { title: "Disable if flag = true", bind: "demo.disableBoolean", disable: { if: "demo.flag", eq: true } },
         { title: "Count (number)", bind: "demo.count" },
