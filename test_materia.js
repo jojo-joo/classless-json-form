@@ -129,10 +129,10 @@ const viewSchemas = [
             { title: "SSID", bind: "config.wifi_ssid" },
             { title: "Password", bind: "config.wifi_password" },
             { title: "BSSID", bind: "config.wifi_bssid" },
-            { title: "Auto Profile", bind: "config.wifi_auto_prof" },
+            { title: "Auto Profile", bind: "config.wifi_auto_prof", type: "switch" },
             { title: "Max Reconnects", bind: "config.wifi_max_reconnects" },
-            { title: "Enable WiFi", bind: "config.wifi_enable" },
-            { type: "switch", title: "DHCP", bind: "config.wifi_dhcp" },
+            { title: "Enable WiFi", bind: "config.wifi_enable", type: "switch" },
+            { title: "DHCP", bind: "config.wifi_dhcp", type: "switch" },
             { title: "Static IP", bind: "config.wifi_static_ip", hide: { if: "config.wifi_dhcp", eq: true } },
             { title: "Gateway", bind: "config.wifi_gateway_ip", hide: { if: "config.wifi_dhcp", eq: true } },
             { title: "Subnet", bind: "config.wifi_sub_mask", hide: { if: "config.wifi_dhcp", eq: true } },
@@ -148,14 +148,14 @@ const viewSchemas = [
             { title: "Telemetry Period", bind: "config.general_tele_period" },
             { title: "NTP Server", bind: "config.general_ntp_server" },
             { title: "DNS Server", bind: "config.general_dns_server" },
-            { title: "Physical Operation", bind: "config.general_physical_operation" },
-            { title: "Restore State", bind: "config.general_restore_state" },
+            { title: "Physical Operation", bind: "config.general_physical_operation", type: "switch" },
+            { title: "Restore State", bind: "config.general_restore_state", type: "switch" },
             { title: "Web UI Username", bind: "config.general_webui_username" },
             { title: "Web UI Password", bind: "config.general_webui_password" },
-            { title: "Allow API Token", bind: "config.general_allow_api_token" },
-            { title: "Enable Light Report", bind: "config.general_enable_light_report" },
-            { title: "Power Indication", bind: "config.general_power_indication" },
-            { title: "Auto Reboot", bind: "config.general_auto_reboot" }
+            { title: "Allow API Token", bind: "config.general_allow_api_token", type: "switch" },
+            { title: "Enable Light Report", bind: "config.general_enable_light_report", type: "switch" },
+            { title: "Power Indication", bind: "config.general_power_indication", type: "switch" },
+            { title: "Auto Reboot", bind: "config.general_auto_reboot", type: "switch" }
           ]
         },
         {
@@ -166,9 +166,9 @@ const viewSchemas = [
             { title: "Port", bind: "config.mqtt_broker_port" },
             { title: "Username", bind: "config.mqtt_username" },
             { title: "Password", bind: "config.mqtt_password" },
-            { title: "Version 5", bind: "config.mqtt_version_5" },
-            { title: "Clean Session", bind: "config.mqtt_clean_session" },
-            { title: "Auto Topic", bind: "config.mqtt_auto_topic_generation" },
+            { title: "Version 5", bind: "config.mqtt_version_5", type: "switch" },
+            { title: "Clean Session", bind: "config.mqtt_clean_session", type: "switch" },
+            { title: "Auto Topic", bind: "config.mqtt_auto_topic_generation", type: "switch" },
             { title: "Telemetry Topic", bind: "config.mqtt_tele_topic" }
           ]
         },
@@ -332,3 +332,4 @@ const data = {
     reset: 0
   }
 };
+
