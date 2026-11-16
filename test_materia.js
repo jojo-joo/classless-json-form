@@ -121,9 +121,9 @@ const viewSchema = {
             { title: "Enable WiFi", bind: "config.wifi.enable" },
             { title: "DHCP", bind: "config.wifi.dhcp" },
             { title: "Static IP", bind: "config.wifi.static_ip", hide: { if: "config.wifi.dhcp", eq: true } },
-            { title: "Gateway", bind: "config.wifi.gateway" },
-            { title: "Subnet", bind: "config.wifi.subnet" },
-            { title: "Main DNS", bind: "config.wifi.dns" }
+            { title: "Gateway", bind: "config.wifi.gateway" , hide: { if: "config.wifi.dhcp", eq: true } },
+            { title: "Subnet", bind: "config.wifi.subnet" , hide: { if: "config.wifi.dhcp", eq: true } },
+            { title: "Main DNS", bind: "config.wifi.dns" , hide: { if: "config.wifi.dhcp", eq: true } }
           ]
         },
         {
