@@ -89,13 +89,13 @@
     return `<row${ca}>${lab}${ctrl(s, p, id)}</row>`;
   };
 
-  const nodes = list => {
+  const nodes = (list, g) => {
     let h = '', open = 1;
     for (const n of list) {
       if (n.elements) {
         h += n.type === 'accordion'
-          ? `<details${open-- > 0 ? ' open' : ''}><summary>${esc(n.title || '')}</summary>${nodes(n.elements)}</details>`
-          : nodes(n.elements);
+          ? `<details name="a${g}"${open-- > 0 ? ' open' : ''}><summary>${esc(n.title || '')}</summary>${nodes(n.elements, g)}</details>`
+          : nodes(n.elements, g);
       } else if (n.bind) {
         h += fieldHTML(n);
       }
@@ -115,7 +115,7 @@
 
   const formHTML = (f, i) => {
     const c = f.type.startsWith('form-aligned-') ? f.type.slice(13).replace('-', 'fr ') + 'fr' : '';
-    return `<form id="form-${i}" data-layout="${f.type.slice(5)}"${c ? ` style="--cols:${c}"` : ''}${i ? ' hidden' : ''}>${nodes(f.elements)}${actions(f.buttons)}</form>`;
+    return `<form id="form-${i}" data-layout="${f.type.slice(5)}"${c ? ` style="--cols:${c}"` : ''}${i ? ' hidden' : ''}>${nodes(f.elements, i)}${actions(f.buttons)}</form>`;
   };
 
   const collect = form => {
