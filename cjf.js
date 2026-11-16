@@ -128,17 +128,16 @@
   const render = (root, model, view, data, options = {}) => {
     M = model; D = data; R = root;
     const title = view.forms[0].title;
-    const nav = view.forms.map(f => `<li><a href="#">${esc(f.title)}</a></li>`).join('');
-    root.innerHTML = `<header><button id="menu">☰</button><h1 id="title">${esc(title)}</h1><nav id="nav"><ul>${nav}</ul></nav></header>` +
+    const nav = view.forms.map(f => `<button>${esc(f.title)}</button>`).join('');
+    root.innerHTML = `<header><button id="menu" aria-label="menu">☰</button><h1 id="title">${esc(title)}</h1><nav id="nav">${nav}</nav></header>` +
       view.forms.map(formHTML).join('');
     d.title = view.title;
 
     const list = q('#nav');
     q('#menu').onclick = () => list.classList.toggle('open');
-    qa('#nav a').forEach((a, i) => a.onclick = e => {
-      e.preventDefault();
+    qa('#nav button').forEach((b, i) => b.onclick = () => {
       qa('form').forEach((f, j) => f.hidden = i !== j);
-      q('#title').textContent = a.textContent;
+      q('#title').textContent = b.textContent;
       list.classList.remove('open');
     });
 
