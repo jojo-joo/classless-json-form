@@ -101,20 +101,16 @@ const viewSchema = {
   forms: [
     {
       title: "Status",
-      type: "form-aligned",
+      type: "form-aligned-1-1",
       elements: [
         { title: "Device ID", bind: "status.device_id" },
         { title: "Date time", bind: "status.date_time" },
         { title: "Online", bind: "status.online" }
-      ],
-      buttons: [
-        { type: "reset", title: "Reset" },
-        { type: "submit", title: "Save" }
       ]
     },
     {
       title: "Config",
-      type: "form-aligned",
+      type: "form-aligned-1-1",
       elements: [
         {
           title: "WiFi",
@@ -171,7 +167,7 @@ const viewSchema = {
     },
     {
       title: "Info",
-      type: "form-aligned",
+      type: "form-aligned-1-1",
       elements: [
         { title: "Device ID", bind: "info.device_id" },
         { title: "Product Name", bind: "info.product_name" },
@@ -191,23 +187,15 @@ const viewSchema = {
         { title: "Backup DNS", bind: "info.backup_dns" },
         { title: "Client ID", bind: "info.mqtt_client_id" },
         { title: "Telemetry Topic", bind: "info.mqtt_topic" }
-      ],
-      buttons: [
-        { type: "reset", title: "Reset" },
-        { type: "submit", title: "Save" }
       ]
     },
     {
       title: "System",
-      type: "form-aligned",
+      type: "form-aligned-1-1",
       elements: [
         { title: "Restart", bind: "system.restart" },
         { title: "Factory Reset", bind: "system.reset" },
         { title: "Auto Reboot", bind: "system.auto_reboot" }
-      ],
-      buttons: [
-        { type: "reset", title: "Reset" },
-        { type: "submit", title: "Save" }
       ]
     }
   ]
