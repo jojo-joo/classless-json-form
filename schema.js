@@ -41,9 +41,7 @@ const modelSchema = {
   }
 };
 
-const viewSchema = {
-  title: "Forms Example",
-  forms: [
+const viewSchemas = [
     {
       title: "Account",
       type: "form-stacked",
@@ -106,8 +104,7 @@ const viewSchema = {
         { type: "submit", title: "Save" }
       ]
     }
-  ]
-};
+];
 
 const data = {
   name: "Jeremy Dorn",

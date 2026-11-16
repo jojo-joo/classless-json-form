@@ -109,9 +109,7 @@ const modelSchema = {
   }
 };
 
-const viewSchema = {
-  title: "Device",
-  forms: [
+const viewSchemas = [
     {
       title: "Status",
       type: "form-aligned-1-2",
@@ -230,8 +228,7 @@ const viewSchema = {
         { title: "Reset", bind: "system.reset" }
       ]
     }
-  ]
-};
+];
 
 const data = {
   status: {

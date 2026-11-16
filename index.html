@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 
 <head>
@@ -15,7 +15,10 @@
   <script src="schema.js"></script>
   <script src="cjf.js"></script>
   <script>
-    CJF.render(document.querySelector('main'), modelSchema, viewSchema, data, {
+    viewSchemas.forEach(function (view) {
+      CJF.register(modelSchema, view, data);
+    });
+    CJF.render(document.querySelector('main'), {
       onSubmit: function (values) {
         var out = document.getElementById('out');
         out.hidden = false;

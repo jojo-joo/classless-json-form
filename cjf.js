@@ -171,13 +171,20 @@ pre{background:#8881;padding:1em;border-radius:8px;overflow:auto}`;
     (d.head || d.documentElement).appendChild(s);
   };
 
-  const render = (root, model, view, data, options = {}) => {
-    M = model; D = data; R = root;
-    const title = view.forms[0].title;
-    const nav = view.forms.map(f => `<button>${esc(f.title)}</button>`).join('');
+  const FS = [];
+  const register = (model, view, data) => FS.push({ model, view, data });
+
+  const render = (root, options = {}) => {
+    R = root;
+    const title = FS[0].view.title;
+    const nav = FS.map(s => `<button>${esc(s.view.title)}</button>`).join('');
     root.innerHTML = `<header><button id="menu" aria-label="menu">☰</button><h1 id="title">${esc(title)}</h1><nav id="nav">${nav}</nav></header>` +
-      view.forms.map(formHTML).join('');
-    d.title = view.title;
+      FS.map((s, i) => {
+        M = s.model;
+        D = s.data;
+        return formHTML(s.view, i);
+      }).join('');
+    d.title = title;
 
     const list = q('#nav');
     q('#menu').onclick = () => list.classList.toggle('open');
@@ -194,14 +201,12 @@ pre{background:#8881;padding:1em;border-radius:8px;overflow:auto}`;
       root.addEventListener('reset', e => setTimeout(() => refresh(e.target), 0));
       root.addEventListener('submit', e => {
         e.preventDefault();
-        const out = {};
-        qa('form').forEach(f => Object.assign(out, collect(f)));
-        options.onSubmit && options.onSubmit(out, e.target);
+        options.onSubmit && options.onSubmit(collect(e.target), +e.target.id.slice(5));
       });
     }
     inject();
     return root;
   };
 
-  w.CJF = { render, collect };
+  w.CJF = { register, render, collect };
 })(window, document);
