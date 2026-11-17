@@ -92,6 +92,7 @@ current 的 `label` 和 input 仍是两个独立控件：stacked 上下排，ali
 | 对象数组 | ✅ 支持 | ❌ 只支持标量数组 |
 | 数组行标题模板 | ✅ `x-title` | ❌ |
 | 数组 inline | ✅ `x-inline` | ❌ |
+| 横向布局 | ⚠️ `x-inline` 仅 radios/buttons | ✅ `type:"horizontal"` |
 | 数组增删 | ❌ 固定条目 | ❌ 固定 data 条目 |
 | accordion | ✅ object 上 `x-format:accordion` | ✅ view `type:"accordion"` |
 | 第一个 panel 默认打开 | ✅ | ✅ |

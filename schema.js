@@ -52,7 +52,15 @@ const viewSchemas = [
         { label: "Plan", bind: "plan" },
         { label: "Tags", bind: "tags" },
         { label: "Active", bind: "active", type: "switch" },
-        { type: "button", title: "Button" },
+        {
+          type: "horizontal",
+          label: "Buttons",
+          elements: [
+            { type: "button", title: "Button1" },
+            { type: "button", title: "Button2" },
+            { type: "button", title: "Button3" }
+          ],
+        },
         { type: "reset", title: "Reset" },
         { type: "submit", title: "Save" }
       ]
@@ -77,6 +85,15 @@ const viewSchemas = [
             { label: "URI reference", bind: "uriReference" },
             { label: "UUID", bind: "uuid" }
           ]
+        },
+        {
+          type: "horizontal",
+          label: "Buttons",
+          elements: [
+            { type: "button", title: "Button1" },
+            { type: "button", title: "Button2" },
+            { type: "button", title: "Button3" }
+          ],
         },
         { type: "reset", title: "Reset" },
         { type: "submit", title: "Save" }

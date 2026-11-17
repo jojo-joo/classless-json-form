@@ -79,13 +79,18 @@
     return `${h}</fieldset>`;
   };
 
-  const nodes = (list, g) => {
+  const nodes = (list, g, flat) => {
     let h = '', open = 1;
     for (const n of list) {
       if (n.elements) {
-        h += n.type === 'accordion'
-          ? `<details name="a${g}"${open-- > 0 ? ' open' : ''}><summary>${esc(n.title || '')}</summary>${nodes(n.elements, g)}</details>`
-          : nodes(n.elements, g);
+        if (n.type === 'horizontal') {
+          const lab = n.label ? `<label>${esc(n.label)}</label>` : '';
+          h += `<v${lab ? '' : ' data-alone'}>${lab}<h>${nodes(n.elements, g, 1)}</h></v>`;
+        } else if (n.type === 'accordion') {
+          h += `<details name="a${g}"${open-- > 0 ? ' open' : ''}><summary>${esc(n.title || '')}</summary>${nodes(n.elements, g)}</details>`;
+        } else {
+          h += nodes(n.elements, g, flat);
+        }
         continue;
       }
 
@@ -106,7 +111,7 @@
         body = `<input type="${n.type}" value="${esc(n.title || (n.type === 'reset' ? 'Reset' : n.type === 'submit' ? 'Save' : 'Button'))}">`;
       }
 
-      if (body) h += `<v${ca}${lab ? '' : ' data-alone'}>${lab}${body}</v>`;
+      if (body) h += flat ? body : `<v${ca}${lab ? '' : ' data-alone'}>${lab}${body}</v>`;
     }
     return h;
   };
