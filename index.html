@@ -37,7 +37,6 @@
 
 <body>
   <main></main>
-  <pre id="out" hidden></pre>
 
   <script src="schema.js"></script>
   <script src="cjf.js"></script>
@@ -45,13 +44,7 @@
     viewSchemas.forEach(function (view) {
       CJF.register(modelSchema, view, data);
     });
-    CJF.render(document.querySelector('main'), {
-      onSubmit: function (values) {
-        var out = document.getElementById('out');
-        out.hidden = false;
-        out.textContent = JSON.stringify(values, null, 2);
-      }
-    });
+    CJF.render(document.querySelector('main'));
   </script>
 </body>
 

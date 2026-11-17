@@ -1,7 +1,7 @@
 /*!
  * cjf.js v0.6 - classless JSON form
  * model: JSON Schema 2020-12 subset (type/format/enum)
- * view:  form / fieldset / field tree, bind = data path
+ * view:  form / field / accordion / horizontal tree; label = field, title = other
  * data:  plain object
  */
 ((w, d) => {
@@ -95,7 +95,10 @@
       }
 
       let lab = '', body = '', ca = '';
-      if (n.bind) {
+      if (n.type === 'submit' || n.type === 'button') {
+        const db = n.bind ? ` data-bind="${n.bind}"` : '';
+        body = `<input type="${n.type}" value="${esc(n.title || (n.type === 'submit' ? 'Save' : 'Button'))}"${db} onclick="return CJF.send(this)">`;
+      } else if (n.bind) {
         const p = n.bind, [s, r] = fieldAt(p);
         if (s.items) {
           h += arrayHTML(n, p, s, r);
@@ -107,8 +110,6 @@
         const c = n.hide || n.disable;
         const a = n.hide ? 'hide' : n.disable ? 'disable' : '';
         ca = c ? ` data-act="${a}" data-if="${c.if}" data-eq="${esc(c.eq)}"` : '';
-      } else if (n.type === 'reset' || n.type === 'submit' || n.type === 'button') {
-        body = `<input type="${n.type}" value="${esc(n.title || (n.type === 'reset' ? 'Reset' : n.type === 'submit' ? 'Save' : 'Button'))}">`;
       }
 
       if (body) h += flat ? body : `<v${ca}${lab ? '' : ' data-alone'}>${lab}${body}</v>`;
@@ -118,7 +119,8 @@
 
   const formHTML = (f, i) => {
     const c = f.type.startsWith('form-aligned-') ? f.type.slice(13).replace('-', 'fr ') + 'fr' : '';
-    return `<form id="form-${i}" data-layout="${f.type.slice(5)}"${c ? ` style="--cols:${c}"` : ''}${i ? ' hidden' : ''}>${nodes(f.elements, i)}</form>`;
+    const a = f.url ? ` data-url="${esc(f.url)}" data-method="${esc(f.method || 'POST')}"` : '';
+    return `<form id="form-${i}" data-layout="${f.type.slice(5)}"${c ? ` style="--cols:${c}"` : ''}${a}${i ? ' hidden' : ''}>${nodes(f.elements, i)}</form>`;
   };
 
   const collect = form => {
@@ -133,6 +135,19 @@
     return out;
   };
 
+  const send = b => {
+    const f = b.form, url = f && f.dataset.url;
+    if (!url) return true;
+    const d = collect(f);
+    const body = b.dataset.bind ? get(d, b.dataset.bind) : d;
+    fetch(url, {
+      method: f.dataset.method || 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    return b.type !== 'submit';
+  };
+
   const refresh = form => {
     const d = collect(form);
     qa('[data-if]', form).forEach(el => {
@@ -144,7 +159,7 @@
 
   const FS = [];
   const register = (model, view, data) => FS.push({ model, view, data });
-  const render = (root, options = {}) => {
+  const render = (root) => {
     R = root;
     const title = FS[0].view.title;
     const nav = FS.map(s => `<button>${esc(s.view.title)}</button>`).join('');
@@ -168,14 +183,9 @@
     if (!root.__cjf) {
       root.__cjf = 1;
       root.addEventListener('input', e => e.target.form && refresh(e.target.form));
-      root.addEventListener('reset', e => setTimeout(() => refresh(e.target), 0));
-      root.addEventListener('submit', e => {
-        e.preventDefault();
-        options.onSubmit && options.onSubmit(collect(e.target), +e.target.id.slice(5));
-      });
     }
     return root;
   };
 
-  w.CJF = { register, render, collect };
+  w.CJF = { register, render, collect, send };
 })(window, document);

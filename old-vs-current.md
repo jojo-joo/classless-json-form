@@ -27,7 +27,8 @@
 | target | 支持选择器字符串或 DOM 元素 | 只接收 DOM 元素 |
 | 表单数量 | 根对象 = 1 个 form；根数组/`prefixItems` = 多个 form | 注册几个 schema 就有几个 form |
 | 每个 form 的 model/data | 所有 form 共享同一个根 schema | 每个 form 独立 model/view/data |
-| 提交 | 每个 form 单独 submit；`onSubmit(values, form)` | 每个 form 单独 submit；`onSubmit(values, index)` |
+| 提交 | 每个 form 单独 submit；`onSubmit(values, form)` | form 配置 `url`/`method`；button/submit 的 `onclick` 调 `CJF.send`，直接 fetch JSON |
+| 特殊提交按钮 | ✅ `x-format:button` + `x-api-addr` POST | ✅ `type:"button"` + `bind` → fetch bind 子树 |
 | 收集 | `CJF.collect(form)` | `CJF.collect(form)` |
 | 版本号 | `CJF.version` | 无 |
 | 注册表生命周期 | 每次 render 传入 schema，无全局注册表 | 全局 `FS` 数组；没有 `clear/reset` |
@@ -65,8 +66,8 @@ current 的 `label` 和 input 仍是两个独立控件：stacked 上下排，ali
 | switch | ✅ `x-format:switch` | ✅ view `type:"switch"` | 都是 `input[type=checkbox][role=switch]` |
 | radios | ✅ `x-format:radios` | ❌ | current 无 radio group |
 | textarea | ❌ | ❌ | 两版都不支持 |
-| button widget | ✅ `x-format:button` | ⚠️ `type:"button"` 仅显示，无 action/API | old 可单字段触发 API |
-| form buttons | ✅ `x-buttons` | ✅ `elements` 中的 `type:"reset"` / `type:"submit"` / `type:"button"` | current 默认文字 Reset/Save；old Default/Submit |
+| button widget | ✅ `x-format:button` + `x-api-addr` | ✅ `type:"button"` + form `url`/`method`（可按 `bind` 取子树） | old 可单字段触发 API |
+| form buttons | ✅ `x-buttons` | ✅ `elements` 中的 `type:"submit"` / `type:"button"` | current 默认文字 Save/Button；old Default/Submit |
 
 ### 控件属性
 
@@ -115,7 +116,7 @@ current 的 `label` 和 input 仍是两个独立控件：stacked 上下排，ali
 | 隐藏字段是否提交 | ❌ 隐藏时 disable，collect 跳过 disabled | ✅ 仍然收集 |
 | `x-hidden` | ✅ 从提交中删除该 key，子字段上提 | ❌ 无 |
 | 计算字段 | ✅ `x-template` + `x-watch` | ❌ |
-| 依赖刷新 | input/change/reset | input/reset |
+| 依赖刷新 | input/change/reset | input |
 | 条件初始状态 | render 后 refresh | render 后 refresh |
 
 ### 关键行为差异
@@ -144,8 +145,8 @@ current 的 `label` 和 input 仍是两个独立控件：stacked 上下排，ali
 
 | 能力 | old | current |
 |---|---|---|
-| API 按钮 POST | ✅ `x-format:button` + `x-api-addr` + `options.request` | ❌ |
-| 提交时 POST 整个表单 | ❌ 仅 button widget | ❌ |
+| API 按钮 POST | ✅ `x-format:button` + `x-api-addr` + `options.request` | ✅ 统一 `CJF.send` fetch；无 `options.request`/响应渲染 |
+| 提交时 POST 整个表单 | ❌ 仅 button widget | ✅ `type:"submit"` 且 form 配置了 `url` |
 | 表单内 JSON 预览 | ✅ 每个 form 内 `<pre hidden>` | ❌ 由页面 `#out` 自己处理 |
 | 多 form 独立数据 | ❌ 共享一个根 schema/data | ✅ 每个注册 schema 独立 |
 | 多 form 独立模型 | ❌ | ✅ |
@@ -175,7 +176,7 @@ current 的 `label` 和 input 仍是两个独立控件：stacked 上下排，ali
 - `x-inline`
 - `x-hidden` 及子字段上提
 - `x-template` / `x-watch` 计算字段
-- `x-api-addr` / button POST / `options.request`
+- `options.request` 回调；`x-api-addr` 改为 form 的 `url`/`method` + `CJF.send`
 - 完整 `if/then/else` JSON Schema 条件
 - 原生 required/min/max/step/minLength/maxLength/pattern 校验
 - 对象 fieldset/legend 视觉分组
@@ -193,13 +194,13 @@ current 的 `label` 和 input 仍是两个独立控件：stacked 上下排，ali
 | 需要条件成组显示/隐藏 | current 需要包一层，或补 container 条件 |
 | 需要隐藏字段不提交 | current 不支持；需要扩展 collect 或使用 disable |
 | 需要前端校验 | current 不提供，必须后端校验 |
-| 需要 API 按钮 | current 不支持，需要应用层自己绑定 |
+| 需要 API 按钮 | current 用 form 的 `url`/`method` + `type:"button"/"submit"`，可加 `bind` 取子树 |
 | 需要旧主题切换 | current 需要应用层自己加按钮 |
 | 需要对象数组 | current 需要扩展数组渲染；目前只支持标量数组 |
 
 ## 11. 最终判断
 
-- **old 更像完整表单框架**：schema 驱动、控件多、条件强、能发 API、能处理复杂数组。
-- **current 更像精简表单渲染器**：model/view 清晰、多 schema 组合方便、CSS 统一，但主动放弃了大量高级能力。
-- 如果需求集中在“普通字段 + 布局 + accordion + 少量条件 + 独立多表单”，current 足够且更易维护。
-- 如果需要 old 的控件集、条件组合、隐藏键、计算字段或 API 按钮，current 需要补回相应模块，不能直接替换。
+- **old 更像完整表单框架**：schema 驱动、控件多、条件强、支持单字段 API、能处理复杂数组。
+- **current 更像精简表单渲染器**：model/view 清晰、多 schema 组合方便、统一 fetch，但主动放弃了大量高级能力。
+- 如果需求集中在“普通字段 + 布局 + accordion + 少量条件 + 独立多表单 + 统一 fetch”，current 足够且更易维护。
+- 如果需要 old 的控件集、条件组合、隐藏键、计算字段或单字段 button widget，current 需要补回相应模块，不能直接替换。

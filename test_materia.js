@@ -121,6 +121,8 @@ const viewSchemas = [
     {
       title: "Config",
       type: "form-aligned-1-1",
+      url: "/api/v3",
+      method: "POST",
       elements: [
         {
           title: "WiFi",
@@ -184,8 +186,7 @@ const viewSchemas = [
             { label: "WiFi Connect", bind: "config.wifi_connect" }
           ]
         },
-        { type: "reset", title: "Reset" },
-        { type: "button", title: "Save", bind: "config" }
+        { type: "button", title: "Save"}
       ]
     },
     {

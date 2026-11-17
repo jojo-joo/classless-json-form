@@ -63,7 +63,6 @@ const viewSchemas = [
             { type: "button", title: "Button3" }
           ],
         },
-        { type: "reset", title: "Reset" },
         { type: "submit", title: "Save" }
       ]
     },
@@ -97,7 +96,6 @@ const viewSchemas = [
             { type: "checkbox", title: "Button3" }
           ],
         },
-        { type: "reset", title: "Reset" },
         { type: "submit", title: "Save" }
       ]
     },
@@ -114,7 +112,6 @@ const viewSchemas = [
         { label: "Mode (string)", bind: "demo.mode" },
         { label: "Hide if mode = off", bind: "demo.hideString", hide: { if: "demo.mode", eq: "off" } },
         { label: "Disable if mode = off", bind: "demo.disableString", disable: { if: "demo.mode", eq: "off" } },
-        { type: "reset", title: "Reset" },
         { type: "submit", title: "Save" }
       ]
     }
