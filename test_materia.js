@@ -185,7 +185,7 @@ const viewSchemas = [
           ]
         },
         { type: "reset", title: "Reset" },
-        { type: "submit", title: "Save" }
+        { type: "button", title: "Save", bind: "config" }
       ]
     },
     {

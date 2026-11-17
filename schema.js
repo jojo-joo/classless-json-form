@@ -45,6 +45,8 @@ const viewSchemas = [
     {
       title: "Account",
       type: "form-stacked",
+      url: "api/account",
+      method: "POST",
       elements: [
         { label: "Name", bind: "name" },
         { label: "Age", bind: "age" },
@@ -90,9 +92,9 @@ const viewSchemas = [
           type: "horizontal",
           label: "Buttons",
           elements: [
-            { type: "button", title: "Button1" },
-            { type: "button", title: "Button2" },
-            { type: "button", title: "Button3" }
+            { type: "checkbox", title: "Button1" },
+            { type: "checkbox", title: "Button2" },
+            { type: "checkbox", title: "Button3" }
           ],
         },
         { type: "reset", title: "Reset" },
