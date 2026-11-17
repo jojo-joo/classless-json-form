@@ -102,8 +102,8 @@
         const c = n.hide || n.disable;
         const a = n.hide ? 'hide' : n.disable ? 'disable' : '';
         ca = c ? ` data-act="${a}" data-if="${c.if}" data-eq="${esc(c.eq)}"` : '';
-      } else if (n.type === 'reset' || n.type === 'submit') {
-        body = `<input type="${n.type}" value="${esc(n.title || (n.type === 'reset' ? 'Reset' : 'Save'))}">`;
+      } else if (n.type === 'reset' || n.type === 'submit' || n.type === 'button') {
+        body = `<input type="${n.type}" value="${esc(n.title || (n.type === 'reset' ? 'Reset' : n.type === 'submit' ? 'Save' : 'Button'))}">`;
       }
 
       if (body) h += `<v${ca}${lab ? '' : ' data-alone'}>${lab}${body}</v>`;
@@ -139,7 +139,6 @@
 
   const FS = [];
   const register = (model, view, data) => FS.push({ model, view, data });
-
   const render = (root, options = {}) => {
     R = root;
     const title = FS[0].view.title;

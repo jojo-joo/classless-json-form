@@ -52,6 +52,7 @@ const viewSchemas = [
         { label: "Plan", bind: "plan" },
         { label: "Tags", bind: "tags" },
         { label: "Active", bind: "active", type: "switch" },
+        { type: "button", title: "Button" },
         { type: "reset", title: "Reset" },
         { type: "submit", title: "Save" }
       ]

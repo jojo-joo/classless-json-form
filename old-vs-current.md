@@ -65,8 +65,8 @@ current 的 `label` 和 input 仍是两个独立控件：stacked 上下排，ali
 | switch | ✅ `x-format:switch` | ✅ view `type:"switch"` | 都是 `input[type=checkbox][role=switch]` |
 | radios | ✅ `x-format:radios` | ❌ | current 无 radio group |
 | textarea | ❌ | ❌ | 两版都不支持 |
-| button widget | ✅ `x-format:button` | ❌ | old 可单字段触发 API |
-| form buttons | ✅ `x-buttons` | ✅ `elements` 中的 `type:"reset"` / `type:"submit"` | current 默认文字 Reset/Save；old Default/Submit |
+| button widget | ✅ `x-format:button` | ⚠️ `type:"button"` 仅显示，无 action/API | old 可单字段触发 API |
+| form buttons | ✅ `x-buttons` | ✅ `elements` 中的 `type:"reset"` / `type:"submit"` / `type:"button"` | current 默认文字 Reset/Save；old Default/Submit |
 
 ### 控件属性
 
