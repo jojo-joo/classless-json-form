@@ -134,9 +134,9 @@ current 的 `label` 和 input 仍是两个独立控件：stacked 上下排，ali
 | 主题切换按钮 | ✅ 太阳/月亮，支持 OS 初始值 | ❌ |
 | 深色模式 | ✅ 手动 + OS | ✅ 仅 `color-scheme: light dark` + 外部 CSS |
 | 窄屏标题栏遮挡 | 不透明背景 | ≤520px 不透明；宽屏透明 |
-| CSS 注入 | ✅ | ✅ |
+| CSS 注入 | ✅ JS 注入 `<style>` | ❌ 生成的 HTML 直接内联 `<style>` |
 | CSS 变量依赖 | 使用 `--pico-*` 和 fallback | 不使用 `--pico-*` |
-| classless CSS | 必需（主题） | 仍需外部主题；布局 CSS 内置 |
+| classless CSS | 必需（主题） | 仍需外部主题；布局 CSS 内联在生成 HTML |
 | ID 前缀 | `cjf-` | 无前缀，使用清洗后的 data path |
 
 ## 7. 高级能力
@@ -163,7 +163,7 @@ current 的 `label` 和 input 仍是两个独立控件：stacked 上下排，ali
 - view 级 accordion，原生 `<details name>` 互斥
 - view 级 `type:"switch"`
 - 字段级 hide/disable 条件
-- 统一注入 CSS，且不依赖 `--pico-*`
+- 统一 CSS（生成 HTML 内联），且不依赖 `--pico-*`
 - 统一行高/控件高
 - 窄屏标题栏不透明，避免内容覆盖
 
