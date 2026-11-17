@@ -1,4 +1,4 @@
-/* schema.js — model validates, view lays out, data is the instance.
+﻿/* schema.js — model validates, view lays out, data is the instance.
    modelSchema is also sent to the client: widget/required/enum come from it. */
 
 const modelSchema = {
@@ -46,14 +46,12 @@ const viewSchemas = [
       title: "Account",
       type: "form-stacked",
       elements: [
-        { title: "Name", bind: "name" },
-        { title: "Age", bind: "age" },
-        { title: "Score", bind: "score" },
-        { title: "Plan", bind: "plan" },
-        { title: "Tags", bind: "tags" },
-        { title: "Active", bind: "active" }
-      ],
-      buttons: [
+        { label: "Name", bind: "name" },
+        { label: "Age", bind: "age" },
+        { label: "Score", bind: "score" },
+        { label: "Plan", bind: "plan" },
+        { label: "Tags", bind: "tags" },
+        { label: "Active", bind: "active" },
         { type: "reset", title: "Reset" },
         { type: "submit", title: "Save" }
       ]
@@ -66,21 +64,19 @@ const viewSchemas = [
           title: "Format fields",
           type: "accordion",
           elements: [
-            { title: "Date time", bind: "dateTime" },
-            { title: "Date", bind: "date" },
-            { title: "Time", bind: "time" },
-            { title: "Duration", bind: "duration" },
-            { title: "Email", bind: "email" },
-            { title: "Hostname", bind: "hostname" },
-            { title: "IPv4", bind: "ipv4" },
-            { title: "IPv6", bind: "ipv6" },
-            { title: "URI", bind: "uri" },
-            { title: "URI reference", bind: "uriReference" },
-            { title: "UUID", bind: "uuid" }
+            { label: "Date time", bind: "dateTime" },
+            { label: "Date", bind: "date" },
+            { label: "Time", bind: "time" },
+            { label: "Duration", bind: "duration" },
+            { label: "Email", bind: "email" },
+            { label: "Hostname", bind: "hostname" },
+            { label: "IPv4", bind: "ipv4" },
+            { label: "IPv6", bind: "ipv6" },
+            { label: "URI", bind: "uri" },
+            { label: "URI reference", bind: "uriReference" },
+            { label: "UUID", bind: "uuid" }
           ]
-        }
-      ],
-      buttons: [
+        },
         { type: "reset", title: "Reset" },
         { type: "submit", title: "Save" }
       ]
@@ -89,17 +85,15 @@ const viewSchemas = [
       title: "Conditions",
       type: "form-aligned-1-2",
       elements: [
-        { title: "Flag (boolean)", bind: "demo.flag", type: "switch" },
-        { title: "Hide if flag = true", bind: "demo.hideBoolean", hide: { if: "demo.flag", eq: true } },
-        { title: "Disable if flag = true", bind: "demo.disableBoolean", disable: { if: "demo.flag", eq: true } },
-        { title: "Count (number)", bind: "demo.count" },
-        { title: "Hide if count = 3", bind: "demo.hideNumber", hide: { if: "demo.count", eq: 3 } },
-        { title: "Disable if count = 3", bind: "demo.disableNumber", disable: { if: "demo.count", eq: 3 } },
-        { title: "Mode (string)", bind: "demo.mode" },
-        { title: "Hide if mode = off", bind: "demo.hideString", hide: { if: "demo.mode", eq: "off" } },
-        { title: "Disable if mode = off", bind: "demo.disableString", disable: { if: "demo.mode", eq: "off" } }
-      ],
-      buttons: [
+        { label: "Flag (boolean)", bind: "demo.flag", type: "switch" },
+        { label: "Hide if flag = true", bind: "demo.hideBoolean", hide: { if: "demo.flag", eq: true } },
+        { label: "Disable if flag = true", bind: "demo.disableBoolean", disable: { if: "demo.flag", eq: true } },
+        { label: "Count (number)", bind: "demo.count" },
+        { label: "Hide if count = 3", bind: "demo.hideNumber", hide: { if: "demo.count", eq: 3 } },
+        { label: "Disable if count = 3", bind: "demo.disableNumber", disable: { if: "demo.count", eq: 3 } },
+        { label: "Mode (string)", bind: "demo.mode" },
+        { label: "Hide if mode = off", bind: "demo.hideString", hide: { if: "demo.mode", eq: "off" } },
+        { label: "Disable if mode = off", bind: "demo.disableString", disable: { if: "demo.mode", eq: "off" } },
         { type: "reset", title: "Reset" },
         { type: "submit", title: "Save" }
       ]

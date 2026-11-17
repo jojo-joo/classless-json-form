@@ -72,24 +72,14 @@
 
   const ctrl = (s, p, id, sw) => s.enum ? selectHTML(s, p, id) : inputHTML(s, p, id, sw);
 
-  const fieldHTML = n => {
-    const p = n.bind, [s, r] = fieldAt(p);
-    const sw = n.type === 'switch';
-    if (s.items) {
-      const arr = get(D, p) || [];
-      let h = `<fieldset><legend${r ? ' data-req' : ''}>${esc(n.title || '')}</legend>`;
-      for (let i = 0; i < arr.length; i++) {
-        const q = p + '.' + i, id = q.replace(/[^\w-]/g, '-');
-        h += `<row><label for="${id}">${i + 1}</label>${ctrl(s.items, q, id)}</row>`;
-      }
-      return `${h}</fieldset>`;
+  const arrayHTML = (n, p, s, r) => {
+    const arr = get(D, p) || [];
+    let h = `<fieldset><legend${r ? ' data-req' : ''}>${esc(n.label || '')}</legend>`;
+    for (let i = 0; i < arr.length; i++) {
+      const q = p + '.' + i, id = q.replace(/[^\w-]/g, '-');
+      h += `<row><label for="${id}">${i + 1}</label>${ctrl(s.items, q, id)}</row>`;
     }
-    const id = p.replace(/[^\w-]/g, '-');
-    const lab = `<label${r ? ' data-req' : ''} for="${id}">${esc(n.title || '')}</label>`;
-    const c = n.hide || n.disable;
-    const a = n.hide ? 'hide' : n.disable ? 'disable' : '';
-    const ca = c ? ` data-act="${a}" data-if="${c.if}" data-eq="${esc(c.eq)}"` : '';
-    return `<row${ca}>${lab}${ctrl(s, p, id, sw)}</row>`;
+    return `${h}</fieldset>`;
   };
 
   const nodes = (list, g) => {
@@ -99,26 +89,34 @@
         h += n.type === 'accordion'
           ? `<details name="a${g}"${open-- > 0 ? ' open' : ''}><summary>${esc(n.title || '')}</summary>${nodes(n.elements, g)}</details>`
           : nodes(n.elements, g);
-      } else if (n.bind) {
-        h += fieldHTML(n);
+        continue;
       }
+
+      let lab = '', body = '', ca = '';
+      if (n.bind) {
+        const p = n.bind, [s, r] = fieldAt(p);
+        if (s.items) {
+          h += arrayHTML(n, p, s, r);
+          continue;
+        }
+        const id = p.replace(/[^\w-]/g, '-');
+        lab = `<label${r ? ' data-req' : ''} for="${id}">${esc(n.label || '')}</label>`;
+        body = ctrl(s, p, id, n.type === 'switch');
+        const c = n.hide || n.disable;
+        const a = n.hide ? 'hide' : n.disable ? 'disable' : '';
+        ca = c ? ` data-act="${a}" data-if="${c.if}" data-eq="${esc(c.eq)}"` : '';
+      } else if (n.type === 'reset' || n.type === 'submit') {
+        body = `<input type="${n.type}" value="${esc(n.title || (n.type === 'reset' ? 'Reset' : 'Save'))}">`;
+      }
+
+      if (body) h += `<row${ca}${lab ? '' : ' data-alone'}>${lab}${body}</row>`;
     }
     return h;
   };
 
-  const actions = list => {
-    if (!list) return '';
-    let h = '<div data-actions>';
-    for (const b of list) {
-      const t = b.type === 'reset' ? 'reset' : 'submit';
-      h += `<input type="${t}" value="${esc(b.title || (t === 'reset' ? 'Reset' : 'Save'))}">`;
-    }
-    return `${h}</div>`;
-  };
-
   const formHTML = (f, i) => {
     const c = f.type.startsWith('form-aligned-') ? f.type.slice(13).replace('-', 'fr ') + 'fr' : '';
-    return `<form id="form-${i}" data-layout="${f.type.slice(5)}"${c ? ` style="--cols:${c}"` : ''}${i ? ' hidden' : ''}>${nodes(f.elements, i)}${actions(f.buttons)}</form>`;
+    return `<form id="form-${i}" data-layout="${f.type.slice(5)}"${c ? ` style="--cols:${c}"` : ''}${i ? ' hidden' : ''}>${nodes(f.elements, i)}</form>`;
   };
 
   const collect = form => {
@@ -162,8 +160,7 @@ row>label,row>input,row>select{min-width:0}
 input,select{font:inherit;box-sizing:border-box;width:100%}
 input[type=checkbox]:not([role=switch]){width:1.25rem;height:1.25rem;margin:0;justify-self:start}
 input:disabled,select:disabled,input[readonly]{opacity:.65;cursor:default}
-[data-actions]{display:flex;gap:.5em;margin-top:1em}
-[data-actions] input{width:auto;padding:.5em 1.2em;cursor:pointer}
+row[data-alone]{display:block;margin:1em 0 0}
 pre{background:#8881;padding:1em;border-radius:8px;overflow:auto}
 @media(max-width:520px){main>header{background:Canvas}}`;
 

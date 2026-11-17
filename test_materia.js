@@ -1,4 +1,4 @@
-const modelSchema = {
+﻿const modelSchema = {
   type: "object",
   properties: {
     status: {
@@ -114,8 +114,8 @@ const viewSchemas = [
       title: "Status",
       type: "form-aligned-1-2",
       elements: [
-        { title: "Device ID", bind: "status.device_id" },
-        { title: "Date time", bind: "status.date_time" }
+        { label: "Device ID", bind: "status.device_id" },
+        { label: "Date time", bind: "status.date_time" }
       ]
     },
     {
@@ -126,66 +126,64 @@ const viewSchemas = [
           title: "WiFi",
           type: "accordion",
           elements: [
-            { title: "SSID", bind: "config.wifi_ssid" },
-            { title: "Password", bind: "config.wifi_password" },
-            { title: "BSSID", bind: "config.wifi_bssid" },
-            { title: "Auto Profile", bind: "config.wifi_auto_prof", type: "switch" },
-            { title: "Max Reconnects", bind: "config.wifi_max_reconnects" },
-            { title: "Enable WiFi", bind: "config.wifi_enable", type: "switch" },
-            { title: "DHCP", bind: "config.wifi_dhcp", type: "switch" },
-            { title: "Static IP", bind: "config.wifi_static_ip", hide: { if: "config.wifi_dhcp", eq: true } },
-            { title: "Gateway", bind: "config.wifi_gateway_ip", hide: { if: "config.wifi_dhcp", eq: true } },
-            { title: "Subnet", bind: "config.wifi_sub_mask", hide: { if: "config.wifi_dhcp", eq: true } },
-            { title: "Main DNS", bind: "config.wifi_main_dns", hide: { if: "config.wifi_dhcp", eq: true } }
+            { label: "SSID", bind: "config.wifi_ssid" },
+            { label: "Password", bind: "config.wifi_password" },
+            { label: "BSSID", bind: "config.wifi_bssid" },
+            { label: "Auto Profile", bind: "config.wifi_auto_prof", type: "switch" },
+            { label: "Max Reconnects", bind: "config.wifi_max_reconnects" },
+            { label: "Enable WiFi", bind: "config.wifi_enable", type: "switch" },
+            { label: "DHCP", bind: "config.wifi_dhcp", type: "switch" },
+            { label: "Static IP", bind: "config.wifi_static_ip", hide: { if: "config.wifi_dhcp", eq: true } },
+            { label: "Gateway", bind: "config.wifi_gateway_ip", hide: { if: "config.wifi_dhcp", eq: true } },
+            { label: "Subnet", bind: "config.wifi_sub_mask", hide: { if: "config.wifi_dhcp", eq: true } },
+            { label: "Main DNS", bind: "config.wifi_main_dns", hide: { if: "config.wifi_dhcp", eq: true } }
           ]
         },
         {
           title: "General",
           type: "accordion",
           elements: [
-            { title: "Project", bind: "config.general_project_name" },
-            { title: "Group", bind: "config.general_group_name" },
-            { title: "Telemetry Period", bind: "config.general_tele_period" },
-            { title: "NTP Server", bind: "config.general_ntp_server" },
-            { title: "DNS Server", bind: "config.general_dns_server" },
-            { title: "Physical Operation", bind: "config.general_physical_operation", type: "switch" },
-            { title: "Restore State", bind: "config.general_restore_state", type: "switch" },
-            { title: "Web UI Username", bind: "config.general_webui_username" },
-            { title: "Web UI Password", bind: "config.general_webui_password" },
-            { title: "Allow API Token", bind: "config.general_allow_api_token", type: "switch" },
-            { title: "Enable Light Report", bind: "config.general_enable_light_report", type: "switch" },
-            { title: "Power Indication", bind: "config.general_power_indication", type: "switch" },
-            { title: "Auto Reboot", bind: "config.general_auto_reboot", type: "switch" }
+            { label: "Project", bind: "config.general_project_name" },
+            { label: "Group", bind: "config.general_group_name" },
+            { label: "Telemetry Period", bind: "config.general_tele_period" },
+            { label: "NTP Server", bind: "config.general_ntp_server" },
+            { label: "DNS Server", bind: "config.general_dns_server" },
+            { label: "Physical Operation", bind: "config.general_physical_operation", type: "switch" },
+            { label: "Restore State", bind: "config.general_restore_state", type: "switch" },
+            { label: "Web UI Username", bind: "config.general_webui_username" },
+            { label: "Web UI Password", bind: "config.general_webui_password" },
+            { label: "Allow API Token", bind: "config.general_allow_api_token", type: "switch" },
+            { label: "Enable Light Report", bind: "config.general_enable_light_report", type: "switch" },
+            { label: "Power Indication", bind: "config.general_power_indication", type: "switch" },
+            { label: "Auto Reboot", bind: "config.general_auto_reboot", type: "switch" }
           ]
         },
         {
           title: "MQTT",
           type: "accordion",
           elements: [
-            { title: "Broker", bind: "config.mqtt_broker_address" },
-            { title: "Port", bind: "config.mqtt_broker_port" },
-            { title: "Username", bind: "config.mqtt_username" },
-            { title: "Password", bind: "config.mqtt_password" },
-            { title: "Version 5", bind: "config.mqtt_version_5", type: "switch" },
-            { title: "Clean Session", bind: "config.mqtt_clean_session", type: "switch" },
-            { title: "Auto Topic", bind: "config.mqtt_auto_topic_generation", type: "switch" },
-            { title: "Telemetry Topic", bind: "config.mqtt_tele_topic" }
+            { label: "Broker", bind: "config.mqtt_broker_address" },
+            { label: "Port", bind: "config.mqtt_broker_port" },
+            { label: "Username", bind: "config.mqtt_username" },
+            { label: "Password", bind: "config.mqtt_password" },
+            { label: "Version 5", bind: "config.mqtt_version_5", type: "switch" },
+            { label: "Clean Session", bind: "config.mqtt_clean_session", type: "switch" },
+            { label: "Auto Topic", bind: "config.mqtt_auto_topic_generation", type: "switch" },
+            { label: "Telemetry Topic", bind: "config.mqtt_tele_topic" }
           ]
         },
         {
           title: "TCP / NTP",
           type: "accordion",
           elements: [
-            { title: "TCP Server Address", bind: "config.tcp_server_address" },
-            { title: "TCP Server Port", bind: "config.tcp_server_port" },
-            { title: "NTP Server Address", bind: "config.ntp_server_address" },
-            { title: "NTP Server Port", bind: "config.ntp_server_port" },
-            { title: "WiFi Scan", bind: "config.wifi_scan" },
-            { title: "WiFi Connect", bind: "config.wifi_connect" }
+            { label: "TCP Server Address", bind: "config.tcp_server_address" },
+            { label: "TCP Server Port", bind: "config.tcp_server_port" },
+            { label: "NTP Server Address", bind: "config.ntp_server_address" },
+            { label: "NTP Server Port", bind: "config.ntp_server_port" },
+            { label: "WiFi Scan", bind: "config.wifi_scan" },
+            { label: "WiFi Connect", bind: "config.wifi_connect" }
           ]
-        }
-      ],
-      buttons: [
+        },
         { type: "reset", title: "Reset" },
         { type: "submit", title: "Save" }
       ]
@@ -194,38 +192,38 @@ const viewSchemas = [
       title: "Info",
       type: "form-aligned-1-1",
       elements: [
-        { title: "Device ID", bind: "info.device_id" },
-        { title: "Product Name", bind: "info.product_name" },
-        { title: "Model Name", bind: "info.model_name" },
-        { title: "Hardware Version", bind: "info.hardware_version" },
-        { title: "Firmware Version", bind: "info.firmware_version" },
-        { title: "API Version", bind: "info.api_version" },
-        { title: "Up Time", bind: "info.up_time" },
-        { title: "Boot Count", bind: "info.boot_count" },
-        { title: "Restart Reason", bind: "info.restart_reason" },
-        { title: "AP RSSI", bind: "info.ap_rssi" },
-        { title: "MAC Address", bind: "info.mac_address" },
-        { title: "IP Address", bind: "info.ip_address" },
-        { title: "Gateway IP", bind: "info.gateway_ip" },
-        { title: "Subnet Mask", bind: "info.subnet_mask" },
-        { title: "Main DNS", bind: "info.main_dns" },
-        { title: "Backup DNS", bind: "info.backup_dns" },
-        { title: "Client ID", bind: "info.mqtt_client_id" },
-        { title: "Telemetry Topic", bind: "info.mqtt_tele_topic" },
-        { title: "Sub Topic", bind: "info.mqtt_sub_topic" },
-        { title: "Pub Topic", bind: "info.mqtt_pub_topic" },
-        { title: "Pub Topic 1", bind: "info.mqtt_pub_topic1" },
-        { title: "Pub Topic 2", bind: "info.mqtt_pub_topic2" },
-        { title: "Pub Topic 3", bind: "info.mqtt_pub_topic3" },
-        { title: "HTTP API Token", bind: "info.http_api_token" }
+        { label: "Device ID", bind: "info.device_id" },
+        { label: "Product Name", bind: "info.product_name" },
+        { label: "Model Name", bind: "info.model_name" },
+        { label: "Hardware Version", bind: "info.hardware_version" },
+        { label: "Firmware Version", bind: "info.firmware_version" },
+        { label: "API Version", bind: "info.api_version" },
+        { label: "Up Time", bind: "info.up_time" },
+        { label: "Boot Count", bind: "info.boot_count" },
+        { label: "Restart Reason", bind: "info.restart_reason" },
+        { label: "AP RSSI", bind: "info.ap_rssi" },
+        { label: "MAC Address", bind: "info.mac_address" },
+        { label: "IP Address", bind: "info.ip_address" },
+        { label: "Gateway IP", bind: "info.gateway_ip" },
+        { label: "Subnet Mask", bind: "info.subnet_mask" },
+        { label: "Main DNS", bind: "info.main_dns" },
+        { label: "Backup DNS", bind: "info.backup_dns" },
+        { label: "Client ID", bind: "info.mqtt_client_id" },
+        { label: "Telemetry Topic", bind: "info.mqtt_tele_topic" },
+        { label: "Sub Topic", bind: "info.mqtt_sub_topic" },
+        { label: "Pub Topic", bind: "info.mqtt_pub_topic" },
+        { label: "Pub Topic 1", bind: "info.mqtt_pub_topic1" },
+        { label: "Pub Topic 2", bind: "info.mqtt_pub_topic2" },
+        { label: "Pub Topic 3", bind: "info.mqtt_pub_topic3" },
+        { label: "HTTP API Token", bind: "info.http_api_token" }
       ]
     },
     {
       title: "System",
       type: "form-aligned-1-2",
       elements: [
-        { title: "Restart", bind: "system.restart" },
-        { title: "Reset", bind: "system.reset" }
+        { label: "Restart", bind: "system.restart" },
+        { label: "Reset", bind: "system.reset" }
       ]
     }
 ];
