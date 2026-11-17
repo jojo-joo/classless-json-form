@@ -51,7 +51,7 @@ const viewSchemas = [
         { label: "Score", bind: "score" },
         { label: "Plan", bind: "plan" },
         { label: "Tags", bind: "tags" },
-        { label: "Active", bind: "active" },
+        { label: "Active", bind: "active", type: "switch" },
         { type: "reset", title: "Reset" },
         { type: "submit", title: "Save" }
       ]

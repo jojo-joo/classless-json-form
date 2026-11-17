@@ -10,10 +10,7 @@
   let M, D, R;
   const q = s => R.querySelector(s);
   const qa = (s, r = R) => r.querySelectorAll(s);
-  const FMT = {
-    email: 'email', uri: 'url', date: 'date',
-    'date-time': 'datetime-local', time: 'time'
-  };
+  const FMT = {email: 'email', uri: 'url', date: 'date', 'date-time': 'datetime-local', time: 'time'};
 
   const esc = v => (v == null ? '' : String(v))
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -77,7 +74,7 @@
     let h = `<fieldset><legend${r ? ' data-req' : ''}>${esc(n.label || '')}</legend>`;
     for (let i = 0; i < arr.length; i++) {
       const q = p + '.' + i, id = q.replace(/[^\w-]/g, '-');
-      h += `<row><label for="${id}">${i + 1}</label>${ctrl(s.items, q, id)}</row>`;
+      h += `<v><label for="${id}">${i + 1}</label>${ctrl(s.items, q, id)}</v>`;
     }
     return `${h}</fieldset>`;
   };
@@ -109,7 +106,7 @@
         body = `<input type="${n.type}" value="${esc(n.title || (n.type === 'reset' ? 'Reset' : 'Save'))}">`;
       }
 
-      if (body) h += `<row${ca}${lab ? '' : ' data-alone'}>${lab}${body}</row>`;
+      if (body) h += `<v${ca}${lab ? '' : ' data-alone'}>${lab}${body}</v>`;
     }
     return h;
   };
@@ -150,17 +147,17 @@ main>header{position:sticky;top:0;z-index:9;display:grid;grid-template-columns:1
 #nav button{display:block;width:100%;padding:12px 32px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 #nav button:hover{background:#8881}
 [hidden]{display:none}
-form[data-layout=stacked] row{display:block}
-form[data-layout=stacked] row>label{display:block;text-align:left;margin-bottom:4px}
+form[data-layout=stacked] v{display:block}
+form[data-layout=stacked] v>label{display:block;text-align:left;margin-bottom:4px}
 legend{font-weight:600;padding:0 .4em}
 legend[data-req]::after,label[data-req]::after{content:" *";color:#c33}
-row{display:grid;grid-template-columns:var(--cols,1fr 2fr);gap:1em;align-items:center;margin:.25em 0}
-row>label{text-align:right}
-row>label,row>input,row>select{min-width:0}
+v{display:grid;grid-template-columns:var(--cols,1fr 2fr);gap:1em;align-items:center;margin:.25em 0}
+v>label{text-align:right}
+v>label,v>input,v>select{min-width:0}
 input,select{font:inherit;box-sizing:border-box;width:100%}
 input[type=checkbox]:not([role=switch]){width:1.25rem;height:1.25rem;margin:0;justify-self:start}
 input:disabled,select:disabled,input[readonly]{opacity:.65;cursor:default}
-row[data-alone]{display:block;margin:1em 0 0}
+v[data-alone]{display:block;margin:1em 0 0}
 pre{background:#8881;padding:1em;border-radius:8px;overflow:auto}
 @media(max-width:520px){main>header{background:Canvas}}`;
 

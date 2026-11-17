@@ -42,7 +42,7 @@
 |---|---|---|
 | 字段行标签 | `title` | `label` |
 | form / accordion / button 显示文字 | `title` | `title` |
-| 字段无 label | 仍生成两列 row | 生成 `row[data-alone]`，控件独占一行 |
+| 字段无 label | 仍生成两列 row | 生成 `v[data-alone]`，控件独占一行 |
 
 current 的 `label` 和 input 仍是两个独立控件：stacked 上下排，aligned 左右排。
 
