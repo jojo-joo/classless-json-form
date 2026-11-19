@@ -6,6 +6,7 @@
       properties: {
         device_id: { type: "string" },
         date_time: { type: "string", format: "date-time" }
+
       }
     },
     config: {

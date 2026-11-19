@@ -27,7 +27,7 @@
 | target | 支持选择器字符串或 DOM 元素 | 只接收 DOM 元素 |
 | 表单数量 | 根对象 = 1 个 form；根数组/`prefixItems` = 多个 form | 注册几个 schema 就有几个 form |
 | 每个 form 的 model/data | 所有 form 共享同一个根 schema | 每个 form 独立 model/view/data |
-| 提交 | 每个 form 单独 submit；`onSubmit(values, form)` | form 配置 `url`/`method`；button/submit 的 `onclick` 调 `CJF.send`，直接 fetch JSON |
+| 提交 | 每个 form 单独 submit；`onSubmit(values, form)` | form 配置 `url`/`method`；button 的 `onclick` 调 `CJF.send`，直接 fetch JSON |
 | 特殊提交按钮 | ✅ `x-format:button` + `x-api-addr` POST | ✅ `type:"button"` + `bind` → fetch bind 子树 |
 | 收集 | `CJF.collect(form)` | `CJF.collect(form)` |
 | 版本号 | `CJF.version` | 无 |
@@ -67,7 +67,7 @@ current 的 `label` 和 input 仍是两个独立控件：stacked 上下排，ali
 | radios | ✅ `x-format:radios` | ❌ | current 无 radio group |
 | textarea | ❌ | ❌ | 两版都不支持 |
 | button widget | ✅ `x-format:button` + `x-api-addr` | ✅ `type:"button"` + form `url`/`method`（可按 `bind` 取子树） | old 可单字段触发 API |
-| form buttons | ✅ `x-buttons` | ✅ `elements` 中的 `type:"submit"` / `type:"button"` | current 默认文字 Save/Button；old Default/Submit |
+| form buttons | ✅ `x-buttons` | ✅ `elements` 中的 `type:"button"` | current 默认文字 Button；old Default/Submit |
 
 ### 控件属性
 
@@ -146,7 +146,7 @@ current 的 `label` 和 input 仍是两个独立控件：stacked 上下排，ali
 | 能力 | old | current |
 |---|---|---|
 | API 按钮 POST | ✅ `x-format:button` + `x-api-addr` + `options.request` | ✅ 统一 `CJF.send` fetch；无 `options.request`/响应渲染 |
-| 提交时 POST 整个表单 | ❌ 仅 button widget | ✅ `type:"submit"` 且 form 配置了 `url` |
+| 提交时 POST 整个表单 | ❌ 仅 button widget | ✅ `type:"button"` 无 `bind` 且 form 配置了 `url` |
 | 表单内 JSON 预览 | ✅ 每个 form 内 `<pre hidden>` | ❌ 由页面 `#out` 自己处理 |
 | 多 form 独立数据 | ❌ 共享一个根 schema/data | ✅ 每个注册 schema 独立 |
 | 多 form 独立模型 | ❌ | ✅ |
@@ -194,7 +194,7 @@ current 的 `label` 和 input 仍是两个独立控件：stacked 上下排，ali
 | 需要条件成组显示/隐藏 | current 需要包一层，或补 container 条件 |
 | 需要隐藏字段不提交 | current 不支持；需要扩展 collect 或使用 disable |
 | 需要前端校验 | current 不提供，必须后端校验 |
-| 需要 API 按钮 | current 用 form 的 `url`/`method` + `type:"button"/"submit"`，可加 `bind` 取子树 |
+| 需要 API 按钮 | current 用 form 的 `url`/`method` + `type:"button"`，可加 `bind` 取子树 |
 | 需要旧主题切换 | current 需要应用层自己加按钮 |
 | 需要对象数组 | current 需要扩展数组渲染；目前只支持标量数组 |
 

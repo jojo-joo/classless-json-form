@@ -95,9 +95,9 @@
       }
 
       let lab = '', body = '', ca = '';
-      if (n.type === 'submit' || n.type === 'button') {
+      if (n.type === 'button') {
         const db = n.bind ? ` data-bind="${n.bind}"` : '';
-        body = `<input type="${n.type}" value="${esc(n.title || (n.type === 'submit' ? 'Save' : 'Button'))}"${db} onclick="return CJF.send(this)">`;
+        body = `<input type="button" value="${esc(n.title || 'Button')}"${db} onclick="return CJF.send(this)">`;
       } else if (n.bind) {
         const p = n.bind, [s, r] = fieldAt(p);
         if (s.items) {
@@ -139,13 +139,12 @@
     const f = b.form, url = f && f.dataset.url;
     if (!url) return true;
     const d = collect(f);
-    const body = b.dataset.bind ? get(d, b.dataset.bind) : d;
     fetch(url, {
       method: f.dataset.method || 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      body: JSON.stringify(b.dataset.bind ? get(d, b.dataset.bind) : d)
     });
-    return b.type !== 'submit';
+    return false;
   };
 
   const refresh = form => {
