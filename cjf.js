@@ -137,14 +137,13 @@
 
   const send = b => {
     const f = b.form, url = f && f.dataset.url;
-    if (!url) return true;
+    if (!url) return;
     const d = collect(f);
     fetch(url, {
       method: f.dataset.method || 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(b.dataset.bind ? get(d, b.dataset.bind) : d)
     });
-    return false;
   };
 
   const refresh = form => {
