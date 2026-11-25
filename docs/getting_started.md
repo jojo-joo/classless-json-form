@@ -14,25 +14,22 @@ Any UI is defined by using two schemata:
 
 Both artifacts are interpreted during runtime by `cjf.js` and mapped to native HTML elements, which already feature data binding.
 
-Let's look at an example: below is a model schema describing a task and a view schema which defines four controls. The preview on the left is the rendered form; the tabs on the right show the schemas and the data behind it.
+Let's look at an example: below is a model schema describing a task and a view schema which defines four controls. Use the tabs to switch between the rendered form, the model schema, the view schema, and the data behind it.
 
 <div class="cjf-demo">
-  <div class="cjf-demo__preview">
-    <div class="cjf-demo__head"><span class="cjf-demo__demo">Demo</span></div>
-    <iframe :srcdoc="demoHtml" title="Rendered task form" sandbox="allow-scripts"></iframe>
+  <div class="cjf-demo__tabs" role="tablist">
+    <button
+      v-for="t in tabs"
+      :key="t.id"
+      role="tab"
+      :aria-selected="tab === t.id"
+      :class="{ active: tab === t.id, 'cjf-demo__push': t.id === 'schema' }"
+      @click="tab = t.id"
+    >{{ t.label }}</button>
   </div>
-  <div class="cjf-demo__panel">
-    <div class="cjf-demo__head cjf-demo__tabs" role="tablist">
-      <button
-        v-for="t in tabs"
-        :key="t.id"
-        role="tab"
-        :aria-selected="tab === t.id"
-        :class="{ active: tab === t.id }"
-        @click="tab = t.id"
-      >{{ t.label }}</button>
-    </div>
-    <pre class="cjf-demo__code"><code>{{ code[tab] }}</code></pre>
+  <div class="cjf-demo__body">
+    <iframe v-show="tab === 'demo'" :srcdoc="demoHtml" title="Rendered task form" sandbox="allow-scripts"></iframe>
+    <pre v-show="tab !== 'demo'" class="cjf-demo__code"><code>{{ code[tab] || '' }}</code></pre>
   </div>
 </div>
 
@@ -70,6 +67,7 @@ const data = {
 }
 
 const tabs = [
+  { id: 'demo', label: 'Demo' },
   { id: 'schema', label: 'Schema' },
   { id: 'view', label: 'UI Schema' },
   { id: 'data', label: 'Data' }
@@ -81,7 +79,7 @@ const code = {
   data: JSON.stringify(data, null, 2)
 }
 
-const tab = ref('schema')
+const tab = ref('demo')
 
 const safeCjf = cjfSource.replace(/<\/script/gi, '<\\/script')
 
@@ -115,38 +113,20 @@ CJF.render(document.querySelector('main'));
 
 <style>
 .cjf-demo {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   margin: 24px 0;
   border: 1px solid var(--vp-c-divider);
   border-radius: 12px;
   overflow: hidden;
-}
-.cjf-demo__preview,
-.cjf-demo__panel {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.cjf-demo__panel {
-  border-left: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-alt);
 }
-.cjf-demo__head {
+.cjf-demo__tabs {
   display: flex;
   align-items: center;
-  height: 44px;
-  padding: 0 10px;
+  gap: 4px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-alt);
-}
-.cjf-demo__demo {
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: var(--vp-c-brand-soft);
-  color: var(--vp-c-brand-1);
-  font-size: 13px;
-  font-weight: 600;
+  overflow-x: auto;
 }
 .cjf-demo__tabs button {
   appearance: none;
@@ -168,14 +148,21 @@ CJF.render(document.querySelector('main'));
   background: var(--vp-c-brand-soft);
   color: var(--vp-c-brand-1);
 }
-.cjf-demo__preview iframe {
-  flex: 1;
+.cjf-demo__tabs button.cjf-demo__push {
+  margin-left: auto;
+}
+.cjf-demo__body {
+  height: 360px;
+  background: var(--vp-c-bg-alt);
+}
+.cjf-demo__body iframe {
+  display: block;
   width: 100%;
-  min-height: 344px;
+  height: 100%;
   border: 0;
 }
 .cjf-demo .cjf-demo__code {
-  flex: 1;
+  height: 100%;
   margin: 0;
   padding: 14px 16px;
   overflow: auto;
@@ -187,20 +174,5 @@ CJF.render(document.querySelector('main'));
 .cjf-demo .cjf-demo__code code {
   font-family: var(--vp-font-family-mono);
   white-space: pre;
-}
-@media (max-width: 640px) {
-  .cjf-demo {
-    grid-template-columns: 1fr;
-  }
-  .cjf-demo__panel {
-    border-top: 1px solid var(--vp-c-divider);
-    border-left: 0;
-  }
-  .cjf-demo__preview iframe {
-    min-height: 360px;
-  }
-  .cjf-demo .cjf-demo__code {
-    max-height: 300px;
-  }
 }
 </style>
