@@ -4,22 +4,29 @@ layout: home
 
 hero:
   name: "c-jsonforms"
-  text: "classless, c language backend, compact library to convert json-schema to forms."
-  tagline: My great project tagline
+  text: "convert json to forms"
   actions:
     - theme: brand
-      text: Markdown Examples
-      link: /markdown-examples
+      text: Getting Started
+      link: /getting_started
     - theme: alt
       text: API Examples
       link: /api-examples
 
 features:
-  - title: Feature A
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
-  - title: Feature B
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
-  - title: Feature C
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
+  - title: Compact
+    details: 
+      - Minimum footprint
+      - Zero dependency
+      - Compact layout.
+  - title: Classless
+    details: Choose various classless css for multiple themes.
+  - title: C-backend
+    details: 
+      - C99 compatiable library
+      - http server
+      - server side json-schema(2020-12) validation
+      - json parsing and serialization.
+
 ---
 
