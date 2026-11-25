@@ -113,10 +113,19 @@
 const viewSchemas = [
     {
       title: "Status",
-      type: "form-aligned-1-2",
+      type: "form-aligned-1-2", 
       elements: [
         { label: "Device ID", bind: "status.device_id" },
-        { label: "Date time", bind: "status.date_time" }
+        { label: "Date time", bind: "status.date_time" },
+        {
+          type: "horizontal",
+          label: "ir1",
+          elements: [
+            { type: "button", title: "erase" },
+            { type: "button", title: "learn" },
+            { type: "button", title: "send" }
+          ],
+        }
       ]
     },
     {
