@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import { withMermaid } from 'vitepress-plugin-mermaid'
 import { generateDemos, demosPlugin } from '../../scripts/build-demos.mjs'
 
 // Render every demo in docs/demos/*.json once, at config load time. The
@@ -6,25 +7,38 @@ import { generateDemos, demosPlugin } from '../../scripts/build-demos.mjs'
 generateDemos()
 
 // https://vitepress.dev/reference/site-config
-export default defineConfig({
+export default withMermaid(defineConfig({
   title: "c-jsonforms",
   description: "classless, c language backend, compact library to convert json-schema to forms.",
   srcExclude: ['demos/README.md'],
   vite: {
+    // mermaid pulls in the CommonJS `fastdom`; prebundle both so Vite dev
+    // does not fail on fastdom's missing ESM default export.
+    optimizeDeps: {
+      include: ['mermaid', 'fastdom']
+    },
     plugins: [demosPlugin()]
   },
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
       { text: 'Home', link: '/' },
-      { text: 'Examples', link: '/markdown-examples' }
+      { text: 'Getting Started', link: '/getting_started' },
+      { text: 'Architecture', link: '/architecture' },
+      { text: 'Examples', link: '/api-examples' }
     ],
 
     sidebar: [
       {
+        text: 'Guide',
+        items: [
+          { text: 'Getting Started', link: '/getting_started' },
+          { text: 'Architecture', link: '/architecture' }
+        ]
+      },
+      {
         text: 'Examples',
         items: [
-          { text: 'Markdown Examples', link: '/markdown-examples' },
           { text: 'Runtime API Examples', link: '/api-examples' }
         ]
       }
@@ -34,4 +48,4 @@ export default defineConfig({
       { icon: 'github', link: 'https://github.com/vuejs/vitepress' }
     ]
   }
-})
+}))
