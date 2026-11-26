@@ -2,7 +2,7 @@
 
 Each `*.json` file in this directory contains three equal-length arrays:
 
-- `schemas`: the model (JSON Schema) for each example;
+- `models`: the model (JSON Schema) for each example;
 - `views`: the view (layout) for each example;
 - `data`: the data instance for each example.
 
@@ -17,7 +17,7 @@ receives static HTML; `cjf.js` is not part of the client bundle.
 import demo from '../demos/foo.json'
 </script>
 
-<CjfDemos :schemas="demo.schemas" :views="demo.views" :data="demo.data" />
+<CjfDemos :models="demo.models" :views="demo.views" :data="demo.data" />
 ```
 
 `CjfDemos` is registered globally by the docs theme, so no component import is
@@ -39,6 +39,6 @@ Output goes to `docs/.vitepress/generated/demos.json` and is not committed.
 - All examples are read-only: text controls are rendered with `readonly`,
   checkboxes/selects with `disabled`, interactive buttons are removed, and the
   generated `<form>` is converted to a `<div>`.
-- The same schema/view/data triple may not be repeated inside one file, because
+- The same model/view/data triple may not be repeated inside one file, because
   the generated DOM ids are derived from its content.
 - Files are read from this directory only (no subdirectories).

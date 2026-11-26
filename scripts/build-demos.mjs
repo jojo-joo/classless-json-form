@@ -14,8 +14,8 @@ const fail = message => {
   throw new Error(`[cjf-demos] ${message}`)
 }
 
-const resolveBind = (schema, bind) => {
-  let current = schema
+const resolveBind = (model, bind) => {
+  let current = model
   for (const part of bind.split('.')) {
     if (!current || typeof current !== 'object') return false
     if (current.items) {
@@ -44,9 +44,9 @@ const walkView = (elements, visit, where) => {
   }
 }
 
-const validateDemo = (schema, view, data, where) => {
-  if (!schema || typeof schema !== 'object' || Array.isArray(schema)) {
-    fail(`${where}: schema must be an object`)
+const validateDemo = (model, view, data, where) => {
+  if (!model || typeof model !== 'object' || Array.isArray(model)) {
+    fail(`${where}: model must be an object`)
   }
   if (!view || typeof view !== 'object' || Array.isArray(view)) {
     fail(`${where}: view must be an object`)
@@ -61,8 +61,8 @@ const validateDemo = (schema, view, data, where) => {
     fail(`${where}: view.elements must be an array`)
   }
   walkView(view.elements || [], bind => {
-    if (!resolveBind(schema, bind)) {
-      fail(`${where}: bind "${bind}" does not resolve in the schema`)
+    if (!resolveBind(model, bind)) {
+      fail(`${where}: bind "${bind}" does not resolve in the model`)
     }
   }, where)
 }
@@ -86,32 +86,32 @@ const readDemos = () => {
       fail(`${file}: ${error.message}`)
     }
 
-    const { schemas, views, data } = payload || {}
-    if (!Array.isArray(schemas) || !Array.isArray(views) || !Array.isArray(data)) {
-      fail(`${file}: expected "schemas", "views" and "data" arrays`)
+    const { models, views, data } = payload || {}
+    if (!Array.isArray(models) || !Array.isArray(views) || !Array.isArray(data)) {
+      fail(`${file}: expected "models", "views" and "data" arrays`)
     }
-    if (schemas.length !== views.length || schemas.length !== data.length) {
-      fail(`${file}: schemas/views/data must have the same length`)
+    if (models.length !== views.length || models.length !== data.length) {
+      fail(`${file}: models/views/data must have the same length`)
     }
 
     const keys = new Set()
-    schemas.forEach((schema, index) => {
+    models.forEach((model, index) => {
       const view = views[index]
       const value = data[index]
       const where = `${file}[${index}]`
-      validateDemo(schema, view, value, where)
+      validateDemo(model, view, value, where)
 
-      const key = demoKey(schema, view, value)
-      const signature = demoSig(schema, view, value)
+      const key = demoKey(model, view, value)
+      const signature = demoSig(model, view, value)
       if (keys.has(key)) {
-        fail(`${where}: duplicate demo in this file (same schema/view/data)`)
+        fail(`${where}: duplicate demo in this file (same model/view/data)`)
       }
       if (signatures.has(key) && signatures.get(key) !== signature) {
         fail(`${where}: demo hash collision with another demo`)
       }
       keys.add(key)
       signatures.set(key, signature)
-      demos.push({ key, file, index, schema, view, data: value })
+      demos.push({ key, file, index, model, view, data: value })
     })
   }
 
@@ -137,7 +137,7 @@ const renderDemos = demos => {
 
   try {
     for (const demo of demos) {
-      window.CJF.register(demo.schema, demo.view, demo.data)
+      window.CJF.register(demo.model, demo.view, demo.data)
     }
     window.CJF.render(main)
   } finally {

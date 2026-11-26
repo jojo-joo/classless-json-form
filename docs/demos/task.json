@@ -1,5 +1,5 @@
 {
-  "schemas": [
+  "models": [
     {
       "type": "object",
       "properties": {

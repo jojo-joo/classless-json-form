@@ -13,8 +13,8 @@ const canonical = value => {
   return json === undefined ? 'null' : json
 }
 
-export const demoKey = (schema, view, data) => {
-  const source = canonical([schema, view, data])
+export const demoKey = (model, view, data) => {
+  const source = canonical([model, view, data])
   let h1 = 0xdeadbeef ^ source.length
   let h2 = 0x41c6ce57 ^ source.length
 
@@ -32,4 +32,4 @@ export const demoKey = (schema, view, data) => {
     (h1 >>> 0).toString(36).padStart(7, '0')
 }
 
-export const demoSig = (schema, view, data) => canonical([schema, view, data])
+export const demoSig = (model, view, data) => canonical([model, view, data])

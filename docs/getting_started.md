@@ -7,17 +7,18 @@ Writing HTML templates and Javascript for data binding by hand is hard, especial
 c-jsonforms utilizes the capabilities of JSON and JSON schema and provides a simple and declarative way of describing forms. Forms are rendered directly to plain HTML, so they can be styled with any classless CSS framework.
 
 # How does it work?
-Any UI is defined by using two schemata:
+A form demo is defined by three artifacts:
 
-- the model schema defines the underlying data to be shown in the UI (objects, properties, and their types);
-- the view schema defines how this data is rendered as a form, e.g. the order of controls, their visibility, and the layout.
+- the model defines the underlying data (a JSON Schema: objects, properties, and their types);
+- the view defines how this data is rendered as a form, e.g. the order of controls, their visibility, and the layout;
+- the data is the instance shown in the form.
 
-Both artifacts are interpreted by `cjf.js` and mapped to native HTML elements. In this documentation the forms are pre-rendered at build time, so the browser only receives static HTML.
+All three artifacts are used by `cjf.js` and mapped to native HTML elements. In this documentation the forms are pre-rendered at build time, so the browser only receives static HTML.
 
-Let's look at an example: below is a model schema describing a task and a view schema which defines four controls. Use the tabs to switch between the rendered form, the model schema, the view schema, and the data behind it.
+Let's look at an example: below is a model describing a task, a view which defines four controls, and the data behind it. Use the tabs to switch between the rendered form, the model, the view, and the data.
 
 <script setup>
 import demo from './demos/task.json'
 </script>
 
-<CjfDemos :schemas="demo.schemas" :views="demo.views" :data="demo.data" />
+<CjfDemos :models="demo.models" :views="demo.views" :data="demo.data" />

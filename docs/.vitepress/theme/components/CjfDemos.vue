@@ -4,20 +4,20 @@ import generated from '../../generated/demos.json'
 import { demoKey } from '../lib/demo-key.mjs'
 
 const props = defineProps({
-  schemas: { type: Array, required: true },
+  models: { type: Array, required: true },
   views: { type: Array, required: true },
   data: { type: Array, required: true },
   defaultTab: { type: String, default: 'demo' }
 })
 
-if (props.schemas.length !== props.views.length || props.schemas.length !== props.data.length) {
-  throw new Error('[CjfDemos] schemas, views and data must have the same length')
+if (props.models.length !== props.views.length || props.models.length !== props.data.length) {
+  throw new Error('[CjfDemos] models, views and data must have the same length')
 }
 
 const tabs = [
   { id: 'demo', label: 'Demo' },
-  { id: 'schema', label: 'Schema' },
-  { id: 'view', label: 'UI Schema' },
+  { id: 'model', label: 'Model' },
+  { id: 'view', label: 'View' },
   { id: 'data', label: 'Data' }
 ]
 
@@ -30,13 +30,13 @@ const current = item => {
 
 const items = computed(() => {
   const seen = new Set()
-  return props.schemas.map((schema, index) => {
+  return props.models.map((model, index) => {
     const view = props.views[index]
     const data = props.data[index]
-    const key = demoKey(schema, view, data)
+    const key = demoKey(model, view, data)
 
     if (seen.has(key)) {
-      throw new Error(`[CjfDemos] duplicate schema/view/data at index ${index}`)
+      throw new Error(`[CjfDemos] duplicate model/view/data at index ${index}`)
     }
     seen.add(key)
 
@@ -48,7 +48,7 @@ const items = computed(() => {
       html: entry ? entry.html : '',
       missing: !entry,
       code: {
-        schema: JSON.stringify(schema, null, 2),
+        model: JSON.stringify(model, null, 2),
         view: JSON.stringify(view, null, 2),
         data: JSON.stringify(data, null, 2)
       }
