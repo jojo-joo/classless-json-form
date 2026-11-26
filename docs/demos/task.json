@@ -1,0 +1,34 @@
+{
+  "schemas": [
+    {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "rating": { "type": "number" },
+        "done": { "type": "boolean" }
+      },
+      "required": ["name"]
+    }
+  ],
+  "views": [
+    {
+      "title": "Task",
+      "type": "form-stacked",
+      "elements": [
+        { "label": "Name", "bind": "name" },
+        { "label": "Description", "bind": "description" },
+        { "label": "Rating", "bind": "rating" },
+        { "label": "Done?", "bind": "done" }
+      ]
+    }
+  ],
+  "data": [
+    {
+      "name": "Buy milk",
+      "description": "2 liters",
+      "rating": 4,
+      "done": false
+    }
+  ]
+}

@@ -4,11 +4,13 @@
   "private": true,
   "scripts": {
     "build": "node build.js",
+    "docs:gen": "node scripts/build-demos.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
+    "jsdom": "^31.0.1",
     "terser": "^5.51.2",
     "vitepress": "^2.0.0-alpha.21"
   }
