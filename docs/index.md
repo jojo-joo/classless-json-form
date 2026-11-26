@@ -23,10 +23,14 @@ features:
     details: Choose various classless css for multiple themes.
   - title: C-backend
     details: 
-      - C99 compatiable library
-      - http server
-      - server side json-schema(2020-12) validation
-      - json parsing and serialization.
+      - HTTP server
+      - Server-side  validation
+      - JSON parsing and serialization.
+  - title: Compatiability
+    details:
+      - Compatible with C99
+      - Compatible with json-schema(2020-12) 
+      - Compatible with Jsonforms syntax and semantics.
 
 ---
 
