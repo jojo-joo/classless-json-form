@@ -1,0 +1,31 @@
+{
+  "models": [
+    {
+      "type": "object",
+      "properties": {
+        "gender": {
+          "oneOf": [
+            { "const": "male", "title": "Male" },
+            { "const": "female", "title": "Female" },
+            { "const": "other", "title": "Diverse" }
+          ]
+        }
+      }
+    }
+  ],
+  "views": [
+    {
+      "title": "oneOf enum titles",
+      "type": "VerticalLayout",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/gender"
+        }
+      ]
+    }
+  ],
+  "data": [
+    { "gender": "female" }
+  ]
+}

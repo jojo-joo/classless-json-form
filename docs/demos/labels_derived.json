@@ -1,0 +1,27 @@
+{
+  "models": [
+    {
+      "type": "object",
+      "properties": {
+        "firstName": {
+          "type": "string"
+        }
+      }
+    }
+  ],
+  "views": [
+    {
+      "title": "Derived by property",
+      "type": "VerticalLayout",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/firstName"
+        }
+      ]
+    }
+  ],
+  "data": [
+    { "firstName": "Max" }
+  ]
+}

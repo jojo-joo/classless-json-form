@@ -37,6 +37,7 @@ export default withMermaid(defineConfig({
             items: [
               { text: 'View', link: '/view' },
               { text: 'Controls', link: '/controls' },
+              { text: 'Labels', link: '/labels' },
               { text: 'Layouts', link: '/layout' },
               { text: 'Rules', link: '/rules' }
             ]

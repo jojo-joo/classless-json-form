@@ -118,6 +118,25 @@
     return key == null ? '' : humanize(key);
   };
 
+  /* JSON Forms supports oneOf/const/title as an enum with custom labels. */
+  const enumOptions = s => {
+    if (Array.isArray(s.enum)) {
+      return s.enum.map(v => ({value: v, label: String(v)}));
+    }
+    if (Array.isArray(s.oneOf)) {
+      const out = [];
+      for (const item of s.oneOf) {
+        if (!item || !Object.prototype.hasOwnProperty.call(item, 'const')) return [];
+        out.push({
+          value: item.const,
+          label: typeof item.title === 'string' ? item.title : String(item.const)
+        });
+      }
+      return out;
+    }
+    return [];
+  };
+
   const isReadOnly = (n, ctx, s) =>
     !!(ctx.readonly || (n.options && n.options.readonly === true) || (s && s.readOnly));
 
@@ -294,31 +313,34 @@
 
   const selectHTML = (s, path, id, opts) => {
     const cur = get(D, path);
+    const options = enumOptions(s);
     const number = s.type === 'number' || s.type === 'integer' ? ' data-type="number"' : '';
     let h = `<select id="${id}" name="${nameOf(path)}"${number}`;
     if (opts.aria) h += ` aria-label="${esc(opts.aria)}"`;
     if (opts.ro) h += ' disabled data-lock';
     h += '><option value=""></option>';
-    for (const v of s.enum) {
-      h += `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(v)}</option>`;
+    for (const option of options) {
+      h += `<option value="${esc(option.value)}"${String(option.value) === String(cur) ? ' selected' : ''}>${esc(option.label)}</option>`;
     }
     return `${h}</select>`;
   };
 
   const radioBody = (s, path, id, ro) => {
     const cur = get(D, path);
+    const options = enumOptions(s);
     const number = s.type === 'number' || s.type === 'integer' ? ' data-type="number"' : '';
     let h = '<h role="radiogroup">';
-    s.enum.forEach((v, i) => {
-      h += `<label><input type="radio" id="${id}-${i}" name="${nameOf(path)}"${number} value="${esc(v)}"` +
-        `${String(v) === String(cur) ? ' checked' : ''}${ro ? ' disabled data-lock' : ''}> ${esc(v)}</label>`;
+    options.forEach((option, i) => {
+      h += `<label><input type="radio" id="${id}-${i}" name="${nameOf(path)}"${number} value="${esc(option.value)}"` +
+        `${String(option.value) === String(cur) ? ' checked' : ''}${ro ? ' disabled data-lock' : ''}> ${esc(option.label)}</label>`;
     });
     return `${h}</h>`;
   };
 
   const scalarHTML = (s, path, id, opts) => {
-    if (s.enum && opts.radio) return radioBody(s, path, id, opts.ro);
-    return s.enum ? selectHTML(s, path, id, opts) : inputHTML(s, path, id, opts);
+    const options = enumOptions(s);
+    if (options.length && opts.radio) return radioBody(s, path, id, opts.ro);
+    return options.length ? selectHTML(s, path, id, opts) : inputHTML(s, path, id, opts);
   };
 
   const controlHTML = (n, ctx) => {
@@ -341,7 +363,7 @@
     const radio = !!(n.options && n.options.format === 'radio');
     const sw = !!(n.options && n.options.switch === true);
     const body = scalarHTML(s, r.path, id, {ro, radio, switch: sw});
-    const forAttr = radio && s.enum ? '' : ` for="${id}"`;
+    const forAttr = radio && enumOptions(s).length ? '' : ` for="${id}"`;
     return `<v${attrs}${label ? '' : ' data-alone'}>` +
       `${label ? `<label${r.required ? ' data-req' : ''}${forAttr}>${esc(label)}</label>` : ''}` +
       `${body}</v>`;
@@ -372,7 +394,7 @@
         ` aria-label="${esc(label)}">`;
     }
     const id = idOf(path);
-    return s.enum
+    return enumOptions(s).length
       ? selectHTML(s, path, id, {ro, aria: label})
       : inputHTML(s, path, id, {ro, aria: label});
   };

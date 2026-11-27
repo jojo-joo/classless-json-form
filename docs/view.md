@@ -35,5 +35,6 @@ The root view controls the form-wide label placement with `options.stacked`:
 ## Available elements
 
 - [Controls](/controls): `Control` with a `scope` (and a `label`)
+- [Labels](/labels): UI Schema label, JSON Schema `title`, derived property names, and `oneOf` enum titles
 - [Layouts](/layout): `VerticalLayout`, `HorizontalLayout`, `Group`, `Categorization` / `Category`
 - [Rules](/rules): `rule` with `HIDE` / `SHOW` / `DISABLE` / `ENABLE` and a JSON Schema condition

@@ -1,0 +1,29 @@
+{
+  "models": [
+    {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Name"
+        }
+      }
+    }
+  ],
+  "views": [
+    {
+      "title": "UI Schema label",
+      "type": "VerticalLayout",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/name",
+          "label": "First Name"
+        }
+      ]
+    }
+  ],
+  "data": [
+    { "name": "Max Mustermann" }
+  ]
+}

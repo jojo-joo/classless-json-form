@@ -64,7 +64,7 @@ Here's the rendered form:
 
 <CjfDemos :models="labelDemo.models" :views="labelDemo.views" :data="labelDemo.data" />
 
-You can also completely disable the label by setting it to `false`.
+You can also completely disable the label by setting it to `false`. See [Labels](/labels) for the full precedence rules, including JSON Schema `title` and `oneOf` enum titles.
 
 ## Options
 
