@@ -1,0 +1,36 @@
+{
+  "models": [
+    {
+      "type": "object",
+      "properties": {
+        "street": { "type": "string" },
+        "city": { "type": "string" }
+      }
+    }
+  ],
+  "views": [
+    {
+      "title": "Group",
+      "type": "Group",
+      "label": "Address",
+      "elements": [
+        {
+          "type": "Control",
+          "label": "Street",
+          "scope": "#/properties/street"
+        },
+        {
+          "type": "Control",
+          "label": "City",
+          "scope": "#/properties/city"
+        }
+      ]
+    }
+  ],
+  "data": [
+    {
+      "street": "Main Street 1",
+      "city": "Berlin"
+    }
+  ]
+}

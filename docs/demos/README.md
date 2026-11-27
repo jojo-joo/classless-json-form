@@ -30,9 +30,11 @@ A view is a JSON Forms-style UI Schema:
 
 - a `Control` has a mandatory `scope` (a JSON Pointer such as
   `#/properties/name`) and an optional `label`;
-- a layout has `elements`, for example `VerticalLayout` or `Group`;
-- a root view can be a single `Control`, a layout, or a `form-*` element with a
-  `title`, `url` and `method`.
+- a layout has `elements`, for example `VerticalLayout`, `HorizontalLayout`,
+  `Group`, `Categorization` / `Category`;
+- the root view is one of those elements. Set `options.stacked` to `false` on
+  the root to align labels to the left of their controls; it defaults to `true`
+  (labels above controls).
 
 Array controls can use `options.detail` to choose between the table view
 (`DEFAULT`), generated detail blocks (`GENERATED`) and an inlined UI Schema

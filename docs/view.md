@@ -15,10 +15,25 @@ account.collect() // { ... }
 
 To show several forms, call `CJF.render` several times with different targets, models, views and data objects. This keeps instances isolated and makes it explicit which data belongs to which form.
 
+## Stacked / aligned labels
+
+The root view controls the form-wide label placement with `options.stacked`:
+
+- omitted or `true` (default): labels are placed above their controls;
+- `false`: labels are placed to the left of their controls.
+
+```json
+{
+  "type": "VerticalLayout",
+  "options": { "stacked": false },
+  "elements": [
+    { "type": "Control", "scope": "#/properties/name" }
+  ]
+}
+```
+
 ## Available elements
 
 - [Controls](/controls): `Control` with a `scope` (and a `label`)
-- Layouts: `VerticalLayout`, `Group`, and the compact `horizontal` / `accordion` elements
+- [Layouts](/layout): `VerticalLayout`, `HorizontalLayout`, `Group`, `Categorization` / `Category`
 - Rules: conditional `hide` / `disable` on a control
-
-`HorizontalLayout` is reserved for a later revision.

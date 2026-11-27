@@ -27,8 +27,12 @@
   const encode = t => String(t).replace(/~/g, '~0').replace(/\//g, '~1');
 
   const pointer = scope => {
+    if (typeof scope !== 'string' || !scope) {
+      throw new Error('CJF: Control "scope" must be a JSON Pointer or a property name');
+    }
     if (scope === '#') return [];
-    if (typeof scope !== 'string' || scope.slice(0, 2) !== '#/') {
+    if (scope.charAt(0) !== '#') return [decode(scope)];
+    if (scope.slice(0, 2) !== '#/') {
       throw new Error(`CJF: scope must be a JSON Pointer like "#/properties/name", got ${JSON.stringify(scope)}`);
     }
     return scope.slice(2).split('/').map(decode);
@@ -166,9 +170,6 @@
   };
 
   const controlHTML = (n, ctx) => {
-    if (n.bind !== undefined) {
-      throw new Error('CJF: "bind" is not supported in v0.3; use "scope"');
-    }
     if (!n.scope) throw new Error('CJF: every Control needs a "scope"');
 
     const r = resolve(ctx.schema, ctx.path, n.scope);
@@ -177,15 +178,15 @@
     const ro = isReadOnly(n, ctx, s);
 
     if (s.type === 'array' || s.items) {
-      return arrayHTML(n, s, r.path, label, r.required, ro, ctx);
+      return arrayHTML(n, s, r.path, label, r.required, ro);
     }
     if (s.type === 'object' || s.properties) {
-      return objectHTML(label, r.required, s, r.path, ro, ctx);
+      return objectHTML(label, r.required, s, r.path, ro);
     }
 
     const id = idOf(r.path);
     const radio = !!(n.options && n.options.format === 'radio');
-    const sw = !!(n.options && (n.options.switch === true || n.options.format === 'switch'));
+    const sw = !!(n.options && n.options.switch === true);
     const body = scalarHTML(s, r.path, id, {ro, radio, switch: sw});
     const forAttr = radio && s.enum ? '' : ` for="${id}"`;
     return `<v${conditionAttrs(n, ctx)}${label ? '' : ' data-alone'}>` +
@@ -193,21 +194,20 @@
       `${body}</v>`;
   };
 
-  const autoFields = (s, path, ro, ctx) => {
+  const autoFields = (s, path, ro) => {
     if (!s.properties) return '';
     return Object.keys(s.properties).map(k =>
       controlHTML({type: 'Control', scope: '#/properties/' + encode(k)}, {
         schema: s,
         path,
-        readonly: ro,
-        state: ctx.state
+        readonly: ro
       })
     ).join('');
   };
 
-  const objectHTML = (label, required, s, path, ro, ctx) => {
+  const objectHTML = (label, required, s, path, ro) => {
     return `<fieldset>${label ? `<legend${required ? ' data-req' : ''}>${esc(label)}</legend>` : ''}` +
-      `${autoFields(s, path, ro, ctx)}</fieldset>`;
+      `${autoFields(s, path, ro)}</fieldset>`;
   };
 
   const tableLabel = (s, key) => (s && typeof s.title === 'string') ? s.title : humanize(key);
@@ -256,36 +256,35 @@
     return `<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
   };
 
-  const arrayCards = (s, path, arr, ro, ctx, detail) => {
+  const arrayCards = (s, path, arr, ro, detail) => {
     const item = s.items || {};
     let out = '';
     arr.forEach((v, i) => {
       const base = path.concat(i);
       const inner = detail
-        ? viewHTML(detail, {schema: item, path: base, readonly: ro, state: ctx.state})
+        ? viewHTML(detail, {schema: item, path: base, readonly: ro})
         : (item.type === 'object' || item.properties)
-          ? autoFields(item, base, ro, ctx)
+          ? autoFields(item, base, ro)
           : controlHTML({type: 'Control', scope: '#', label: 'Value'}, {
             schema: item,
             path: base,
-            readonly: ro,
-            state: ctx.state
+            readonly: ro
           });
       out += `<details${i === 0 ? ' open' : ''}><summary>${i + 1}</summary>${inner}</details>`;
     });
     return out;
   };
 
-  const arrayHTML = (n, s, path, label, required, ro, ctx) => {
+  const arrayHTML = (n, s, path, label, required, ro) => {
     const arr = get(D, path) || [];
     const detail = n.options && n.options.detail;
     let body;
 
     if (detail && typeof detail === 'object') {
-      body = arrayCards(s, path, arr, ro, ctx, detail);
+      body = arrayCards(s, path, arr, ro, detail);
     } else {
       const mode = typeof detail === 'string' ? detail.toUpperCase() : 'DEFAULT';
-      body = mode === 'DEFAULT' ? arrayTable(s, path, arr, ro) : arrayCards(s, path, arr, ro, ctx, null);
+      body = mode === 'DEFAULT' ? arrayTable(s, path, arr, ro) : arrayCards(s, path, arr, ro, null);
     }
 
     return `<fieldset>${label ? `<legend${required ? ' data-req' : ''}>${esc(label)}</legend>` : ''}` +
@@ -296,104 +295,71 @@
     const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
     const label = n.label === false ? '' : (n.label || '');
     const body = (n.elements || []).map(e =>
-      viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro, state: ctx.state})
+      viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro})
     ).join('');
     return `<fieldset>${label ? `<legend>${esc(label)}</legend>` : ''}${body}</fieldset>`;
   };
 
-  const accordionHTML = (n, ctx) => {
+  const categoryHTML = (n, ctx) => groupHTML(n, ctx);
+
+  const categorizationHTML = (n, ctx) => {
     const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
-    let open = '';
-    if (!ctx.state.opened) {
-      ctx.state.opened = true;
-      open = ' open';
-    }
-    const body = (n.elements || []).map(e =>
-      viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro, state: ctx.state})
-    ).join('');
-    return `<details name="cjf${SEQ}-acc"${open}><summary>${esc(n.title || n.label || '')}</summary>${body}</details>`;
+    const body = (n.elements || []).map(e => {
+      if (!e || e.type !== 'Category') {
+        throw new Error('CJF: Categorization may only contain Category elements');
+      }
+      return categoryHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro});
+    }).join('');
+    return `<div data-layout="categorization">${body}</div>`;
   };
 
-  const buttonHTML = (n, ctx) => {
-    let path = '';
-    if (n.scope) path = resolve(ctx.schema, ctx.path, n.scope).path.join('.');
-    return `<input type="button" value="${esc(n.title || n.label || 'Button')}"` +
-      `${path ? ` data-path="${esc(path)}"` : ''} onclick="return CJF.send(this)">`;
+  const verticalHTML = (n, ctx) => {
+    const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
+    return (n.elements || []).map(e =>
+      viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro})
+    ).join('');
   };
 
-  const horizontalHTML = (n, ctx, legacy) => {
+  const horizontalHTML = (n, ctx) => {
     const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
-    const body = (n.elements || []).map(e =>
-      viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro, state: ctx.state})
+    const elements = n.elements || [];
+    const body = elements.map(e =>
+      viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro})
     ).join('');
-    if (legacy) {
-      const label = n.label ? `<label>${esc(n.label)}</label>` : '';
-      return `<v${label ? '' : ' data-alone'}>${label}<h>${body}</h></v>`;
-    }
-    return `<div data-layout="horizontal">${body}</div>`;
+    return `<div data-layout="horizontal" style="--n:${elements.length || 1}">${body}</div>`;
   };
 
   const viewHTML = (n, ctx) => {
     if (!n || typeof n !== 'object') return '';
-    if (n.bind !== undefined) {
-      throw new Error('CJF: "bind" is not supported in v0.3; use "scope"');
-    }
-    const type = n.type || (n.scope ? 'Control' : null);
-    switch (type) {
+    switch (n.type) {
       case 'Control':
-      case 'control':
         return controlHTML(n, ctx);
       case 'VerticalLayout':
-      case 'vertical': {
-        const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
-        return (n.elements || []).map(e =>
-          viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro, state: ctx.state})
-        ).join('');
-      }
-      case 'Group':
-      case 'group':
-        return groupHTML(n, ctx);
-      case 'horizontal':
-        return horizontalHTML(n, ctx, true);
+        return verticalHTML(n, ctx);
       case 'HorizontalLayout':
-        return horizontalHTML(n, ctx, false);
-      case 'accordion':
-        return accordionHTML(n, ctx);
-      case 'button':
-        return buttonHTML(n, ctx);
+        return horizontalHTML(n, ctx);
+      case 'Group':
+        return groupHTML(n, ctx);
+      case 'Categorization':
+        return categorizationHTML(n, ctx);
+      case 'Category':
+        return categoryHTML(n, ctx);
       default:
-        throw new Error(`CJF: unknown view element "${type}"`);
+        throw new Error(`CJF: unknown view element "${n.type}"`);
     }
   };
 
   const formHTML = (view, seq, options) => {
-    const form = typeof view.type === 'string' && view.type.slice(0, 5) === 'form-';
-    let layout = 'stacked', style = '';
-    let elements;
-
-    if (form) {
-      elements = view.elements || [];
-      if (view.type === 'form-aligned') {
-        layout = 'aligned';
-      } else if (view.type.slice(0, 13) === 'form-aligned-') {
-        layout = 'aligned';
-        const cols = view.type.slice(13).split('-');
-        style = ` style="--cols:${cols[0] || 1}fr ${cols[1] || 1}fr"`;
-      }
-    } else {
-      /* A JSON Forms UI schema is a single element or a layout at the root. */
-      elements = [view];
-    }
-
     const ro = !!(options && options.readonly) ||
       !!(view.options && view.options.readonly === true);
-    const ctx = {schema: M, path: [], readonly: ro, state: {opened: false}};
-    const body = elements.map(e => viewHTML(e, ctx)).join('');
-    const url = form && view.url
+    const stacked = !(view.options && view.options.stacked === false);
+    const ctx = {schema: M, path: [], readonly: ro};
+    const body = viewHTML(view, ctx);
+    const url = view.url
       ? ` data-url="${esc(view.url)}" data-method="${esc(view.method || 'POST')}"`
       : '';
 
-    return `<form id="cjf-form-${seq}" data-layout="${layout}"${style}${url}>${body}</form>`;
+    return `<form id="cjf-form-${seq}" data-layout="${stacked ? 'stacked' : 'aligned'}"${url}>${body}</form>`;
   };
 
   const collect = form => {

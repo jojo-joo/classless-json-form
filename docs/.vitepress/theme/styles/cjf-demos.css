@@ -82,7 +82,7 @@
 /* lines */
 .cjf-demos .cjf-demo__form v {
   display: grid;
-  grid-template-columns: var(--cols, 1fr 2fr);
+  grid-template-columns: 1fr 2fr;
   gap: 1em;
   align-items: center;
   margin: .25em 0;
@@ -227,14 +227,15 @@
 }
 
 .cjf-demos .cjf-demo__form [data-layout=horizontal] {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr));
   gap: 1em;
+  align-items: start;
 }
 
-.cjf-demos .cjf-demo__form [data-layout=horizontal] > * {
-  flex: 1 1 12em;
-  min-width: 0;
+.cjf-demos .cjf-demo__form [data-layout=categorization] {
+  display: grid;
+  gap: 1em;
 }
 
 .cjf-demos .cjf-demo__form legend {

@@ -113,30 +113,24 @@ const modelSchema = {
 const viewSchemas = [
     {
       title: "Status",
-      type: "form-aligned-1-2", 
+      type: "VerticalLayout",
       elements: [
-        { type: "Control", label: "Device ID", scope: "#/properties/status/properties/device_id" },
-        { type: "Control", label: "Date time", scope: "#/properties/status/properties/date_time" },
         {
-          type: "horizontal",
-          label: "ir1",
+          type: "HorizontalLayout",
           elements: [
-            { type: "button", title: "erase" },
-            { type: "button", title: "learn" },
-            { type: "button", title: "send" }
-          ],
+            { type: "Control", label: "Device ID", scope: "#/properties/status/properties/device_id" },
+            { type: "Control", label: "Date time", scope: "#/properties/status/properties/date_time" }
+          ]
         }
       ]
     },
     {
       title: "Config",
-      type: "form-aligned-1-1",
-      url: "/api/v3",
-      method: "POST",
+      type: "Categorization",
       elements: [
         {
-          title: "WiFi",
-          type: "accordion",
+          label: "WiFi",
+          type: "Category",
           elements: [
             { type: "Control", label: "SSID", scope: "#/properties/config/properties/wifi_ssid" },
             { type: "Control", label: "Password", scope: "#/properties/config/properties/wifi_password" },
@@ -152,8 +146,8 @@ const viewSchemas = [
           ]
         },
         {
-          title: "General",
-          type: "accordion",
+          label: "General",
+          type: "Category",
           elements: [
             { type: "Control", label: "Project", scope: "#/properties/config/properties/general_project_name" },
             { type: "Control", label: "Group", scope: "#/properties/config/properties/general_group_name" },
@@ -171,8 +165,8 @@ const viewSchemas = [
           ]
         },
         {
-          title: "MQTT",
-          type: "accordion",
+          label: "MQTT",
+          type: "Category",
           elements: [
             { type: "Control", label: "Broker", scope: "#/properties/config/properties/mqtt_broker_address" },
             { type: "Control", label: "Port", scope: "#/properties/config/properties/mqtt_broker_port" },
@@ -185,8 +179,8 @@ const viewSchemas = [
           ]
         },
         {
-          title: "TCP / NTP",
-          type: "accordion",
+          label: "TCP / NTP",
+          type: "Category",
           elements: [
             { type: "Control", label: "TCP Server Address", scope: "#/properties/config/properties/tcp_server_address" },
             { type: "Control", label: "TCP Server Port", scope: "#/properties/config/properties/tcp_server_port" },
@@ -195,13 +189,13 @@ const viewSchemas = [
             { type: "Control", label: "WiFi Scan", scope: "#/properties/config/properties/wifi_scan" },
             { type: "Control", label: "WiFi Connect", scope: "#/properties/config/properties/wifi_connect" }
           ]
-        },
-        { type: "button", title: "Save"}
+        }
       ]
     },
     {
       title: "Info",
-      type: "form-aligned-1-1",
+      type: "VerticalLayout",
+      options: { stacked: false },
       elements: [
         { type: "Control", label: "Device ID", scope: "#/properties/info/properties/device_id" },
         { type: "Control", label: "Product Name", scope: "#/properties/info/properties/product_name" },
@@ -231,7 +225,7 @@ const viewSchemas = [
     },
     {
       title: "System",
-      type: "form-aligned-1-2",
+      type: "VerticalLayout",
       elements: [
         { type: "Control", label: "Restart", scope: "#/properties/system/properties/restart" },
         { type: "Control", label: "Reset", scope: "#/properties/system/properties/reset" }

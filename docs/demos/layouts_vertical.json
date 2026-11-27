@@ -1,0 +1,42 @@
+{
+  "models": [
+    {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "birthDate": { "type": "string", "format": "date" },
+        "email": { "type": "string", "format": "email" }
+      }
+    }
+  ],
+  "views": [
+    {
+      "title": "VerticalLayout",
+      "type": "VerticalLayout",
+      "elements": [
+        {
+          "type": "Control",
+          "label": "Name",
+          "scope": "#/properties/name"
+        },
+        {
+          "type": "Control",
+          "label": "Birth Date",
+          "scope": "#/properties/birthDate"
+        },
+        {
+          "type": "Control",
+          "label": "Email",
+          "scope": "#/properties/email"
+        }
+      ]
+    }
+  ],
+  "data": [
+    {
+      "name": "Max Mustermann",
+      "birthDate": "1990-01-01",
+      "email": "max@example.org"
+    }
+  ]
+}

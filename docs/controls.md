@@ -48,10 +48,6 @@ The corresponding view needs to set the type of the UI Schema Element to `Contro
 
 `cjf.js` ships with a default renderer set which consists of renderers for all primitive types as well as for arrays. A view can also be a single `Control` at the root; it is then wrapped in a form automatically. There is no global form registry: every `CJF.render` call takes exactly one model, one view and one data object. To show several forms, create several instances.
 
-::: tip Migrating from `bind`
-Earlier previews used `bind` with a dotted data path. v0.3 follows JSON Forms: use `scope` with a JSON Pointer such as `#/properties/name` (or `#/properties/address/properties/city` for nested objects). `bind` is rejected with an error.
-:::
-
 ## `label`
 
 By default, controls use the humanized name of the property they point to as a label. You can customize this behaviour by specifying a `label` property:
@@ -112,7 +108,7 @@ The array is rendered using the nested array renderer. The nested renderer uses 
 {
   "options": {
     "detail": {
-      "type": "VerticalLayout",
+      "type": "HorizontalLayout",
       "elements": [
         { "type": "Control", "scope": "#/properties/name" },
         { "type": "Control", "scope": "#/properties/age" }
@@ -126,9 +122,7 @@ The array is rendered using the nested array renderer. The nested renderer uses 
 
 <CjfDemos :models="arraysInline.models" :views="arraysInline.views" :data="arraysInline.data" />
 
-::: tip HorizontalLayout
-`HorizontalLayout` is reserved for a later revision, together with the rest of the layout documentation. Use `VerticalLayout`, `Group` or the existing `horizontal` element for now.
-:::
+See [Layouts](/layout) for the layout elements that can be used inside a `detail` UI Schema.
 
 ## Radio groups
 

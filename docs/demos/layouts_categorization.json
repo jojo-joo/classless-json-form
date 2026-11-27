@@ -1,0 +1,61 @@
+{
+  "models": [
+    {
+      "type": "object",
+      "required": ["firstName", "lastName"],
+      "properties": {
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "diet": {
+          "type": "string",
+          "enum": ["vegan", "vegetarian", "omnivore"]
+        },
+        "allergicToPeanuts": { "type": "boolean" }
+      }
+    }
+  ],
+  "views": [
+    {
+      "title": "Categorization",
+      "type": "Categorization",
+      "elements": [
+        {
+          "type": "Category",
+          "label": "Personal Data",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/firstName"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/lastName"
+            }
+          ]
+        },
+        {
+          "type": "Category",
+          "label": "Dietary requirements",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/diet"
+            },
+            {
+              "type": "Control",
+              "scope": "allergicToPeanuts"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "data": [
+    {
+      "firstName": "Max",
+      "lastName": "Mustermann",
+      "diet": "vegetarian",
+      "allergicToPeanuts": false
+    }
+  ]
+}

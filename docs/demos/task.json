@@ -14,7 +14,7 @@
   "views": [
     {
       "title": "Task",
-      "type": "form-stacked",
+      "type": "VerticalLayout",
       "elements": [
         { "type": "Control", "scope": "#/properties/name", "label": "Name" },
         { "type": "Control", "scope": "#/properties/description", "label": "Description" },

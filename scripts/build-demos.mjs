@@ -17,8 +17,12 @@ const fail = message => {
 const decode = token => token.replace(/~1/g, '/').replace(/~0/g, '~')
 
 const scopeTokens = scope => {
+  if (typeof scope !== 'string' || !scope) {
+    fail(`invalid scope ${JSON.stringify(scope)}; expected a JSON Pointer or a property name`)
+  }
   if (scope === '#') return []
-  if (typeof scope !== 'string' || scope.slice(0, 2) !== '#/') {
+  if (scope.charAt(0) !== '#') return [decode(scope)]
+  if (scope.slice(0, 2) !== '#/') {
     fail(`invalid scope ${JSON.stringify(scope)}; expected a JSON Pointer like "#/properties/name"`)
   }
   return scope.slice(2).split('/').map(decode)
@@ -50,13 +54,9 @@ const walkView = (element, baseSchema, where) => {
     fail(`${where}: view elements must be objects`)
   }
 
-  if (element.bind !== undefined) {
-    fail(`${where}: "bind" is not supported in v0.3; use "scope"`)
-  }
+  const type = element.type
 
-  const type = element.type || (element.scope ? 'Control' : null)
-
-  if (type === 'Control' || type === 'control') {
+  if (type === 'Control') {
     if (typeof element.scope !== 'string' || !element.scope) {
       fail(`${where}: every Control needs a "scope"`)
     }
@@ -76,13 +76,23 @@ const walkView = (element, baseSchema, where) => {
     return
   }
 
-  if (element.elements !== undefined) {
-    if (!Array.isArray(element.elements)) {
-      fail(`${where}: view element "elements" must be an array`)
-    }
+  const layouts = ['VerticalLayout', 'HorizontalLayout', 'Group', 'Categorization', 'Category']
+  if (layouts.indexOf(type) === -1) {
+    fail(`${where}: unknown view element ${JSON.stringify(type)}`)
+  }
+
+  if (!Array.isArray(element.elements)) {
+    fail(`${where}: layout "${type}" needs an "elements" array`)
+  }
+  if (type === 'Categorization') {
     for (const child of element.elements) {
-      walkView(child, baseSchema, where)
+      if (!child || child.type !== 'Category') {
+        fail(`${where}: Categorization may only contain Category elements`)
+      }
     }
+  }
+  for (const child of element.elements) {
+    walkView(child, baseSchema, where)
   }
 }
 
@@ -96,8 +106,11 @@ const validateDemo = (model, view, data, where) => {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     fail(`${where}: data must be an object`)
   }
-  if (view.type === undefined && view.scope === undefined && view.elements === undefined) {
-    fail(`${where}: view must be a Control, a layout, or a "form-*" element`)
+  if (view.type === undefined) {
+    fail(`${where}: view must be a Control or a layout with a "type"`)
+  }
+  if (view.options && view.options.stacked !== undefined && typeof view.options.stacked !== 'boolean') {
+    fail(`${where}: options.stacked must be a boolean`)
   }
   walkView(view, model, where)
 }

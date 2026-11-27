@@ -1,0 +1,35 @@
+{
+  "models": [
+    {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "birthDate": { "type": "string", "format": "date" }
+      }
+    }
+  ],
+  "views": [
+    {
+      "title": "HorizontalLayout",
+      "type": "HorizontalLayout",
+      "elements": [
+        {
+          "type": "Control",
+          "label": "Name",
+          "scope": "#/properties/name"
+        },
+        {
+          "type": "Control",
+          "label": "Birth Date",
+          "scope": "#/properties/birthDate"
+        }
+      ]
+    }
+  ],
+  "data": [
+    {
+      "name": "Max Mustermann",
+      "birthDate": "1990-01-01"
+    }
+  ]
+}

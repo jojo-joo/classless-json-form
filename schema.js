@@ -45,39 +45,39 @@ const modelSchema = {
 const viewSchemas = [
   {
     title: "Account",
-    type: "form-stacked",
-    url: "api/account",
-    method: "POST",
+    type: "VerticalLayout",
     elements: [
-      { type: "Control", scope: "#/properties/name", label: "Name" },
-      { type: "Control", scope: "#/properties/age", label: "Age" },
+      {
+        type: "Group",
+        label: "Personal",
+        elements: [
+          { type: "Control", scope: "#/properties/name", label: "Name" },
+          { type: "Control", scope: "#/properties/age", label: "Age" }
+        ]
+      },
       { type: "Control", scope: "#/properties/score", label: "Score" },
       { type: "Control", scope: "#/properties/plan", label: "Plan", options: { format: "radio" } },
       { type: "Control", scope: "#/properties/tags", label: "Tags", options: { detail: "DEFAULT" } },
-      { type: "Control", scope: "#/properties/active", label: "Active", options: { switch: true } },
-      {
-        type: "horizontal",
-        label: "Buttons",
-        elements: [
-          { type: "button", title: "Button1" },
-          { type: "button", title: "Button2" },
-          { type: "button", title: "Button3" }
-        ]
-      },
-      { type: "button", title: "Save" }
+      { type: "Control", scope: "#/properties/active", label: "Active", options: { switch: true } }
     ]
   },
   {
     title: "Formats",
-    type: "form-aligned",
+    type: "VerticalLayout",
+    options: { stacked: false },
     elements: [
       {
-        title: "Format fields",
-        type: "accordion",
+        type: "HorizontalLayout",
+        elements: [
+          { type: "Control", scope: "#/properties/date", label: "Date" },
+          { type: "Control", scope: "#/properties/time", label: "Time" }
+        ]
+      },
+      {
+        type: "Group",
+        label: "Other formats",
         elements: [
           { type: "Control", scope: "#/properties/dateTime", label: "Date time" },
-          { type: "Control", scope: "#/properties/date", label: "Date" },
-          { type: "Control", scope: "#/properties/time", label: "Time" },
           { type: "Control", scope: "#/properties/duration", label: "Duration" },
           { type: "Control", scope: "#/properties/email", label: "Email" },
           { type: "Control", scope: "#/properties/hostname", label: "Hostname" },
@@ -87,33 +87,40 @@ const viewSchemas = [
           { type: "Control", scope: "#/properties/uriReference", label: "URI reference" },
           { type: "Control", scope: "#/properties/uuid", label: "UUID" }
         ]
-      },
-      {
-        type: "horizontal",
-        label: "Buttons",
-        elements: [
-          { type: "button", title: "Button1" },
-          { type: "button", title: "Button2" },
-          { type: "button", title: "Button3" }
-        ]
-      },
-      { type: "button", title: "Save" }
+      }
     ]
   },
   {
     title: "Conditions",
-    type: "form-aligned-1-2",
+    type: "Categorization",
     elements: [
-      { type: "Control", scope: "#/properties/demo/properties/flag", label: "Flag (boolean)", options: { switch: true } },
-      { type: "Control", scope: "#/properties/demo/properties/hideBoolean", label: "Hide if flag = true", hide: { if: "demo.flag", eq: true } },
-      { type: "Control", scope: "#/properties/demo/properties/disableBoolean", label: "Disable if flag = true", disable: { if: "demo.flag", eq: true } },
-      { type: "Control", scope: "#/properties/demo/properties/count", label: "Count (number)" },
-      { type: "Control", scope: "#/properties/demo/properties/hideNumber", label: "Hide if count = 3", hide: { if: "demo.count", eq: 3 } },
-      { type: "Control", scope: "#/properties/demo/properties/disableNumber", label: "Disable if count = 3", disable: { if: "demo.count", eq: 3 } },
-      { type: "Control", scope: "#/properties/demo/properties/mode", label: "Mode (string)" },
-      { type: "Control", scope: "#/properties/demo/properties/hideString", label: "Hide if mode = off", hide: { if: "demo.mode", eq: "off" } },
-      { type: "Control", scope: "#/properties/demo/properties/disableString", label: "Disable if mode = off", disable: { if: "demo.mode", eq: "off" } },
-      { type: "button", title: "Save" }
+      {
+        type: "Category",
+        label: "Boolean",
+        elements: [
+          { type: "Control", scope: "#/properties/demo/properties/flag", label: "Flag (boolean)", options: { switch: true } },
+          { type: "Control", scope: "#/properties/demo/properties/hideBoolean", label: "Hide if flag = true", hide: { if: "demo.flag", eq: true } },
+          { type: "Control", scope: "#/properties/demo/properties/disableBoolean", label: "Disable if flag = true", disable: { if: "demo.flag", eq: true } }
+        ]
+      },
+      {
+        type: "Category",
+        label: "Number",
+        elements: [
+          { type: "Control", scope: "#/properties/demo/properties/count", label: "Count (number)" },
+          { type: "Control", scope: "#/properties/demo/properties/hideNumber", label: "Hide if count = 3", hide: { if: "demo.count", eq: 3 } },
+          { type: "Control", scope: "#/properties/demo/properties/disableNumber", label: "Disable if count = 3", disable: { if: "demo.count", eq: 3 } }
+        ]
+      },
+      {
+        type: "Category",
+        label: "String",
+        elements: [
+          { type: "Control", scope: "#/properties/demo/properties/mode", label: "Mode (string)" },
+          { type: "Control", scope: "#/properties/demo/properties/hideString", label: "Hide if mode = off", hide: { if: "demo.mode", eq: "off" } },
+          { type: "Control", scope: "#/properties/demo/properties/disableString", label: "Disable if mode = off", disable: { if: "demo.mode", eq: "off" } }
+        ]
+      }
     ]
   }
 ];
