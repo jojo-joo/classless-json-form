@@ -36,4 +36,4 @@ The root view controls the form-wide label placement with `options.stacked`:
 
 - [Controls](/controls): `Control` with a `scope` (and a `label`)
 - [Layouts](/layout): `VerticalLayout`, `HorizontalLayout`, `Group`, `Categorization` / `Category`
-- Rules: conditional `hide` / `disable` on a control
+- [Rules](/rules): `rule` with `HIDE` / `SHOW` / `DISABLE` / `ENABLE` and a JSON Schema condition

@@ -49,9 +49,43 @@ const resolveScope = (base, scope) => {
   return schema
 }
 
+const RULE_EFFECTS = ['HIDE', 'SHOW', 'DISABLE', 'ENABLE']
+
+const validateRule = (rule, baseSchema, where) => {
+  if (!rule || typeof rule !== 'object' || Array.isArray(rule)) {
+    fail(`${where}: "rule" must be an object`)
+  }
+
+  const effect = String(rule.effect || '').toUpperCase()
+  if (RULE_EFFECTS.indexOf(effect) === -1) {
+    fail(`${where}: invalid rule effect ${JSON.stringify(rule.effect)}`)
+  }
+
+  const condition = rule.condition
+  if (!condition || typeof condition !== 'object' || Array.isArray(condition)) {
+    fail(`${where}: rule needs a "condition" object`)
+  }
+  if (typeof condition.scope !== 'string' || !condition.scope) {
+    fail(`${where}: rule.condition needs a "scope"`)
+  }
+  if (!Object.prototype.hasOwnProperty.call(condition, 'schema')) {
+    fail(`${where}: rule.condition needs a "schema"`)
+  }
+  if (condition.failWhenUndefined !== undefined && typeof condition.failWhenUndefined !== 'boolean') {
+    fail(`${where}: rule.condition.failWhenUndefined must be a boolean`)
+  }
+  if (!resolveScope(baseSchema, condition.scope)) {
+    fail(`${where}: rule scope "${condition.scope}" does not resolve in the model`)
+  }
+}
+
 const walkView = (element, baseSchema, where) => {
   if (!element || typeof element !== 'object' || Array.isArray(element)) {
     fail(`${where}: view elements must be objects`)
+  }
+
+  if (element.rule !== undefined) {
+    validateRule(element.rule, baseSchema, where)
   }
 
   const type = element.type

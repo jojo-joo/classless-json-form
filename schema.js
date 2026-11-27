@@ -99,8 +99,24 @@ const viewSchemas = [
         label: "Boolean",
         elements: [
           { type: "Control", scope: "#/properties/demo/properties/flag", label: "Flag (boolean)", options: { switch: true } },
-          { type: "Control", scope: "#/properties/demo/properties/hideBoolean", label: "Hide if flag = true", hide: { if: "demo.flag", eq: true } },
-          { type: "Control", scope: "#/properties/demo/properties/disableBoolean", label: "Disable if flag = true", disable: { if: "demo.flag", eq: true } }
+          {
+            type: "Control",
+            scope: "#/properties/demo/properties/hideBoolean",
+            label: "Hide if flag = true",
+            rule: {
+              effect: "HIDE",
+              condition: { scope: "#/properties/demo/properties/flag", schema: { const: true } }
+            }
+          },
+          {
+            type: "Control",
+            scope: "#/properties/demo/properties/disableBoolean",
+            label: "Disable if flag = true",
+            rule: {
+              effect: "DISABLE",
+              condition: { scope: "#/properties/demo/properties/flag", schema: { const: true } }
+            }
+          }
         ]
       },
       {
@@ -108,8 +124,24 @@ const viewSchemas = [
         label: "Number",
         elements: [
           { type: "Control", scope: "#/properties/demo/properties/count", label: "Count (number)" },
-          { type: "Control", scope: "#/properties/demo/properties/hideNumber", label: "Hide if count = 3", hide: { if: "demo.count", eq: 3 } },
-          { type: "Control", scope: "#/properties/demo/properties/disableNumber", label: "Disable if count = 3", disable: { if: "demo.count", eq: 3 } }
+          {
+            type: "Control",
+            scope: "#/properties/demo/properties/hideNumber",
+            label: "Hide if count = 3",
+            rule: {
+              effect: "HIDE",
+              condition: { scope: "#/properties/demo/properties/count", schema: { const: 3 } }
+            }
+          },
+          {
+            type: "Control",
+            scope: "#/properties/demo/properties/disableNumber",
+            label: "Disable if count = 3",
+            rule: {
+              effect: "DISABLE",
+              condition: { scope: "#/properties/demo/properties/count", schema: { const: 3 } }
+            }
+          }
         ]
       },
       {
@@ -117,8 +149,24 @@ const viewSchemas = [
         label: "String",
         elements: [
           { type: "Control", scope: "#/properties/demo/properties/mode", label: "Mode (string)" },
-          { type: "Control", scope: "#/properties/demo/properties/hideString", label: "Hide if mode = off", hide: { if: "demo.mode", eq: "off" } },
-          { type: "Control", scope: "#/properties/demo/properties/disableString", label: "Disable if mode = off", disable: { if: "demo.mode", eq: "off" } }
+          {
+            type: "Control",
+            scope: "#/properties/demo/properties/hideString",
+            label: "Hide if mode = off",
+            rule: {
+              effect: "HIDE",
+              condition: { scope: "#/properties/demo/properties/mode", schema: { const: "off" } }
+            }
+          },
+          {
+            type: "Control",
+            scope: "#/properties/demo/properties/disableString",
+            label: "Disable if mode = off",
+            rule: {
+              effect: "DISABLE",
+              condition: { scope: "#/properties/demo/properties/mode", schema: { const: "off" } }
+            }
+          }
         ]
       }
     ]

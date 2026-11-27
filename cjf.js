@@ -98,6 +98,16 @@
     }
   };
 
+  const unset = (o, p) => {
+    let t = o;
+    for (let i = 0; i < p.length - 1; i++) {
+      t = t == null ? undefined : t[p[i]];
+    }
+    if (t != null) delete t[p[p.length - 1]];
+  };
+
+  const clone = v => JSON.parse(JSON.stringify(v));
+
   const idOf = p => 'cjf' + SEQ + '-' + p.map(v => String(v).replace(/[^\w-]/g, '-')).join('-');
   const nameOf = p => p.join('.');
 
@@ -110,6 +120,158 @@
 
   const isReadOnly = (n, ctx, s) =>
     !!(ctx.readonly || (n.options && n.options.readonly === true) || (s && s.readOnly));
+
+  const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
+
+  const same = (a, b) => {
+    if (a === b) return true;
+    if (Array.isArray(a) && Array.isArray(b)) {
+      return a.length === b.length && a.every((v, i) => same(v, b[i]));
+    }
+    if (isObject(a) && isObject(b)) {
+      const ak = Object.keys(a), bk = Object.keys(b);
+      return ak.length === bk.length && ak.every(k => same(a[k], b[k]));
+    }
+    return false;
+  };
+
+  const isType = (type, value) => {
+    if (Array.isArray(type)) return type.some(t => isType(t, value));
+    if (type === 'null') return value === null;
+    if (type === 'array') return Array.isArray(value);
+    if (type === 'object') return isObject(value);
+    if (type === 'integer') return typeof value === 'number' && isFinite(value) && Math.floor(value) === value;
+    if (type === 'number') return typeof value === 'number' && isFinite(value);
+    return typeof value === type;
+  };
+
+  /* Minimal JSON Schema validator for rule conditions. */
+  const matchesSchema = (schema, value) => {
+    if (schema === true) return true;
+    if (schema === false) return false;
+    if (!isObject(schema)) return true;
+
+    const own = k => Object.prototype.hasOwnProperty.call(schema, k);
+
+    if (own('const') && !same(schema.const, value)) return false;
+    if (schema.enum && !schema.enum.some(v => same(v, value))) return false;
+    if (schema.type && !isType(schema.type, value)) return false;
+    if (own('not') && matchesSchema(schema.not, value)) return false;
+
+    if (schema.allOf && !schema.allOf.every(s => matchesSchema(s, value))) return false;
+    if (schema.anyOf && !schema.anyOf.some(s => matchesSchema(s, value))) return false;
+    if (schema.oneOf && schema.oneOf.filter(s => matchesSchema(s, value)).length !== 1) return false;
+
+    if (own('if')) {
+      if (matchesSchema(schema.if, value)) {
+        if (own('then') && !matchesSchema(schema.then, value)) return false;
+      } else if (own('else') && !matchesSchema(schema.else, value)) {
+        return false;
+      }
+    }
+
+    if (typeof value === 'number') {
+      if (schema.minimum !== undefined && !(value >= schema.minimum)) return false;
+      if (schema.maximum !== undefined && !(value <= schema.maximum)) return false;
+      if (schema.exclusiveMinimum !== undefined) {
+        if (typeof schema.exclusiveMinimum === 'boolean') {
+          if (schema.exclusiveMinimum && schema.minimum !== undefined && !(value > schema.minimum)) return false;
+        } else if (!(value > schema.exclusiveMinimum)) {
+          return false;
+        }
+      }
+      if (schema.exclusiveMaximum !== undefined) {
+        if (typeof schema.exclusiveMaximum === 'boolean') {
+          if (schema.exclusiveMaximum && schema.maximum !== undefined && !(value < schema.maximum)) return false;
+        } else if (!(value < schema.exclusiveMaximum)) {
+          return false;
+        }
+      }
+      if (schema.multipleOf !== undefined) {
+        const q = value / schema.multipleOf;
+        if (!isFinite(q) || Math.abs(q - Math.round(q)) > 1e-9) return false;
+      }
+    }
+
+    if (typeof value === 'string') {
+      if (schema.minLength !== undefined && value.length < schema.minLength) return false;
+      if (schema.maxLength !== undefined && value.length > schema.maxLength) return false;
+      if (schema.pattern !== undefined) {
+        try {
+          if (!new RegExp(schema.pattern).test(value)) return false;
+        } catch (e) {
+          return false;
+        }
+      }
+    }
+
+    if (Array.isArray(value)) {
+      if (schema.minItems !== undefined && value.length < schema.minItems) return false;
+      if (schema.maxItems !== undefined && value.length > schema.maxItems) return false;
+      if (schema.uniqueItems) {
+        for (let i = 0; i < value.length; i++) {
+          for (let j = i + 1; j < value.length; j++) {
+            if (same(value[i], value[j])) return false;
+          }
+        }
+      }
+      if (schema.contains !== undefined && !value.some(v => matchesSchema(schema.contains, v))) return false;
+      if (schema.items !== undefined && !Array.isArray(schema.items) && !value.every(v => matchesSchema(schema.items, v))) return false;
+      if (schema.prefixItems) {
+        for (let i = 0; i < schema.prefixItems.length && i < value.length; i++) {
+          if (!matchesSchema(schema.prefixItems[i], value[i])) return false;
+        }
+      }
+    }
+
+    if (isObject(value)) {
+      if (schema.required) {
+        for (const k of schema.required) {
+          if (!(k in value)) return false;
+        }
+      }
+      if (schema.properties) {
+        for (const k in schema.properties) {
+          if (k in value && !matchesSchema(schema.properties[k], value[k])) return false;
+        }
+      }
+      if (schema.additionalProperties === false) {
+        const known = schema.properties || {};
+        for (const k in value) {
+          if (!(k in known)) return false;
+        }
+      }
+      if (schema.minProperties !== undefined && Object.keys(value).length < schema.minProperties) return false;
+      if (schema.maxProperties !== undefined && Object.keys(value).length > schema.maxProperties) return false;
+    }
+
+    return true;
+  };
+
+  const RULE_EFFECTS = ['HIDE', 'SHOW', 'DISABLE', 'ENABLE'];
+
+  const ruleAttrs = (n, ctx) => {
+    if (!n.rule) return '';
+    const rule = n.rule;
+    const effect = String(rule.effect || '').toUpperCase();
+    if (RULE_EFFECTS.indexOf(effect) === -1) {
+      throw new Error(`CJF: invalid rule effect "${rule.effect}"`);
+    }
+
+    const c = rule.condition;
+    if (!c || typeof c !== 'object' || typeof c.scope !== 'string' || !c.scope ||
+      !Object.prototype.hasOwnProperty.call(c, 'schema')) {
+      throw new Error('CJF: rule.condition needs "scope" and "schema"');
+    }
+
+    const path = resolve(ctx.schema, ctx.path, c.scope).path;
+    return ` data-rule="${esc(JSON.stringify({
+      effect,
+      path,
+      schema: c.schema,
+      failWhenUndefined: c.failWhenUndefined === true
+    }))}"`;
+  };
 
   const inputHTML = (s, path, id, opts) => {
     const type = s.type === 'boolean' ? 'checkbox'
@@ -159,16 +321,6 @@
     return s.enum ? selectHTML(s, path, id, opts) : inputHTML(s, path, id, opts);
   };
 
-  const conditionAttrs = (n, ctx) => {
-    const c = n.hide || n.disable;
-    if (!c) return '';
-    const act = n.hide ? 'hide' : 'disable';
-    const p = typeof c.if === 'string' && c.if.charAt(0) === '#'
-      ? resolve(ctx.schema, ctx.path, c.if).path
-      : String(c.if).split('.');
-    return ` data-act="${act}" data-if="${esc(p.join('.'))}" data-eq="${esc(c.eq)}"`;
-  };
-
   const controlHTML = (n, ctx) => {
     if (!n.scope) throw new Error('CJF: every Control needs a "scope"');
 
@@ -176,12 +328,13 @@
     const s = r.schema;
     const label = labelOf(n, s, r.key);
     const ro = isReadOnly(n, ctx, s);
+    const attrs = ruleAttrs(n, ctx);
 
     if (s.type === 'array' || s.items) {
-      return arrayHTML(n, s, r.path, label, r.required, ro);
+      return arrayHTML(n, s, r.path, label, r.required, ro, attrs);
     }
     if (s.type === 'object' || s.properties) {
-      return objectHTML(label, r.required, s, r.path, ro);
+      return objectHTML(label, r.required, s, r.path, ro, attrs);
     }
 
     const id = idOf(r.path);
@@ -189,7 +342,7 @@
     const sw = !!(n.options && n.options.switch === true);
     const body = scalarHTML(s, r.path, id, {ro, radio, switch: sw});
     const forAttr = radio && s.enum ? '' : ` for="${id}"`;
-    return `<v${conditionAttrs(n, ctx)}${label ? '' : ' data-alone'}>` +
+    return `<v${attrs}${label ? '' : ' data-alone'}>` +
       `${label ? `<label${r.required ? ' data-req' : ''}${forAttr}>${esc(label)}</label>` : ''}` +
       `${body}</v>`;
   };
@@ -205,8 +358,8 @@
     ).join('');
   };
 
-  const objectHTML = (label, required, s, path, ro) => {
-    return `<fieldset>${label ? `<legend${required ? ' data-req' : ''}>${esc(label)}</legend>` : ''}` +
+  const objectHTML = (label, required, s, path, ro, attrs) => {
+    return `<fieldset${attrs}>${label ? `<legend${required ? ' data-req' : ''}>${esc(label)}</legend>` : ''}` +
       `${autoFields(s, path, ro)}</fieldset>`;
   };
 
@@ -275,7 +428,7 @@
     return out;
   };
 
-  const arrayHTML = (n, s, path, label, required, ro) => {
+  const arrayHTML = (n, s, path, label, required, ro, attrs) => {
     const arr = get(D, path) || [];
     const detail = n.options && n.options.detail;
     let body;
@@ -287,7 +440,7 @@
       body = mode === 'DEFAULT' ? arrayTable(s, path, arr, ro) : arrayCards(s, path, arr, ro, null);
     }
 
-    return `<fieldset>${label ? `<legend${required ? ' data-req' : ''}>${esc(label)}</legend>` : ''}` +
+    return `<fieldset${attrs}>${label ? `<legend${required ? ' data-req' : ''}>${esc(label)}</legend>` : ''}` +
       `${body}</fieldset>`;
   };
 
@@ -297,7 +450,7 @@
     const body = (n.elements || []).map(e =>
       viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro})
     ).join('');
-    return `<fieldset>${label ? `<legend>${esc(label)}</legend>` : ''}${body}</fieldset>`;
+    return `<fieldset${ruleAttrs(n, ctx)}>${label ? `<legend>${esc(label)}</legend>` : ''}${body}</fieldset>`;
   };
 
   const categoryHTML = (n, ctx) => groupHTML(n, ctx);
@@ -313,7 +466,7 @@
       const label = e.label === false ? '' : (e.label || '');
       const selected = i === 0;
       return `<button type="button" data-tab="${i}" data-label="${esc(label)}"` +
-        `${selected ? ' aria-current="page"' : ''}>` +
+        `${ruleAttrs(e, ctx)}${selected ? ' aria-current="page"' : ''}>` +
         `${selected ? `<u>${esc(label)}</u>` : esc(label)}</button>`;
     }).join('');
 
@@ -321,17 +474,19 @@
       const body = (e.elements || []).map(child =>
         viewHTML(child, {schema: ctx.schema, path: ctx.path, readonly: ro})
       ).join('');
-      return `<div data-tab-panel="${i}"${i === 0 ? '' : ' hidden'}>${body}</div>`;
+      return `<div data-tab-panel="${i}"${ruleAttrs(e, ctx)}${i === 0 ? '' : ' hidden'}>${body}</div>`;
     }).join('');
 
-    return `<div data-layout="categorization"><nav data-tabs>${tabs}</nav>${panels}</div>`;
+    return `<div data-layout="categorization"${ruleAttrs(n, ctx)}><nav data-tabs>${tabs}</nav>${panels}</div>`;
   };
 
   const verticalHTML = (n, ctx) => {
     const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
-    return (n.elements || []).map(e =>
+    const attrs = ruleAttrs(n, ctx);
+    const body = (n.elements || []).map(e =>
       viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro})
     ).join('');
+    return attrs ? `<div data-layout="vertical"${attrs}>${body}</div>` : body;
   };
 
   const horizontalHTML = (n, ctx) => {
@@ -340,7 +495,7 @@
     const body = elements.map(e =>
       viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro})
     ).join('');
-    return `<div data-layout="horizontal" style="--n:${elements.length || 1}">${body}</div>`;
+    return `<div data-layout="horizontal"${ruleAttrs(n, ctx)} style="--n:${elements.length || 1}">${body}</div>`;
   };
 
   const viewHTML = (n, ctx) => {
@@ -376,22 +531,37 @@
     return `<form id="cjf-form-${seq}" data-layout="${stacked ? 'stacked' : 'aligned'}"${url}>${body}</form>`;
   };
 
-  const collect = form => {
+  const collect = (form, base) => {
     const formEl = form && form.form ? form.form : form;
-    const out = {};
+    const out = base ? clone(base) : {};
+    const radioNames = {};
+    const radioChecked = {};
+
     for (const el of qa('input,select,textarea', formEl)) {
       if (!el.name) continue;
       const path = el.name.split('.');
       if (el.type === 'radio') {
-        if (el.checked) set(out, path, el.dataset.type === 'number' ? +el.value : el.value);
+        radioNames[el.name] = true;
+        if (el.checked) {
+          radioChecked[el.name] = true;
+          set(out, path, el.dataset.type === 'number' ? +el.value : el.value);
+        }
       } else if (el.type === 'checkbox') {
         set(out, path, el.checked);
       } else if (el.type === 'number' || el.dataset.type === 'number') {
         if (el.value !== '') set(out, path, +el.value);
+        else if (base) unset(out, path);
       } else {
         set(out, path, el.value);
       }
     }
+
+    if (base) {
+      for (const name in radioNames) {
+        if (!radioChecked[name]) unset(out, name.split('.'));
+      }
+    }
+
     return out;
   };
 
@@ -422,19 +592,36 @@
     });
   };
 
+  const applyRule = (el, data) => {
+    let rule;
+    try {
+      rule = JSON.parse(el.dataset.rule);
+    } catch (e) {
+      return;
+    }
+
+    const value = get(data, rule.path);
+    const on = value === undefined
+      ? !rule.failWhenUndefined
+      : matchesSchema(rule.schema, value);
+
+    if (rule.effect === 'HIDE') {
+      el.hidden = on;
+    } else if (rule.effect === 'SHOW') {
+      el.hidden = !on;
+    } else {
+      const disabled = rule.effect === 'DISABLE' ? on : !on;
+      qa('input,select,textarea', el).forEach(x => {
+        if (x.hasAttribute('data-lock')) return;
+        x.disabled = disabled;
+      });
+    }
+  };
+
   const refresh = form => {
-    const data = collect(form);
-    qa('[data-if]', form).forEach(el => {
-      const on = String(get(data, el.dataset.if.split('.'))) === el.dataset.eq;
-      if (el.dataset.act === 'hide') {
-        el.hidden = on;
-      } else {
-        qa('input,select', el).forEach(x => {
-          if (x.hasAttribute('data-lock')) return;
-          x.disabled = on;
-        });
-      }
-    });
+    const data = collect(form, form.__cjfData);
+    form.__cjfData = data;
+    qa('[data-rule]', form).forEach(el => applyRule(el, data));
   };
 
   const render = (root, model, view, data, options) => {
@@ -454,6 +641,7 @@
     const seq = ++SEQ;
     root.innerHTML = formHTML(view, seq, options);
     const form = q('form', root);
+    form.__cjfData = clone(D);
     refresh(form);
 
     if (!root.__cjf) {

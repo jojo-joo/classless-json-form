@@ -114,19 +114,16 @@ const viewSchemas = [
     {
       title: "Status",
       type: "VerticalLayout",
+      options: { stacked: false },
       elements: [
-        {
-          type: "HorizontalLayout",
-          elements: [
-            { type: "Control", label: "Device ID", scope: "#/properties/status/properties/device_id" },
-            { type: "Control", label: "Date time", scope: "#/properties/status/properties/date_time" }
-          ]
-        }
+        { type: "Control", label: "Device ID", scope: "#/properties/status/properties/device_id" },
+        { type: "Control", label: "Date time", scope: "#/properties/status/properties/date_time" }
       ]
     },
     {
       title: "Config",
       type: "Categorization",
+      options: { stacked: false },
       elements: [
         {
           label: "WiFi",
@@ -139,10 +136,42 @@ const viewSchemas = [
             { type: "Control", label: "Max Reconnects", scope: "#/properties/config/properties/wifi_max_reconnects" },
             { type: "Control", label: "Enable WiFi", scope: "#/properties/config/properties/wifi_enable", options: { switch: true } },
             { type: "Control", label: "DHCP", scope: "#/properties/config/properties/wifi_dhcp", options: { switch: true } },
-            { type: "Control", label: "Static IP", scope: "#/properties/config/properties/wifi_static_ip", hide: { if: "config.wifi_dhcp", eq: true } },
-            { type: "Control", label: "Gateway", scope: "#/properties/config/properties/wifi_gateway_ip", hide: { if: "config.wifi_dhcp", eq: true } },
-            { type: "Control", label: "Subnet", scope: "#/properties/config/properties/wifi_sub_mask", hide: { if: "config.wifi_dhcp", eq: true } },
-            { type: "Control", label: "Main DNS", scope: "#/properties/config/properties/wifi_main_dns", hide: { if: "config.wifi_dhcp", eq: true } }
+            {
+              type: "Control",
+              label: "Static IP",
+              scope: "#/properties/config/properties/wifi_static_ip",
+              rule: {
+                effect: "HIDE",
+                condition: { scope: "#/properties/config/properties/wifi_dhcp", schema: { const: true } }
+              }
+            },
+            {
+              type: "Control",
+              label: "Gateway",
+              scope: "#/properties/config/properties/wifi_gateway_ip",
+              rule: {
+                effect: "HIDE",
+                condition: { scope: "#/properties/config/properties/wifi_dhcp", schema: { const: true } }
+              }
+            },
+            {
+              type: "Control",
+              label: "Subnet",
+              scope: "#/properties/config/properties/wifi_sub_mask",
+              rule: {
+                effect: "HIDE",
+                condition: { scope: "#/properties/config/properties/wifi_dhcp", schema: { const: true } }
+              }
+            },
+            {
+              type: "Control",
+              label: "Main DNS",
+              scope: "#/properties/config/properties/wifi_main_dns",
+              rule: {
+                effect: "HIDE",
+                condition: { scope: "#/properties/config/properties/wifi_dhcp", schema: { const: true } }
+              }
+            }
           ]
         },
         {
