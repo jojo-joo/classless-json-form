@@ -111,7 +111,11 @@ const selectCategory = event => {
           >{{ tab.label }}</button>
         </div>
       </div>
-      <div class="cjf-demo__body" role="tabpanel">
+      <div
+        class="cjf-demo__body"
+        :class="{ 'cjf-demo__body--code': current(item) !== 'demo' }"
+        role="tabpanel"
+      >
         <div
           v-if="current(item) === 'demo'"
           class="cjf-demo__form"

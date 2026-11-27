@@ -64,14 +64,15 @@
 }
 
 .cjf-demo__body {
-  height: 360px;
   background: var(--vp-c-bg);
 }
 
+.cjf-demo__body--code {
+  height: 360px;
+}
+
 .cjf-demos .cjf-demo__form {
-  height: 100%;
   padding: 20px;
-  overflow: auto;
   box-sizing: border-box;
 }
 
@@ -330,7 +331,7 @@
     margin-left: 0;
   }
 
-  .cjf-demo__body {
+  .cjf-demo__body--code {
     height: 340px;
   }
 
