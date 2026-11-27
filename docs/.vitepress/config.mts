@@ -22,18 +22,25 @@ export default withMermaid(defineConfig({
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
-      { text: 'Home', link: '/' },
-      { text: 'Getting Started', link: '/getting_started' },
-      { text: 'Architecture', link: '/architecture' },
-      { text: 'Examples', link: '/api-examples' }
+      { text: 'Home', link: '/' }
     ],
 
     sidebar: [
       {
         text: 'Guide',
         items: [
-          { text: 'Getting Started', link: '/getting_started' },
-          { text: 'Architecture', link: '/architecture' }
+          { text: 'Introduction', link: '/introduction' },
+          { text: 'Architecture', link: '/architecture' },
+          { text: 'Getting Started', link: '/getting-started' },
+          { text: 'Model', link: '/model' },
+          { text: 'View', 
+            items: [
+              { text: 'View', link: '/view' },
+              { text: 'Controls', link: '/controls' },
+              { text: 'Layouts', link: '/layouts' },
+              { text: 'Rules', link: '/rules' }
+            ]
+          }
         ]
       },
       {

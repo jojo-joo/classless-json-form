@@ -1,5 +1,21 @@
 # What is c-jsonforms?
-c-jsonforms is a declarative, classless framework for efficiently building form-based web UIs. These UIs are targeted at entering, modifying and viewing data and are usually embedded within an application.
+c-jsonforms, the character `c` means **C**ompact, **C**lassless, **C**-backend, **C**ompatiability
+  - **C**ompact
+    - Minimum footprint
+    - Zero dependency to js lib
+    - Compact layout.
+  - **C**lassless
+    - zero dependency to css lib
+    - not using any class
+    - support multiple themes by classless css
+  - **C**-backend
+    - HTTP server
+    - Server-side  validation
+    - JSON parsing and serialization.
+  - **C**ompatiability
+    - Compatible with C99
+    - Compatible with json-schema(2020-12) 
+    - Compatible with Jsonforms syntax and semantics.
 
 # Why do we need such a framework?
 Writing HTML templates and Javascript for data binding by hand is hard, especially in applications of reasonable size. Furthermore, a form is often more than just a collection of input fields and more advanced functionality is required, e.g. validation or conditional visibility.

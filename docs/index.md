@@ -7,8 +7,8 @@ hero:
   text: "convert json to forms"
   actions:
     - theme: brand
-      text: Getting Started
-      link: /getting_started
+      text: Guide
+      link: /introduction
     - theme: alt
       text: API Examples
       link: /api-examples
