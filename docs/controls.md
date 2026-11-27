@@ -5,6 +5,7 @@ import arraysDefault from './demos/arrays_default.json'
 import arraysGenerated from './demos/arrays_generated.json'
 import arraysInline from './demos/arrays_inline.json'
 import radioDemo from './demos/controls_radio.json'
+import switchDemo from './demos/controls_switch.json'
 import readonlyDemo from './demos/controls_readonly.json'
 </script>
 
@@ -129,7 +130,7 @@ The array is rendered using the nested array renderer. The nested renderer uses 
 `HorizontalLayout` is reserved for a later revision, together with the rest of the layout documentation. Use `VerticalLayout`, `Group` or the existing `horizontal` element for now.
 :::
 
-### Radio groups
+## Radio groups
 
 ```json
 {
@@ -143,7 +144,7 @@ Use the `format: "radio"` option to display an enum as a radio group.
 
 <CjfDemos :models="radioDemo.models" :views="radioDemo.views" :data="radioDemo.data" />
 
-### The `readonly` option
+## readonly
 
 ```json
 {
@@ -156,3 +157,17 @@ Use the `format: "radio"` option to display an enum as a radio group.
 When using the `readonly` option, you can disable the control or the whole layout. A layout marked `readonly` passes the flag down to all controls inside it. The same visual state is also produced by `readOnly: true` in the JSON Schema.
 
 <CjfDemos :models="readonlyDemo.models" :views="readonlyDemo.views" :data="readonlyDemo.data" />
+
+## switch
+
+```json
+{
+  "options": {
+    "switch": true
+  }
+}
+```
+
+When using the `switch` option, only the checkbox is affected: a boolean control is rendered as a toggle switch button. Other control types ignore this option.
+
+<CjfDemos :models="switchDemo.models" :views="switchDemo.views" :data="switchDemo.data" />

@@ -108,14 +108,14 @@
     !!(ctx.readonly || (n.options && n.options.readonly === true) || (s && s.readOnly));
 
   const inputHTML = (s, path, id, opts) => {
-    const type = opts.switch ? 'checkbox'
-      : s.type === 'boolean' ? 'checkbox'
-        : s.type === 'number' || s.type === 'integer' ? 'number'
-          : FMT[s.format] || 'text';
+    const type = s.type === 'boolean' ? 'checkbox'
+      : s.type === 'number' || s.type === 'integer' ? 'number'
+        : FMT[s.format] || 'text';
     const v = get(D, path);
     let a = ` type="${type}" id="${id}" name="${nameOf(path)}"`;
 
     if (opts.aria) a += ` aria-label="${esc(opts.aria)}"`;
+    if (opts.switch && type === 'checkbox') a += ' role="switch"';
     if (opts.ro) a += type === 'checkbox' ? ' disabled data-lock' : ' readonly data-lock';
     if (type === 'datetime-local' || type === 'time') a += ' step="1"';
     if (type === 'checkbox') {
@@ -185,7 +185,7 @@
 
     const id = idOf(r.path);
     const radio = !!(n.options && n.options.format === 'radio');
-    const sw = n.type === 'switch' || !!(n.options && n.options.format === 'switch');
+    const sw = !!(n.options && (n.options.switch === true || n.options.format === 'switch'));
     const body = scalarHTML(s, r.path, id, {ro, radio, switch: sw});
     const forAttr = radio && s.enum ? '' : ` for="${id}"`;
     return `<v${conditionAttrs(n, ctx)}${label ? '' : ' data-alone'}>` +

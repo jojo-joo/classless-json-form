@@ -54,7 +54,7 @@ const viewSchemas = [
       { type: "Control", scope: "#/properties/score", label: "Score" },
       { type: "Control", scope: "#/properties/plan", label: "Plan", options: { format: "radio" } },
       { type: "Control", scope: "#/properties/tags", label: "Tags", options: { detail: "DEFAULT" } },
-      { type: "Control", scope: "#/properties/active", label: "Active", options: { format: "switch" } },
+      { type: "Control", scope: "#/properties/active", label: "Active", options: { switch: true } },
       {
         type: "horizontal",
         label: "Buttons",
@@ -104,7 +104,7 @@ const viewSchemas = [
     title: "Conditions",
     type: "form-aligned-1-2",
     elements: [
-      { type: "Control", scope: "#/properties/demo/properties/flag", label: "Flag (boolean)", options: { format: "switch" } },
+      { type: "Control", scope: "#/properties/demo/properties/flag", label: "Flag (boolean)", options: { switch: true } },
       { type: "Control", scope: "#/properties/demo/properties/hideBoolean", label: "Hide if flag = true", hide: { if: "demo.flag", eq: true } },
       { type: "Control", scope: "#/properties/demo/properties/disableBoolean", label: "Disable if flag = true", disable: { if: "demo.flag", eq: true } },
       { type: "Control", scope: "#/properties/demo/properties/count", label: "Count (number)" },

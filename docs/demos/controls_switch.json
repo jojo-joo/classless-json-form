@@ -1,0 +1,37 @@
+{
+  "models": [
+    {
+      "type": "object",
+      "properties": {
+        "active": { "type": "boolean" },
+        "nickname": { "type": "string" }
+      }
+    }
+  ],
+  "views": [
+    {
+      "title": "Switch",
+      "type": "VerticalLayout",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/active",
+          "label": "Active",
+          "options": { "switch": true }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/nickname",
+          "label": "Nickname",
+          "options": { "switch": true }
+        }
+      ]
+    }
+  ],
+  "data": [
+    {
+      "active": true,
+      "nickname": "Ottgar"
+    }
+  ]
+}

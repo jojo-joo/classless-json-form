@@ -1,4 +1,4 @@
-﻿const modelSchema = {
+const modelSchema = {
   type: "object",
   properties: {
     status: {
@@ -141,10 +141,10 @@ const viewSchemas = [
             { type: "Control", label: "SSID", scope: "#/properties/config/properties/wifi_ssid" },
             { type: "Control", label: "Password", scope: "#/properties/config/properties/wifi_password" },
             { type: "Control", label: "BSSID", scope: "#/properties/config/properties/wifi_bssid" },
-            { type: "Control", label: "Auto Profile", scope: "#/properties/config/properties/wifi_auto_prof", options: { format: "switch" } },
+            { type: "Control", label: "Auto Profile", scope: "#/properties/config/properties/wifi_auto_prof", options: { switch: true } },
             { type: "Control", label: "Max Reconnects", scope: "#/properties/config/properties/wifi_max_reconnects" },
-            { type: "Control", label: "Enable WiFi", scope: "#/properties/config/properties/wifi_enable", options: { format: "switch" } },
-            { type: "Control", label: "DHCP", scope: "#/properties/config/properties/wifi_dhcp", options: { format: "switch" } },
+            { type: "Control", label: "Enable WiFi", scope: "#/properties/config/properties/wifi_enable", options: { switch: true } },
+            { type: "Control", label: "DHCP", scope: "#/properties/config/properties/wifi_dhcp", options: { switch: true } },
             { type: "Control", label: "Static IP", scope: "#/properties/config/properties/wifi_static_ip", hide: { if: "config.wifi_dhcp", eq: true } },
             { type: "Control", label: "Gateway", scope: "#/properties/config/properties/wifi_gateway_ip", hide: { if: "config.wifi_dhcp", eq: true } },
             { type: "Control", label: "Subnet", scope: "#/properties/config/properties/wifi_sub_mask", hide: { if: "config.wifi_dhcp", eq: true } },
@@ -160,14 +160,14 @@ const viewSchemas = [
             { type: "Control", label: "Telemetry Period", scope: "#/properties/config/properties/general_tele_period" },
             { type: "Control", label: "NTP Server", scope: "#/properties/config/properties/general_ntp_server" },
             { type: "Control", label: "DNS Server", scope: "#/properties/config/properties/general_dns_server" },
-            { type: "Control", label: "Physical Operation", scope: "#/properties/config/properties/general_physical_operation", options: { format: "switch" } },
-            { type: "Control", label: "Restore State", scope: "#/properties/config/properties/general_restore_state", options: { format: "switch" } },
+            { type: "Control", label: "Physical Operation", scope: "#/properties/config/properties/general_physical_operation", options: { switch: true } },
+            { type: "Control", label: "Restore State", scope: "#/properties/config/properties/general_restore_state", options: { switch: true } },
             { type: "Control", label: "Web UI Username", scope: "#/properties/config/properties/general_webui_username" },
             { type: "Control", label: "Web UI Password", scope: "#/properties/config/properties/general_webui_password" },
-            { type: "Control", label: "Allow API Token", scope: "#/properties/config/properties/general_allow_api_token", options: { format: "switch" } },
-            { type: "Control", label: "Enable Light Report", scope: "#/properties/config/properties/general_enable_light_report", options: { format: "switch" } },
-            { type: "Control", label: "Power Indication", scope: "#/properties/config/properties/general_power_indication", options: { format: "switch" } },
-            { type: "Control", label: "Auto Reboot", scope: "#/properties/config/properties/general_auto_reboot", options: { format: "switch" } }
+            { type: "Control", label: "Allow API Token", scope: "#/properties/config/properties/general_allow_api_token", options: { switch: true } },
+            { type: "Control", label: "Enable Light Report", scope: "#/properties/config/properties/general_enable_light_report", options: { switch: true } },
+            { type: "Control", label: "Power Indication", scope: "#/properties/config/properties/general_power_indication", options: { switch: true } },
+            { type: "Control", label: "Auto Reboot", scope: "#/properties/config/properties/general_auto_reboot", options: { switch: true } }
           ]
         },
         {
@@ -178,9 +178,9 @@ const viewSchemas = [
             { type: "Control", label: "Port", scope: "#/properties/config/properties/mqtt_broker_port" },
             { type: "Control", label: "Username", scope: "#/properties/config/properties/mqtt_username" },
             { type: "Control", label: "Password", scope: "#/properties/config/properties/mqtt_password" },
-            { type: "Control", label: "Version 5", scope: "#/properties/config/properties/mqtt_version_5", options: { format: "switch" } },
-            { type: "Control", label: "Clean Session", scope: "#/properties/config/properties/mqtt_clean_session", options: { format: "switch" } },
-            { type: "Control", label: "Auto Topic", scope: "#/properties/config/properties/mqtt_auto_topic_generation", options: { format: "switch" } },
+            { type: "Control", label: "Version 5", scope: "#/properties/config/properties/mqtt_version_5", options: { switch: true } },
+            { type: "Control", label: "Clean Session", scope: "#/properties/config/properties/mqtt_clean_session", options: { switch: true } },
+            { type: "Control", label: "Auto Topic", scope: "#/properties/config/properties/mqtt_auto_topic_generation", options: { switch: true } },
             { type: "Control", label: "Telemetry Topic", scope: "#/properties/config/properties/mqtt_tele_topic" }
           ]
         },
