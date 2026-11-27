@@ -1,0 +1,20 @@
+{
+  "models": [
+    {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" }
+      }
+    }
+  ],
+  "views": [
+    {
+      "type": "Control",
+      "scope": "#/properties/name",
+      "label": "First name"
+    }
+  ],
+  "data": [
+    { "name": "Ottgar" }
+  ]
+}

@@ -3,18 +3,19 @@
 Each `*.json` file in this directory contains three equal-length arrays:
 
 - `models`: the model (JSON Schema) for each example;
-- `views`: the view (layout) for each example;
+- `views`: the view (UI Schema) for each example;
 - `data`: the data instance for each example.
 
-The arrays are zipped by index. Examples are rendered **once**, at docs build
-time, by the unmodified `cjf.js` in the repository root. The browser only
+The arrays are zipped by index. Every example is a complete, independent form
+instance: the docs build calls `CJF.render(root, model, view, data)` once per
+example with the unmodified `cjf.js` in the repository root. The browser only
 receives static HTML; `cjf.js` is not part of the client bundle.
 
 ## Use in a doc
 
 ```md
 <script setup>
-import demo from '../demos/foo.json'
+import demo from './demos/foo.json'
 </script>
 
 <CjfDemos :models="demo.models" :views="demo.views" :data="demo.data" />
@@ -22,6 +23,20 @@ import demo from '../demos/foo.json'
 
 `CjfDemos` is registered globally by the docs theme, so no component import is
 needed.
+
+## View shape
+
+A view is a JSON Forms-style UI Schema:
+
+- a `Control` has a mandatory `scope` (a JSON Pointer such as
+  `#/properties/name`) and an optional `label`;
+- a layout has `elements`, for example `VerticalLayout` or `Group`;
+- a root view can be a single `Control`, a layout, or a `form-*` element with a
+  `title`, `url` and `method`.
+
+Array controls can use `options.detail` to choose between the table view
+(`DEFAULT`), generated detail blocks (`GENERATED`) and an inlined UI Schema
+object.
 
 ## Regenerate
 
@@ -37,8 +52,8 @@ Output goes to `docs/.vitepress/generated/demos.json` and is not committed.
 ## Notes
 
 - All examples are read-only: text controls are rendered with `readonly`,
-  checkboxes/selects with `disabled`, interactive buttons are removed, and the
-  generated `<form>` is converted to a `<div>`.
+  checkboxes/radios/selects with `disabled`, interactive buttons are removed,
+  and the generated `<form>` is converted to a `<div>`.
 - The same model/view/data triple may not be repeated inside one file, because
   the generated DOM ids are derived from its content.
 - Files are read from this directory only (no subdirectories).

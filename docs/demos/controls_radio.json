@@ -1,0 +1,26 @@
+{
+  "models": [
+    {
+      "type": "object",
+      "properties": {
+        "plan": {
+          "type": "string",
+          "enum": ["free", "pro", "team"]
+        }
+      }
+    }
+  ],
+  "views": [
+    {
+      "type": "Control",
+      "scope": "#/properties/plan",
+      "label": "Plan",
+      "options": {
+        "format": "radio"
+      }
+    }
+  ],
+  "data": [
+    { "plan": "pro" }
+  ]
+}

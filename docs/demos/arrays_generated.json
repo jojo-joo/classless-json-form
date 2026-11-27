@@ -1,0 +1,39 @@
+{
+  "models": [
+    {
+      "type": "object",
+      "properties": {
+        "people": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "age": { "type": "number" },
+              "role": { "type": "string", "enum": ["dev", "ops"] }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "views": [
+    {
+      "type": "Control",
+      "scope": "#/properties/people",
+      "label": "People",
+      "options": {
+        "detail": "GENERATED"
+      }
+    }
+  ],
+  "data": [
+    {
+      "people": [
+        { "name": "Alice", "age": 32, "role": "dev" },
+        { "name": "Bob", "age": 41, "role": "ops" }
+      ]
+    }
+  ]
+}

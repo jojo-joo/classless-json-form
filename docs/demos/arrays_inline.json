@@ -1,0 +1,61 @@
+{
+  "models": [
+    {
+      "type": "object",
+      "properties": {
+        "people": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "age": { "type": "number" },
+              "city": { "type": "string" },
+              "active": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "views": [
+    {
+      "type": "Control",
+      "scope": "#/properties/people",
+      "label": "People",
+      "options": {
+        "detail": {
+          "type": "VerticalLayout",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/name",
+              "label": "Full name"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/age"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/city"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/active"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "data": [
+    {
+      "people": [
+        { "name": "Alice", "age": 32, "city": "Berlin", "active": true },
+        { "name": "Bob", "age": 41, "city": "Paris", "active": false }
+      ]
+    }
+  ]
+}

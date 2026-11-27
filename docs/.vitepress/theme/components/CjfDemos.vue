@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive } from 'vue'
 import generated from '../../generated/demos.json'
-import { demoKey } from '../lib/demo-key.mjs'
+import { demoKey, demoTitle } from '../lib/demo-key.mjs'
 
 const props = defineProps({
   models: { type: Array, required: true },
@@ -44,7 +44,7 @@ const items = computed(() => {
 
     return {
       key,
-      title: view && view.title ? view.title : `Example ${index + 1}`,
+      title: demoTitle(view),
       html: entry ? entry.html : '',
       missing: !entry,
       code: {

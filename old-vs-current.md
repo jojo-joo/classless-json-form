@@ -1,5 +1,8 @@
 # old 与当前版本功能对比报告
 
+> Historical snapshot: this report compares `old/cjf.js` (v0.2) with the pre-v0.3 preview (v0.6). v0.3 keeps the model/view/data split but replaces `bind` with JSON Forms-style `scope`, removes the multi-form registry (one instance = one model/view/data), and adds array `detail` modes plus `options.readonly`. The v0.3 rules live in [docs/controls.md](docs/controls.md).
+
+
 - **old**：`old/cjf.js`（v0.2，导出 `version: 0.3.0`）
 - **current**：`cjf.js`（v0.6）
 - 对比范围：浏览器端表单能力、schema 结构、控件、条件、数据收集、导航/主题、公开 API

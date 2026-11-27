@@ -16,10 +16,10 @@
       "title": "Task",
       "type": "form-stacked",
       "elements": [
-        { "label": "Name", "bind": "name" },
-        { "label": "Description", "bind": "description" },
-        { "label": "Rating", "bind": "rating" },
-        { "label": "Done?", "bind": "done" }
+        { "type": "Control", "scope": "#/properties/name", "label": "Name" },
+        { "type": "Control", "scope": "#/properties/description", "label": "Description" },
+        { "type": "Control", "scope": "#/properties/rating", "label": "Rating" },
+        { "type": "Control", "scope": "#/properties/done", "label": "Done?" }
       ]
     }
   ],

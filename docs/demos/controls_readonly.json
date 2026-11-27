@@ -1,0 +1,64 @@
+{
+  "models": [
+    {
+      "type": "object",
+      "properties": {
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "address": {
+          "type": "object",
+          "properties": {
+            "street": { "type": "string" },
+            "city": { "type": "string" }
+          }
+        }
+      }
+    }
+  ],
+  "views": [
+    {
+      "title": "Read only",
+      "type": "VerticalLayout",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/firstName",
+          "label": "First Name",
+          "options": { "readonly": true }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/lastName",
+          "label": "Last Name"
+        },
+        {
+          "type": "Group",
+          "label": "Address",
+          "options": { "readonly": true },
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/address/properties/street",
+              "label": "Street"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/address/properties/city",
+              "label": "City"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "data": [
+    {
+      "firstName": "Max",
+      "lastName": "Mustermann",
+      "address": {
+        "street": "Main Street 1",
+        "city": "Berlin"
+      }
+    }
+  ]
+}

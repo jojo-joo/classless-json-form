@@ -1,14 +1,27 @@
+<script setup>
+import scopeDemo from './demos/controls_scope.json'
+import labelDemo from './demos/controls_label.json'
+import arraysDefault from './demos/arrays_default.json'
+import arraysGenerated from './demos/arrays_generated.json'
+import arraysInline from './demos/arrays_inline.json'
+import radioDemo from './demos/controls_radio.json'
+import readonlyDemo from './demos/controls_readonly.json'
+</script>
+
 # Controls
 
 Controls represent the basic building blocks for creating forms.
 
 A control is usually displaying the value of one property from the data in an UI element such as an input field. How a control is rendered depends on the type of the property as defined in the JSON Schema, e.g. a property of type boolean is rendered as a Checkbox by default.
 
-## scope
+A control is the smallest view element. It always has a `scope` and a label (either an explicit `label`, or a humanized property name used as the default label).
 
-The mandatory scope property, which expects a [JSON schema reference value](https://spacetelescope.github.io/understanding-json-schema/structuring.html#reuse%22), defines to which property of the data the control should be bound to.
+## `scope`
 
-For instance, let's suppose we want to create a control for the name property in this schema:
+The mandatory `scope` property, which expects a [JSON schema reference value](https://spacetelescope.github.io/understanding-json-schema/structuring.html#reuse), defines to which property of the data the control should be bound to.
+
+For instance, let's suppose we want to create a control for the `name` property in this schema:
+
 ```json
 {
   "properties": {
@@ -18,11 +31,128 @@ For instance, let's suppose we want to create a control for the name property in
   }
 }
 ```
-The corresponding UI Schema needs to set the type of the UI Schema Element to Control and set the scope to point to the name property from the JSON schema as follows:
+
+The corresponding view needs to set the type of the UI Schema Element to `Control` and set the scope to point to the `name` property from the JSON schema as follows:
+
 ```json
 {
   "type": "Control",
   "scope": "#/properties/name"
 }
 ```
-JSON Forms will render the following form from this UI Schema:
+
+`cjf.js` will render the following form from this view:
+
+<CjfDemos :models="scopeDemo.models" :views="scopeDemo.views" :data="scopeDemo.data" />
+
+`cjf.js` ships with a default renderer set which consists of renderers for all primitive types as well as for arrays. A view can also be a single `Control` at the root; it is then wrapped in a form automatically. There is no global form registry: every `CJF.render` call takes exactly one model, one view and one data object. To show several forms, create several instances.
+
+::: tip Migrating from `bind`
+Earlier previews used `bind` with a dotted data path. v0.3 follows JSON Forms: use `scope` with a JSON Pointer such as `#/properties/name` (or `#/properties/address/properties/city` for nested objects). `bind` is rejected with an error.
+:::
+
+## `label`
+
+By default, controls use the humanized name of the property they point to as a label. You can customize this behaviour by specifying a `label` property:
+
+```json
+{
+  "type": "Control",
+  "scope": "#/properties/name",
+  "label": "First name"
+}
+```
+
+Here's the rendered form:
+
+<CjfDemos :models="labelDemo.models" :views="labelDemo.views" :data="labelDemo.data" />
+
+You can also completely disable the label by setting it to `false`.
+
+## Options
+
+Controls can have an optional attribute `options` specifying how the control shall be rendered. Among the default renderers that support customization via the `options` attribute are the array and enum renderers.
+
+### The `detail` option
+
+When using the `detail` option, the items in the array will have a detail view. The `detail` element can have one of the values:
+
+#### DEFAULT
+
+```json
+{
+  "options": {
+    "detail": "DEFAULT"
+  }
+}
+```
+
+The array is rendered as a table, one row per element. The string is case insensitive.
+
+<CjfDemos :models="arraysDefault.models" :views="arraysDefault.views" :data="arraysDefault.data" />
+
+#### GENERATED
+
+```json
+{
+  "options": {
+    "detail": "GENERATED"
+  }
+}
+```
+
+The array is rendered using the nested array renderer. The nested renderer uses a generated UI Schema to render the array elements: every element becomes its own detail block, and the fields inside it are derived from the item schema. The string is case insensitive.
+
+<CjfDemos :models="arraysGenerated.models" :views="arraysGenerated.views" :data="arraysGenerated.data" />
+
+#### Inlined UI schema
+
+```json
+{
+  "options": {
+    "detail": {
+      "type": "VerticalLayout",
+      "elements": [
+        { "type": "Control", "scope": "#/properties/name" },
+        { "type": "Control", "scope": "#/properties/age" }
+      ]
+    }
+  }
+}
+```
+
+The array is rendered using the nested array renderer. The nested renderer uses the specified UI Schema to render the array elements. In a detail UI schema, scopes are resolved relative to the array item, so `#/properties/name` points to the `name` of the current element.
+
+<CjfDemos :models="arraysInline.models" :views="arraysInline.views" :data="arraysInline.data" />
+
+::: tip HorizontalLayout
+`HorizontalLayout` is reserved for a later revision, together with the rest of the layout documentation. Use `VerticalLayout`, `Group` or the existing `horizontal` element for now.
+:::
+
+### Radio groups
+
+```json
+{
+  "options": {
+    "format": "radio"
+  }
+}
+```
+
+Use the `format: "radio"` option to display an enum as a radio group.
+
+<CjfDemos :models="radioDemo.models" :views="radioDemo.views" :data="radioDemo.data" />
+
+### The `readonly` option
+
+```json
+{
+  "options": {
+    "readonly": true
+  }
+}
+```
+
+When using the `readonly` option, you can disable the control or the whole layout. A layout marked `readonly` passes the flag down to all controls inside it. The same visual state is also produced by `readOnly: true` in the JSON Schema.
+
+<CjfDemos :models="readonlyDemo.models" :views="readonlyDemo.views" :data="readonlyDemo.data" />

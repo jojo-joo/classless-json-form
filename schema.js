@@ -1,5 +1,6 @@
-﻿/* schema.js — model validates, view lays out, data is the instance.
-   modelSchema is also sent to the client: widget/required/enum come from it. */
+/* schema.js — model validates, view lays out, data is the instance.
+   Each view below is rendered as its own form instance: CJF.render() accepts
+   exactly one model, one view and one data object per call. */
 
 const modelSchema = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
@@ -42,79 +43,79 @@ const modelSchema = {
 };
 
 const viewSchemas = [
-    {
-      title: "Account",
-      type: "form-stacked",
-      url: "api/account",
-      method: "POST",
-      elements: [
-        { label: "Name", bind: "name" },
-        { label: "Age", bind: "age" },
-        { label: "Score", bind: "score" },
-        { label: "Plan", bind: "plan" },
-        { label: "Tags", bind: "tags" },
-        { label: "Active", bind: "active", type: "switch" },
-        {
-          type: "horizontal",
-          label: "Buttons",
-          elements: [
-            { type: "button", title: "Button1" },
-            { type: "button", title: "Button2" },
-            { type: "button", title: "Button3" }
-          ],
-        },
-        { type: "button", title: "Save" }
-      ]
-    },
-    {
-      title: "Formats",
-      type: "form-aligned",
-      elements: [
-        {
-          title: "Format fields",
-          type: "accordion",
-          elements: [
-            { label: "Date time", bind: "dateTime" },
-            { label: "Date", bind: "date" },
-            { label: "Time", bind: "time" },
-            { label: "Duration", bind: "duration" },
-            { label: "Email", bind: "email" },
-            { label: "Hostname", bind: "hostname" },
-            { label: "IPv4", bind: "ipv4" },
-            { label: "IPv6", bind: "ipv6" },
-            { label: "URI", bind: "uri" },
-            { label: "URI reference", bind: "uriReference" },
-            { label: "UUID", bind: "uuid" }
-          ]
-        },
-        {
-          type: "horizontal",
-          label: "Buttons",
-          elements: [
-            { type: "checkbox", title: "Button1" },
-            { type: "checkbox", title: "Button2" },
-            { type: "checkbox", title: "Button3" }
-          ],
-        },
-        { type: "button", title: "Save" }
-      ]
-    },
-    {
-      title: "Conditions",
-      type: "form-aligned-1-2",
-      elements: [
-        { label: "Flag (boolean)", bind: "demo.flag", type: "switch" },
-        { label: "Hide if flag = true", bind: "demo.hideBoolean", hide: { if: "demo.flag", eq: true } },
-        { label: "Disable if flag = true", bind: "demo.disableBoolean", disable: { if: "demo.flag", eq: true } },
-        { label: "Count (number)", bind: "demo.count" },
-        { label: "Hide if count = 3", bind: "demo.hideNumber", hide: { if: "demo.count", eq: 3 } },
-        { label: "Disable if count = 3", bind: "demo.disableNumber", disable: { if: "demo.count", eq: 3 } },
-        { label: "Mode (string)", bind: "demo.mode" },
-        { label: "Hide if mode = off", bind: "demo.hideString", hide: { if: "demo.mode", eq: "off" } },
-        { label: "Disable if mode = off", bind: "demo.disableString", disable: { if: "demo.mode", eq: "off" } },
-        { type: "button", title: "Save" }
-      ]
-    }
+  {
+    title: "Account",
+    type: "form-stacked",
+    url: "api/account",
+    method: "POST",
+    elements: [
+      { type: "Control", scope: "#/properties/name", label: "Name" },
+      { type: "Control", scope: "#/properties/age", label: "Age" },
+      { type: "Control", scope: "#/properties/score", label: "Score" },
+      { type: "Control", scope: "#/properties/plan", label: "Plan", options: { format: "radio" } },
+      { type: "Control", scope: "#/properties/tags", label: "Tags", options: { detail: "DEFAULT" } },
+      { type: "Control", scope: "#/properties/active", label: "Active", options: { format: "switch" } },
+      {
+        type: "horizontal",
+        label: "Buttons",
+        elements: [
+          { type: "button", title: "Button1" },
+          { type: "button", title: "Button2" },
+          { type: "button", title: "Button3" }
+        ]
+      },
+      { type: "button", title: "Save" }
+    ]
+  },
+  {
+    title: "Formats",
+    type: "form-aligned",
+    elements: [
+      {
+        title: "Format fields",
+        type: "accordion",
+        elements: [
+          { type: "Control", scope: "#/properties/dateTime", label: "Date time" },
+          { type: "Control", scope: "#/properties/date", label: "Date" },
+          { type: "Control", scope: "#/properties/time", label: "Time" },
+          { type: "Control", scope: "#/properties/duration", label: "Duration" },
+          { type: "Control", scope: "#/properties/email", label: "Email" },
+          { type: "Control", scope: "#/properties/hostname", label: "Hostname" },
+          { type: "Control", scope: "#/properties/ipv4", label: "IPv4" },
+          { type: "Control", scope: "#/properties/ipv6", label: "IPv6" },
+          { type: "Control", scope: "#/properties/uri", label: "URI" },
+          { type: "Control", scope: "#/properties/uriReference", label: "URI reference" },
+          { type: "Control", scope: "#/properties/uuid", label: "UUID" }
+        ]
+      },
+      {
+        type: "horizontal",
+        label: "Buttons",
+        elements: [
+          { type: "button", title: "Button1" },
+          { type: "button", title: "Button2" },
+          { type: "button", title: "Button3" }
+        ]
+      },
+      { type: "button", title: "Save" }
+    ]
+  },
+  {
+    title: "Conditions",
+    type: "form-aligned-1-2",
+    elements: [
+      { type: "Control", scope: "#/properties/demo/properties/flag", label: "Flag (boolean)", options: { format: "switch" } },
+      { type: "Control", scope: "#/properties/demo/properties/hideBoolean", label: "Hide if flag = true", hide: { if: "demo.flag", eq: true } },
+      { type: "Control", scope: "#/properties/demo/properties/disableBoolean", label: "Disable if flag = true", disable: { if: "demo.flag", eq: true } },
+      { type: "Control", scope: "#/properties/demo/properties/count", label: "Count (number)" },
+      { type: "Control", scope: "#/properties/demo/properties/hideNumber", label: "Hide if count = 3", hide: { if: "demo.count", eq: 3 } },
+      { type: "Control", scope: "#/properties/demo/properties/disableNumber", label: "Disable if count = 3", disable: { if: "demo.count", eq: 3 } },
+      { type: "Control", scope: "#/properties/demo/properties/mode", label: "Mode (string)" },
+      { type: "Control", scope: "#/properties/demo/properties/hideString", label: "Hide if mode = off", hide: { if: "demo.mode", eq: "off" } },
+      { type: "Control", scope: "#/properties/demo/properties/disableString", label: "Disable if mode = off", disable: { if: "demo.mode", eq: "off" } },
+      { type: "button", title: "Save" }
+    ]
+  }
 ];
 
 const data = {
@@ -148,4 +149,3 @@ const data = {
     disableString: "enabled while mode is on"
   }
 };
-

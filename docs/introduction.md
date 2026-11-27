@@ -31,6 +31,8 @@ A form demo is defined by three artifacts:
 
 All three artifacts are used by `cjf.js` and mapped to native HTML elements. In this documentation the forms are pre-rendered at build time, so the browser only receives static HTML.
 
+The view follows the JSON Forms UI Schema subset: controls use `scope` JSON Pointers, and layouts/options mirror the JSON Forms vocabulary. This keeps the artifacts portable: a project that needs a richer, framework-specific look can render the same model and view with JSON Forms, while `cjf.js` stays classless and compact.
+
 Let's look at an example: below is a model describing a task, a view which defines four controls, and the data behind it. Use the tabs to switch between the rendered form, the model, the view, and the data.
 
 <script setup>

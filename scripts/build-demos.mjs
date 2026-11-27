@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { JSDOM } from 'jsdom'
-import { demoKey, demoSig } from '../docs/.vitepress/theme/lib/demo-key.mjs'
+import { demoKey, demoSig, demoTitle } from '../docs/.vitepress/theme/lib/demo-key.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DEMOS_DIR = path.join(ROOT, 'docs', 'demos')
@@ -14,32 +14,74 @@ const fail = message => {
   throw new Error(`[cjf-demos] ${message}`)
 }
 
-const resolveBind = (model, bind) => {
-  let current = model
-  for (const part of bind.split('.')) {
-    if (!current || typeof current !== 'object') return false
-    if (current.items) {
-      current = current.items
-      continue
-    }
-    const next = current.properties && current.properties[part]
-    if (!next) return false
-    current = next
+const decode = token => token.replace(/~1/g, '/').replace(/~0/g, '~')
+
+const scopeTokens = scope => {
+  if (scope === '#') return []
+  if (typeof scope !== 'string' || scope.slice(0, 2) !== '#/') {
+    fail(`invalid scope ${JSON.stringify(scope)}; expected a JSON Pointer like "#/properties/name"`)
   }
-  return true
+  return scope.slice(2).split('/').map(decode)
 }
 
-const walkView = (elements, visit, where) => {
-  for (const element of elements) {
-    if (!element || typeof element !== 'object') {
-      fail(`${where}: view elements must be objects`)
+const resolveScope = (base, scope) => {
+  let schema = base
+  const tokens = scopeTokens(scope)
+
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]
+    if (token === 'properties') {
+      const key = tokens[++i]
+      schema = schema && schema.properties && schema.properties[key]
+    } else if (token === 'items') {
+      schema = schema && schema.items
+    } else if (token === 'prefixItems') {
+      schema = schema && schema.prefixItems && schema.prefixItems[+tokens[++i]]
+    } else {
+      schema = schema && (schema.properties ? schema.properties[token] : schema[token])
     }
-    if (element.bind) visit(element.bind)
-    if (element.elements !== undefined) {
-      if (!Array.isArray(element.elements)) {
-        fail(`${where}: view element "elements" must be an array`)
+    if (!schema) return null
+  }
+  return schema
+}
+
+const walkView = (element, baseSchema, where) => {
+  if (!element || typeof element !== 'object' || Array.isArray(element)) {
+    fail(`${where}: view elements must be objects`)
+  }
+
+  if (element.bind !== undefined) {
+    fail(`${where}: "bind" is not supported in v0.3; use "scope"`)
+  }
+
+  const type = element.type || (element.scope ? 'Control' : null)
+
+  if (type === 'Control' || type === 'control') {
+    if (typeof element.scope !== 'string' || !element.scope) {
+      fail(`${where}: every Control needs a "scope"`)
+    }
+
+    const schema = resolveScope(baseSchema, element.scope)
+    if (!schema) {
+      fail(`${where}: scope "${element.scope}" does not resolve in the model`)
+    }
+
+    const detail = element.options && element.options.detail
+    if (detail && typeof detail === 'object') {
+      if (!schema.items) {
+        fail(`${where}: options.detail needs an array scope`)
       }
-      walkView(element.elements, visit, where)
+      walkView(detail, schema.items, where)
+    }
+    return
+  }
+
+  if (element.elements !== undefined) {
+    if (!Array.isArray(element.elements)) {
+      fail(`${where}: view element "elements" must be an array`)
+    }
+    for (const child of element.elements) {
+      walkView(child, baseSchema, where)
     }
   }
 }
@@ -54,17 +96,10 @@ const validateDemo = (model, view, data, where) => {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     fail(`${where}: data must be an object`)
   }
-  if (typeof view.type !== 'string' || !view.type.startsWith('form-')) {
-    fail(`${where}: view.type must start with "form-"`)
+  if (view.type === undefined && view.scope === undefined && view.elements === undefined) {
+    fail(`${where}: view must be a Control, a layout, or a "form-*" element`)
   }
-  if (view.elements !== undefined && !Array.isArray(view.elements)) {
-    fail(`${where}: view.elements must be an array`)
-  }
-  walkView(view.elements || [], bind => {
-    if (!resolveBind(model, bind)) {
-      fail(`${where}: bind "${bind}" does not resolve in the model`)
-    }
-  }, where)
+  walkView(view, model, where)
 }
 
 const readDemos = () => {
@@ -119,11 +154,9 @@ const readDemos = () => {
 }
 
 const renderDemos = demos => {
-  if (!demos.length) return {}
-
   const source = fs.readFileSync(CJF_FILE, 'utf8')
   const dom = new JSDOM(
-    '<!doctype html><html><body><main id="cjf-root"></main></body></html>',
+    '<!doctype html><html><body></body></html>',
     { runScripts: 'outside-only', url: 'https://example.org/' }
   )
   const { window } = dom
@@ -132,33 +165,25 @@ const renderDemos = demos => {
   window.eval(source)
   if (!window.CJF) fail('cjf.js did not expose window.CJF')
 
-  const main = document.getElementById('cjf-root')
-  const title = document.title
-
-  try {
-    for (const demo of demos) {
-      window.CJF.register(demo.model, demo.view, demo.data)
-    }
-    window.CJF.render(main)
-  } finally {
-    document.title = title
-  }
-
-  const forms = Array.from(main.querySelectorAll('form'))
-  if (forms.length !== demos.length) {
-    fail(`rendered ${forms.length} forms for ${demos.length} demos`)
-  }
-
   const output = {}
 
-  demos.forEach((demo, index) => {
-    const form = forms[index]
-    const container = document.createElement('div')
+  demos.forEach(demo => {
+    const root = document.createElement('div')
+    document.body.appendChild(root)
 
+    let instance
+    try {
+      instance = window.CJF.render(root, demo.model, demo.view, demo.data)
+    } catch (error) {
+      fail(`${demo.file}[${demo.index}]: ${error.message}`)
+    }
+
+    const form = instance && instance.form
+    if (!form) fail(`${demo.file}[${demo.index}]: render produced no form`)
+
+    const container = document.createElement('div')
     for (const attr of Array.from(form.attributes)) {
-      if (attr.name === 'hidden' || attr.name === 'data-url' || attr.name === 'data-method') {
-        continue
-      }
+      if (attr.name === 'data-url' || attr.name === 'data-method') continue
       container.setAttribute(attr.name, attr.value)
     }
 
@@ -170,7 +195,7 @@ const renderDemos = demos => {
     ).forEach(element => element.remove())
 
     // Force the form controls read-only. Text-like controls can stay focusable
-    // so values remain selectable; checkboxes/selects have to be disabled.
+    // so values remain selectable; checkboxes/selects/radios have to be disabled.
     container.querySelectorAll('input, select, textarea').forEach(element => {
       const type = (element.getAttribute('type') || '').toLowerCase()
       if (element.tagName === 'SELECT' || type === 'checkbox' || type === 'radio' || type === 'file') {
@@ -194,7 +219,7 @@ const renderDemos = demos => {
     })
 
     output[demo.key] = {
-      title: demo.view.title || '',
+      title: demoTitle(demo.view),
       html: container.outerHTML
     }
   })
@@ -256,4 +281,3 @@ if (invokedDirectly) {
     process.exit(1)
   }
 }
-

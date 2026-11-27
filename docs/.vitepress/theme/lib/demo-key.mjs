@@ -33,3 +33,18 @@ export const demoKey = (model, view, data) => {
 }
 
 export const demoSig = (model, view, data) => canonical([model, view, data])
+
+export const demoTitle = view => {
+  if (!view) return 'Example'
+  if (typeof view.title === 'string' && view.title) return view.title
+  if (typeof view.label === 'string' && view.label) return view.label
+  if (typeof view.scope === 'string') {
+    const key = view.scope.split('/').pop().replace(/~1/g, '/').replace(/~0/g, '~')
+    return key
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/[_-]+/g, ' ')
+      .replace(/^\s*./, ch => ch.toUpperCase())
+      .trim() || 'Example'
+  }
+  return 'Example'
+}
