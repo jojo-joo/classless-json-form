@@ -304,13 +304,27 @@
 
   const categorizationHTML = (n, ctx) => {
     const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
-    const body = (n.elements || []).map(e => {
+    const categories = n.elements || [];
+
+    const tabs = categories.map((e, i) => {
       if (!e || e.type !== 'Category') {
         throw new Error('CJF: Categorization may only contain Category elements');
       }
-      return categoryHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro});
+      const label = e.label === false ? '' : (e.label || '');
+      const selected = i === 0;
+      return `<button type="button" data-tab="${i}" data-label="${esc(label)}"` +
+        `${selected ? ' aria-current="page"' : ''}>` +
+        `${selected ? `<u>${esc(label)}</u>` : esc(label)}</button>`;
     }).join('');
-    return `<div data-layout="categorization">${body}</div>`;
+
+    const panels = categories.map((e, i) => {
+      const body = (e.elements || []).map(child =>
+        viewHTML(child, {schema: ctx.schema, path: ctx.path, readonly: ro})
+      ).join('');
+      return `<div data-tab-panel="${i}"${i === 0 ? '' : ' hidden'}>${body}</div>`;
+    }).join('');
+
+    return `<div data-layout="categorization"><nav data-tabs>${tabs}</nav>${panels}</div>`;
   };
 
   const verticalHTML = (n, ctx) => {
@@ -396,6 +410,18 @@
     return false;
   };
 
+  const activateTab = (group, index) => {
+    group.querySelectorAll('button[data-tab]').forEach((b, i) => {
+      const label = b.dataset.label || '';
+      b.innerHTML = i === index ? `<u>${esc(label)}</u>` : esc(label);
+      if (i === index) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    group.querySelectorAll('[data-tab-panel]').forEach((p, i) => {
+      p.hidden = i !== index;
+    });
+  };
+
   const refresh = form => {
     const data = collect(form);
     qa('[data-if]', form).forEach(el => {
@@ -437,6 +463,15 @@
       });
       root.addEventListener('change', e => {
         if (e.target.form) refresh(e.target.form);
+      });
+      root.addEventListener('click', e => {
+        if (!e.target || !e.target.closest) return;
+        const tab = e.target.closest('button[data-tab]');
+        if (!tab) return;
+        const group = tab.closest('[data-layout="categorization"]');
+        if (!group) return;
+        e.preventDefault();
+        activateTab(group, +tab.dataset.tab);
       });
     }
 

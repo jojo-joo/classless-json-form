@@ -238,6 +238,31 @@
   gap: 1em;
 }
 
+.cjf-demos .cjf-demo__form [data-tabs] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1em;
+  margin: 0;
+}
+
+.cjf-demos .cjf-demo__form [data-tabs] button {
+  appearance: none;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.cjf-demos .cjf-demo__form [data-tabs] button[aria-current=page] {
+  cursor: default;
+}
+
 .cjf-demos .cjf-demo__form legend {
   padding: 0 .4em;
   font-weight: 600;

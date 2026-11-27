@@ -55,6 +55,38 @@ const items = computed(() => {
     }
   })
 })
+
+const selectCategory = event => {
+  const target = event.target
+  if (!target || typeof target.closest !== 'function') return
+
+  const tab = target.closest('button[data-tab]')
+  if (!tab) return
+
+  const group = tab.closest('[data-layout="categorization"]')
+  if (!group) return
+
+  event.preventDefault()
+  const index = Number(tab.dataset.tab)
+
+  group.querySelectorAll('button[data-tab]').forEach((button, i) => {
+    const label = button.dataset.label || ''
+    button.textContent = ''
+    if (i === index) {
+      const kbd = document.createElement('kbd')
+      kbd.textContent = label
+      button.appendChild(kbd)
+      button.setAttribute('aria-current', 'page')
+    } else {
+      button.textContent = label
+      button.removeAttribute('aria-current')
+    }
+  })
+
+  group.querySelectorAll('[data-tab-panel]').forEach((panel, i) => {
+    panel.hidden = i !== index
+  })
+}
 </script>
 
 <template>
@@ -84,6 +116,7 @@ const items = computed(() => {
           v-if="current(item) === 'demo'"
           class="cjf-demo__form"
           v-html="item.html"
+          @click="selectCategory"
         ></div>
         <pre v-else class="cjf-demo__code"><code>{{ item.code[current(item)] }}</code></pre>
         <p v-if="item.missing" class="cjf-demo__missing">

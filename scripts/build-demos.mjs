@@ -202,9 +202,9 @@ const renderDemos = demos => {
 
     container.innerHTML = form.innerHTML
 
-    // Buttons are interactive by definition; read-only docs don't ship them.
+    // Interactive buttons are removed, except the classless categorization tabs.
     container.querySelectorAll(
-      'button, input[type=button], input[type=submit], input[type=reset]'
+      'button:not([data-tab]), input[type=button], input[type=submit], input[type=reset]'
     ).forEach(element => element.remove())
 
     // Force the form controls read-only. Text-like controls can stay focusable

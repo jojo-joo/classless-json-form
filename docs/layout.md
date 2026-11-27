@@ -127,4 +127,4 @@ Categorization uses the `Categorization` type and can only contain elements of t
 
 <CjfDemos :models="categorizationDemo.models" :views="categorizationDemo.views" :data="categorizationDemo.data" />
 
-In the example above note how each child within the elements is of type `Category`.
+In the example above note how each child within the elements is of type `Category`. The selected category is marked with `<kbd>`; click another label to switch panels.
