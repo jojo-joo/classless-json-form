@@ -20,8 +20,8 @@
   const humanize = s => String(s)
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/[_-]+/g, ' ')
-    .replace(/^\s*./, c => c.toUpperCase())
-    .trim();
+    .trim()
+    .replace(/\b\w/g, c => c.toUpperCase());
 
   const decode = t => t.replace(/~1/g, '/').replace(/~0/g, '~');
   const encode = t => String(t).replace(/~/g, '~0').replace(/\//g, '~1');
@@ -522,7 +522,8 @@
 
   const viewHTML = (n, ctx) => {
     if (!n || typeof n !== 'object') return '';
-    switch (n.type) {
+    const type = n.type || 'Control';
+    switch (type) {
       case 'Control':
         return controlHTML(n, ctx);
       case 'VerticalLayout':
@@ -536,7 +537,7 @@
       case 'Category':
         return categoryHTML(n, ctx);
       default:
-        throw new Error(`CJF: unknown view element "${n.type}"`);
+        throw new Error(`CJF: unknown view element "${type}"`);
     }
   };
 

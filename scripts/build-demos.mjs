@@ -88,7 +88,7 @@ const walkView = (element, baseSchema, where) => {
     validateRule(element.rule, baseSchema, where)
   }
 
-  const type = element.type
+  const type = element.type || 'Control'
 
   if (type === 'Control') {
     if (typeof element.scope !== 'string' || !element.scope) {
@@ -139,9 +139,6 @@ const validateDemo = (model, view, data, where) => {
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     fail(`${where}: data must be an object`)
-  }
-  if (view.type === undefined) {
-    fail(`${where}: view must be a Control or a layout with a "type"`)
   }
   if (view.options && view.options.stacked !== undefined && typeof view.options.stacked !== 'boolean') {
     fail(`${where}: options.stacked must be a boolean`)

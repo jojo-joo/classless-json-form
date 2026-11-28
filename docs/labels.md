@@ -51,7 +51,7 @@ When no UI Schema `label` is set, JSON Forms will use the JSON Schema `title` an
 
 ## Derived by property
 
-When no `label` in the UI Schema and no `title` in the JSON Schema is provided, JSON Forms will derive the label directly from the property name. For example if the input name is `firstname`, the label will be `Firstname`. In order to have a label with multiple separated words, camel case can be used. So if the input name is `firstName`, the label will be `First Name`.
+When no `label` in the UI Schema and no `title` in the JSON Schema is provided, JSON Forms will derive the label directly from the property name. For example if the input name is `firstname`, the label will be `Firstname`. In order to have a label with multiple separated words, camel case can be used. So if the input name is `firstName`, the label will be `First Name`. Separators such as `_` and `-` are treated as word breaks and every word is capitalized, so `main_dns` becomes `Main Dns`.
 
 <CjfDemos :models="derivedDemo.models" :views="derivedDemo.views" :data="derivedDemo.data" />
 
