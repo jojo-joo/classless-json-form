@@ -19,7 +19,7 @@
     form[data-layout=stacked] v>label{display:block;text-align:left;margin-bottom:4px}
     legend{font-weight:600;padding:0 .4em}
     legend[data-req]::after,label[data-req]::after,th[data-req]::after{content:" *";color:#c33}
-    v{display:grid;grid-template-columns:1fr 2fr;gap:1em;align-items:center;margin:.25em 0}
+    v{display:grid;grid-template-columns:var(--cols,1fr 2fr);gap:1em;align-items:center;margin:.25em 0}
     v>label{text-align:right}
     v>label,v>input,v>select{min-width:0}
     input,select{font:inherit;box-sizing:border-box;width:100%}
@@ -598,14 +598,27 @@
   const formHTML = (view, seq, options) => {
     const ro = !!(options && options.readonly) ||
       !!(view.options && view.options.readonly === true);
-    const stacked = !(view.options && view.options.stacked === false);
+    const opts = view.options || {};
+    const form = opts.form === undefined ? 'stacked' : opts.form;
+    if (typeof form !== 'string') throw new Error(`CJF: invalid form layout ${JSON.stringify(opts.form)}`);
+    const ratio = /^aligned-(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(form);
+    let layout = 'stacked';
+    let style = '';
+
+    if (form === 'aligned' || ratio) {
+      layout = 'aligned';
+      if (ratio) style = ` style="--cols:${ratio[1]}fr ${ratio[2]}fr"`;
+    } else if (form !== 'stacked') {
+      throw new Error(`CJF: invalid form layout "${form}"`);
+    }
+
     const ctx = {schema: M, path: [], readonly: ro};
     const body = viewHTML(view, ctx);
     const url = view.url
       ? ` data-url="${esc(view.url)}" data-method="${esc(view.method || 'POST')}"`
       : '';
 
-    return `<form id="cjf-form-${seq}" data-layout="${stacked ? 'stacked' : 'aligned'}"${url}>${body}</form>`;
+    return `<form id="cjf-form-${seq}" data-layout="${layout}"${style}${url}>${body}</form>`;
   };
 
   const collect = (form, base) => {

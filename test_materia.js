@@ -114,7 +114,7 @@ const viewSchemas = [
     {
       title: "Status",
       type: "VerticalLayout",
-      options: { stacked: false },
+      options: { form: "aligned" },
       elements: [
         { scope: "#/properties/status/properties/device_id" },
         { scope: "#/properties/status/properties/date_time" }
@@ -123,7 +123,7 @@ const viewSchemas = [
     {
       title: "Config",
       type: "Categorization",
-      options: {  },
+      options: { form: "aligned-1-1" },
       elements: [
         {
           label: "WiFi",
@@ -216,7 +216,7 @@ const viewSchemas = [
     {
       title: "Info",
       type: "VerticalLayout",
-      options: { stacked: false },
+      options: { form: "aligned-1-1" },
       elements: [
         { scope: "#/properties/info/properties/device_id" },
         { scope: "#/properties/info/properties/product_name" },

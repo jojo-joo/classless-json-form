@@ -17,7 +17,7 @@ All layouts need to declare an `elements` property which contains the children w
 
 By default, JSON Forms supports four different kinds of layouts: `VerticalLayout` and `HorizontalLayout`, a slightly modified version of the vertical layout called `Group`, as well as `Categorization`, which is often used to bundle related data, for instance by means of Tabs. Those four core layouts are detailed in the following.
 
-On the root layout, `options.stacked` controls the label placement of the whole form. It defaults to `true` (labels above the controls); set it to `false` to align labels to the left.
+On the root layout, `options.form` controls the label placement of the whole form. It defaults to `"stacked"` (labels above the controls); use `"aligned"` to align labels to the left, or `"aligned-A-B"` to set the grid ratio, for example `"aligned-1-1"`.
 
 ### HorizontalLayout
 

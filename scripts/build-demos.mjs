@@ -140,8 +140,15 @@ const validateDemo = (model, view, data, where) => {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     fail(`${where}: data must be an object`)
   }
-  if (view.options && view.options.stacked !== undefined && typeof view.options.stacked !== 'boolean') {
-    fail(`${where}: options.stacked must be a boolean`)
+  const formOptions = view.options || {}
+  if (formOptions.form !== undefined) {
+    if (typeof formOptions.form !== 'string') {
+      fail(`${where}: invalid form layout ${JSON.stringify(formOptions.form)}`)
+    }
+    const form = formOptions.form
+    const valid = form === 'stacked' || form === 'aligned' ||
+      /^aligned-\d+(?:\.\d+)?-\d+(?:\.\d+)?$/.test(form)
+    if (!valid) fail(`${where}: invalid form layout ${JSON.stringify(formOptions.form)}`)
   }
   walkView(view, model, where)
 }

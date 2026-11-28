@@ -83,7 +83,7 @@
 /* lines */
 .cjf-demos .cjf-demo__form v {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: var(--cols, 1fr 2fr);
   gap: 1em;
   align-items: center;
   margin: .25em 0;

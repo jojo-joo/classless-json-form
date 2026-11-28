@@ -64,7 +64,7 @@ const viewSchemas = [
   {
     title: "Formats",
     type: "VerticalLayout",
-    options: { stacked: false },
+    options: { form: "aligned" },
     elements: [
       {
         type: "HorizontalLayout",
