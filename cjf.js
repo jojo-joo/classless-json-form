@@ -13,6 +13,47 @@
   const qa = (s, r = R) => r.querySelectorAll(s);
   const FMT = {email: 'email', uri: 'url', date: 'date', 'date-time': 'datetime-local', time: 'time'};
 
+  const CSS = `
+    [hidden]{display:none}
+    form[data-layout=stacked] v{display:block}
+    form[data-layout=stacked] v>label{display:block;text-align:left;margin-bottom:4px}
+    legend{font-weight:600;padding:0 .4em}
+    legend[data-req]::after,label[data-req]::after,th[data-req]::after{content:" *";color:#c33}
+    v{display:grid;grid-template-columns:1fr 2fr;gap:1em;align-items:center;margin:.25em 0}
+    v>label{text-align:right}
+    v>label,v>input,v>select{min-width:0}
+    input,select{font:inherit;box-sizing:border-box;width:100%}
+    input[type=checkbox]:not([role=switch]){width:1.25rem;height:1.25rem;margin:0;justify-self:start}
+    input[type=radio]{width:auto;height:auto;margin:0}
+    input[role=switch]{appearance:none;width:2.5rem;height:1.35rem;border:0;border-radius:999px;padding:0;background:radial-gradient(circle at .65rem 50%,Canvas .45rem,transparent .46rem),#8884}
+    input[role=switch]:checked{background:radial-gradient(circle at 1.85rem 50%,Canvas .45rem,transparent .46rem),#2a7ae2}
+    input:disabled,select:disabled,input[readonly]{opacity:.65;cursor:default}
+    v>:only-child{grid-column:1/-1}
+    v>button{width:100%;box-sizing:border-box}
+    v>h{display:flex;gap:8px;min-width:0;flex-wrap:wrap}
+    v>h>label{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
+    fieldset{margin:.75em 0;padding:.5em 1em 1em;border:1px solid #8884;border-radius:8px}
+    details{margin:.75em 0;padding:.5em .9em;border:1px solid #8884;border-radius:8px}
+    summary{font-weight:600;cursor:pointer}
+    table{width:100%;border-collapse:collapse;margin:.5em 0}
+    th,td{padding:.35em .5em;text-align:left;vertical-align:middle;border-bottom:1px solid #8883}
+    th{font-weight:600}
+    td>input,td>select{min-width:8em}
+    [data-layout=horizontal]{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:1em;align-items:start}
+    [data-layout=categorization]{display:grid;gap:1em}
+    [data-tabs]{display:flex;flex-wrap:wrap;align-items:center;gap:1em;margin:0}
+    [data-tabs] button{appearance:none;width:auto;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;cursor:pointer}
+    [data-tabs] button[aria-current=page]{cursor:default}
+  `;
+
+  const injectCSS = () => {
+    if (d.getElementById('cjf-style')) return;
+    const style = d.createElement('style');
+    style.id = 'cjf-style';
+    style.textContent = CSS;
+    (d.head || d.documentElement).appendChild(style);
+  };
+
   const esc = v => (v == null ? '' : String(v))
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -715,5 +756,6 @@
     };
   };
 
+  injectCSS();
   w.CJF = {render, collect, send, version: '0.3.0'};
 })(window, document);

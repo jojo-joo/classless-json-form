@@ -123,7 +123,7 @@ const viewSchemas = [
     {
       title: "Config",
       type: "Categorization",
-      options: { stacked: false },
+      options: {  },
       elements: [
         {
           label: "WiFi",
