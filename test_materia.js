@@ -248,8 +248,8 @@ const viewSchemas = [
       title: "System",
       type: "VerticalLayout",
       elements: [
-        {type: "Button", label: "Restart"},
-        {type: "Button", label: "Reset"}
+        {type: "Button", title: "Restart"},
+        {type: "Button", title: "Reset"}
       ]
     }
 ];

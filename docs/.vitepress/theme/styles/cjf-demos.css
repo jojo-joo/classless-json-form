@@ -110,13 +110,13 @@
   text-align: left;
 }
 
-.cjf-demos .cjf-demo__form v[data-alone] {
-  display: block;
-  margin: 1em 0 0;
+.cjf-demos .cjf-demo__form v > :only-child {
+  grid-column: 1 / -1;
 }
 
-.cjf-demos .cjf-demo__form v[data-layout=button] {
-  margin: .25em 0;
+.cjf-demos .cjf-demo__form v > button {
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .cjf-demos .cjf-demo__form v > h {

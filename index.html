@@ -25,8 +25,8 @@
     input[role=switch]{appearance:none;width:2.5rem;height:1.35rem;border:0;border-radius:999px;padding:0;background:radial-gradient(circle at .65rem 50%,Canvas .45rem,transparent .46rem),#8884}
     input[role=switch]:checked{background:radial-gradient(circle at 1.85rem 50%,Canvas .45rem,transparent .46rem),#2a7ae2}
     input:disabled,select:disabled,input[readonly]{opacity:.65;cursor:default}
-    v[data-alone]{display:block;margin:1em 0 0}
-    v[data-layout=button]{margin:.25em 0}
+    v>:only-child{grid-column:1/-1}
+    v>button{width:100%;box-sizing:border-box}
     v>h{display:flex;gap:8px;min-width:0;flex-wrap:wrap}
     v>h>input{flex:1 1 0;min-width:0}
     v>h>label{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}

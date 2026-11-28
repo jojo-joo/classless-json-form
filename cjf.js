@@ -343,6 +343,12 @@
     return options.length ? selectHTML(s, path, id, opts) : inputHTML(s, path, id, opts);
   };
 
+  const vHTML = (label, body, attrs, required, forId) => {
+    const req = required ? ' data-req' : '';
+    const forAttr = forId ? ` for="${forId}"` : '';
+    return `<v${attrs || ''}>${label ? `<label${req}${forAttr}>${esc(label)}</label>` : ''}${body}</v>`;
+  };
+
   const controlHTML = (n, ctx) => {
     if (!n.scope) throw new Error('CJF: every Control needs a "scope"');
 
@@ -363,10 +369,8 @@
     const radio = !!(n.options && n.options.format === 'radio');
     const sw = !!(n.options && n.options.switch === true);
     const body = scalarHTML(s, r.path, id, {ro, radio, switch: sw});
-    const forAttr = radio && enumOptions(s).length ? '' : ` for="${id}"`;
-    return `<v${attrs}${label ? '' : ' data-alone'}>` +
-      `${label ? `<label${r.required ? ' data-req' : ''}${forAttr}>${esc(label)}</label>` : ''}` +
-      `${body}</v>`;
+    const forId = radio && enumOptions(s).length ? '' : id;
+    return vHTML(label, body, attrs, r.required, forId);
   };
 
   const autoFields = (s, path, ro) => {
@@ -478,14 +482,10 @@
   const categoryHTML = (n, ctx) => groupHTML(n, ctx);
 
   const buttonHTML = (n, ctx) => {
-    const label = n.label === false ? ''
-      : typeof n.label === 'string' ? n.label
-        : typeof n.text === 'string' ? n.text
-          : typeof n.title === 'string' ? n.title
-            : 'Button';
+    const title = typeof n.title === 'string' && n.title ? n.title : 'Button';
     const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
-    return `<v data-alone data-layout="button"${ruleAttrs(n, ctx)}>` +
-      `<button type="button"${ro ? ' disabled data-lock' : ''}>${esc(label)}</button></v>`;
+    return vHTML('', `<button type="button"${ro ? ' disabled data-lock' : ''}>${esc(title)}</button>`,
+      ruleAttrs(n, ctx));
   };
 
   const categorizationHTML = (n, ctx) => {
