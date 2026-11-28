@@ -1,4 +1,4 @@
-const modelSchema = {
+﻿const modelSchema = {
   type: "object",
   properties: {
     status: {
@@ -248,8 +248,8 @@ const viewSchemas = [
       title: "System",
       type: "VerticalLayout",
       elements: [
-        { scope: "#/properties/system/properties/restart" },
-        { scope: "#/properties/system/properties/reset" }
+        {type: "Button", label: "Restart"},
+        {type: "Button", label: "Reset"}
       ]
     }
 ];

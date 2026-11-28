@@ -115,6 +115,10 @@
   margin: 1em 0 0;
 }
 
+.cjf-demos .cjf-demo__form v[data-layout=button] {
+  margin: .25em 0;
+}
+
 .cjf-demos .cjf-demo__form v > h {
   display: flex;
   gap: 8px;

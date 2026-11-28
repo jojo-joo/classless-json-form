@@ -477,6 +477,17 @@
 
   const categoryHTML = (n, ctx) => groupHTML(n, ctx);
 
+  const buttonHTML = (n, ctx) => {
+    const label = n.label === false ? ''
+      : typeof n.label === 'string' ? n.label
+        : typeof n.text === 'string' ? n.text
+          : typeof n.title === 'string' ? n.title
+            : 'Button';
+    const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
+    return `<v data-alone data-layout="button"${ruleAttrs(n, ctx)}>` +
+      `<button type="button"${ro ? ' disabled data-lock' : ''}>${esc(label)}</button></v>`;
+  };
+
   const categorizationHTML = (n, ctx) => {
     const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
     const categories = n.elements || [];
@@ -536,6 +547,8 @@
         return categorizationHTML(n, ctx);
       case 'Category':
         return categoryHTML(n, ctx);
+      case 'Button':
+        return buttonHTML(n, ctx);
       default:
         throw new Error(`CJF: unknown view element "${type}"`);
     }
@@ -634,7 +647,10 @@
       el.hidden = !on;
     } else {
       const disabled = rule.effect === 'DISABLE' ? on : !on;
-      qa('input,select,textarea', el).forEach(x => {
+      const targets = [];
+      if (el.matches && el.matches('input,select,textarea,button')) targets.push(el);
+      qa('input,select,textarea,button', el).forEach(x => targets.push(x));
+      targets.forEach(x => {
         if (x.hasAttribute('data-lock')) return;
         x.disabled = disabled;
       });
