@@ -301,210 +301,62 @@
             "label": "WiFi",
             "type": "Category",
             "elements": [
-              {
-                "scope": "#/properties/config/properties/wifi_ssid"
-              },
-              {
-                "scope": "#/properties/config/properties/wifi_password"
-              },
-              {
-                "scope": "#/properties/config/properties/wifi_bssid"
-              },
-              {
-                "scope": "#/properties/config/properties/wifi_auto_prof",
-                "options": {
-                  "switch": true
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/wifi_max_reconnects"
-              },
-              {
-                "scope": "#/properties/config/properties/wifi_enable",
-                "options": {
-                  "switch": true
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/wifi_dhcp",
-                "options": {
-                  "switch": true
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/wifi_static_ip",
-                "rule": {
-                  "effect": "HIDE",
-                  "condition": {
-                    "scope": "#/properties/config/properties/wifi_dhcp",
-                    "schema": {
-                      "const": true
-                    }
-                  }
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/wifi_gateway_ip",
-                "rule": {
-                  "effect": "HIDE",
-                  "condition": {
-                    "scope": "#/properties/config/properties/wifi_dhcp",
-                    "schema": {
-                      "const": true
-                    }
-                  }
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/wifi_sub_mask",
-                "rule": {
-                  "effect": "HIDE",
-                  "condition": {
-                    "scope": "#/properties/config/properties/wifi_dhcp",
-                    "schema": {
-                      "const": true
-                    }
-                  }
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/wifi_main_dns",
-                "rule": {
-                  "effect": "HIDE",
-                  "condition": {
-                    "scope": "#/properties/config/properties/wifi_dhcp",
-                    "schema": {
-                      "const": true
-                    }
-                  }
-                }
-              }
+              {"label": "SSID", "scope":"#/properties/config/properties/wifi_ssid"},
+              {"label": "Password", "scope":"#/properties/config/properties/wifi_password"},
+              {"label": "BSSID", "scope":"#/properties/config/properties/wifi_bssid"},
+              {"label": "Auto Profile", "scope":"#/properties/config/properties/wifi_auto_prof","options":{"switch":true}},
+              {"label": "Max Reconnects", "scope":"#/properties/config/properties/wifi_max_reconnects"},
+              {"label": "Enable", "scope":"#/properties/config/properties/wifi_enable","options":{"switch":true}},
+              {"label": "Use DHCP", "scope":"#/properties/config/properties/wifi_dhcp","options":{"switch":true}},
+              {"label": "Static IP", "scope":"#/properties/config/properties/wifi_static_ip","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}}},
+              {"label": "Gateway IP", "scope":"#/properties/config/properties/wifi_gateway_ip","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}}},
+              {"label": "Subnet Mask", "scope":"#/properties/config/properties/wifi_sub_mask","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}}},
+              {"label": "Main DNS", "scope":"#/properties/config/properties/wifi_main_dns","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}}}
             ]
           },
           {
             "label": "General",
             "type": "Category",
             "elements": [
-              {
-                "scope": "#/properties/config/properties/general_project_name"
-              },
-              {
-                "scope": "#/properties/config/properties/general_group_name"
-              },
-              {
-                "scope": "#/properties/config/properties/general_tele_period"
-              },
-              {
-                "scope": "#/properties/config/properties/general_ntp_server"
-              },
-              {
-                "scope": "#/properties/config/properties/general_dns_server"
-              },
-              {
-                "scope": "#/properties/config/properties/general_physical_operation",
-                "options": {
-                  "switch": true
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/general_restore_state",
-                "options": {
-                  "switch": true
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/general_webui_username"
-              },
-              {
-                "scope": "#/properties/config/properties/general_webui_password"
-              },
-              {
-                "scope": "#/properties/config/properties/general_allow_api_token",
-                "options": {
-                  "switch": true
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/general_enable_light_report",
-                "options": {
-                  "switch": true
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/general_power_indication",
-                "options": {
-                  "switch": true
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/general_auto_reboot",
-                "options": {
-                  "switch": true
-                }
-              }
+              {"label": "Project Name", "scope":"#/properties/config/properties/general_project_name"},
+              {"label": "Group Name", "scope":"#/properties/config/properties/general_group_name"},
+              {"label": "Telemetry Period", "scope":"#/properties/config/properties/general_tele_period"},
+              {"label": "NTP Server", "scope":"#/properties/config/properties/general_ntp_server"},
+              {"label": "DNS Server", "scope":"#/properties/config/properties/general_dns_server"},
+              {"label": "Physical Operation", "scope":"#/properties/config/properties/general_physical_operation","options":{"switch":true}},
+              {"label": "Restore State", "scope":"#/properties/config/properties/general_restore_state","options":{"switch":true}},
+              {"label": "WebUI Username", "scope":"#/properties/config/properties/general_webui_username"},
+              {"label": "WebUI Password", "scope":"#/properties/config/properties/general_webui_password"},
+              {"label": "Allow API Token", "scope":"#/properties/config/properties/general_allow_api_token","options":{"switch":true}},
+              {"label": "Enable Light Report", "scope":"#/properties/config/properties/general_enable_light_report","options":{"switch":true}},
+              {"label": "Power Indication", "scope":"#/properties/config/properties/general_power_indication","options":{"switch":true}},
+              {"label": "Auto Reboot", "scope":"#/properties/config/properties/general_auto_reboot","options":{"switch":true}}
             ]
           },
           {
             "label": "MQTT",
             "type": "Category",
             "elements": [
-              {
-                "scope": "#/properties/config/properties/mqtt_broker_address"
-              },
-              {
-                "scope": "#/properties/config/properties/mqtt_broker_port"
-              },
-              {
-                "scope": "#/properties/config/properties/mqtt_username"
-              },
-              {
-                "scope": "#/properties/config/properties/mqtt_password"
-              },
-              {
-                "scope": "#/properties/config/properties/mqtt_version_5",
-                "options": {
-                  "switch": true
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/mqtt_clean_session",
-                "options": {
-                  "switch": true
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/mqtt_auto_topic_generation",
-                "options": {
-                  "switch": true
-                }
-              },
-              {
-                "scope": "#/properties/config/properties/mqtt_tele_topic"
-              }
+              {"label": "Broker Address", "scope":"#/properties/config/properties/mqtt_broker_address"},
+              {"label": "Broker Port", "scope":"#/properties/config/properties/mqtt_broker_port"},
+              {"label": "Username", "scope":"#/properties/config/properties/mqtt_username"},
+              {"label": "Password", "scope":"#/properties/config/properties/mqtt_password"},
+              {"label": "MQTT Version 5", "scope":"#/properties/config/properties/mqtt_version_5","options":{"switch":true}},
+              {"label": "Clean Session", "scope":"#/properties/config/properties/mqtt_clean_session","options":{"switch":true}},
+              {"label": "Auto Topic Generation", "scope":"#/properties/config/properties/mqtt_auto_topic_generation","options":{"switch":true}},
+              {"label": "Telemetry Topic", "scope":"#/properties/config/properties/mqtt_tele_topic"}
             ]
           },
           {
             "label": "TCP / NTP",
             "type": "Category",
             "elements": [
-              {
-                "scope": "#/properties/config/properties/tcp_server_address"
-              },
-              {
-                "scope": "#/properties/config/properties/tcp_server_port"
-              },
-              {
-                "scope": "#/properties/config/properties/ntp_server_address"
-              },
-              {
-                "scope": "#/properties/config/properties/ntp_server_port"
-              },
-              {
-                "scope": "#/properties/config/properties/wifi_scan"
-              },
-              {
-                "scope": "#/properties/config/properties/wifi_connect"
-              }
+              {"label": "TCP Server Address", "scope":"#/properties/config/properties/tcp_server_address"},
+              {"label": "TCP Server Port", "scope":"#/properties/config/properties/tcp_server_port"},
+              {"label": "NTP Server Address", "scope":"#/properties/config/properties/ntp_server_address"},
+              {"label": "NTP Server Port", "scope":"#/properties/config/properties/ntp_server_port"},
+              {"label": "WiFi Scan", "scope":"#/properties/config/properties/wifi_scan"},
+              {"label": "WiFi Connect", "scope":"#/properties/config/properties/wifi_connect"}
             ]
           }
         ]
@@ -519,34 +371,10 @@
       },
       {
         "type": "Button",
-        "title": "Home",
+        "title": "Main",
         "options": {
           "method": "GET",
           "url": "/"
-        }
-      },
-      {
-        "type": "Button",
-        "title": "Config",
-        "options": {
-          "method": "GET",
-          "url": "/config"
-        }
-      },
-      {
-        "type": "Button",
-        "title": "Status",
-        "options": {
-          "method": "GET",
-          "url": "/status"
-        }
-      },
-      {
-        "type": "Button",
-        "title": "Info",
-        "options": {
-          "method": "GET",
-          "url": "/info"
         }
       }
     ]

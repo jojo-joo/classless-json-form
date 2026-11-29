@@ -15,7 +15,7 @@ const arg = name => {
 const DEMO = (arg('demo') || process.env.DEMO || 'index').toLowerCase();
 const DEFAULT_PORT = DEMO === 'test_materia' ? 3001 : 3000;
 const PORT = Number(arg('port') || process.env.PORT) || DEFAULT_PORT;
-const DEMO_DIR = path.join(ROOT, 'demo');
+const DEMO_DIR = path.join(ROOT, DEMO === 'test_materia' ? 'test' : 'example');
 
 if (DEMO !== 'index' && DEMO !== 'test_materia') {
   console.error(`Unknown demo "${DEMO}". Use --demo=index or --demo=test_materia.`);
@@ -98,15 +98,11 @@ const server = http.createServer(async (req, res) => {
   console.log(`${req.method} ${pathname}${url.search}`);
 
   if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
-    if (DEMO === 'test_materia') {
-      sendFile(res, path.join(ROOT, 'test_materia.html'), 'text/html; charset=utf-8', 'no-cache');
-    } else {
-      sendFile(res, path.join(ROOT, 'index.html'), 'text/html; charset=utf-8', 'no-cache');
-    }
+    sendFile(res, path.join(ROOT, 'index.html'), 'text/html; charset=utf-8', 'no-cache');
     return;
   }
 
-  if (req.method === 'GET' && INDEX_PAGES.has(pathname)) {
+  if (req.method === 'GET' && DEMO === 'test_materia' && INDEX_PAGES.has(pathname)) {
     sendFile(res, path.join(ROOT, 'index.html'), 'text/html; charset=utf-8', 'no-cache');
     return;
   }

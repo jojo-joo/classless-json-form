@@ -294,42 +294,14 @@
       "form": "aligned"
     },
     "elements": [
-      {
-        "scope": "#/properties/status/properties/device_id"
-      },
-      {
-        "scope": "#/properties/status/properties/date_time"
-      },
+      {"scope":"#/properties/status/properties/device_id"},
+      {"scope":"#/properties/status/properties/date_time"},
       {
         "type": "Button",
-        "title": "Home",
+        "title": "Main",
         "options": {
           "method": "GET",
           "url": "/"
-        }
-      },
-      {
-        "type": "Button",
-        "title": "Config",
-        "options": {
-          "method": "GET",
-          "url": "/config"
-        }
-      },
-      {
-        "type": "Button",
-        "title": "Status",
-        "options": {
-          "method": "GET",
-          "url": "/status"
-        }
-      },
-      {
-        "type": "Button",
-        "title": "Info",
-        "options": {
-          "method": "GET",
-          "url": "/info"
         }
       }
     ]

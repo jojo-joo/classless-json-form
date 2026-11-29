@@ -1,0 +1,28 @@
+{
+  "title": "test_materia",
+  "model": {
+    "type": "object",
+    "properties": {}
+  },
+  "view": {
+    "type": "VerticalLayout",
+    "elements": [
+      {
+        "type": "Button",
+        "title": "Config",
+        "options": { "method": "GET", "url": "/config" }
+      },
+      {
+        "type": "Button",
+        "title": "Status",
+        "options": { "method": "GET", "url": "/status" }
+      },
+      {
+        "type": "Button",
+        "title": "Info",
+        "options": { "method": "GET", "url": "/info" }
+      }
+    ]
+  },
+  "data": {}
+}
