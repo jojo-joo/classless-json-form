@@ -4,47 +4,67 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { spawnSync } = require('child_process');
-const { minify } = require('terser');
+const { minify } = require('html-minifier-terser');
 
 const root = __dirname;
-const appPath = path.join(root, 'index.html');
-const outPath = path.join(root, 'cjf.min.js');
-const brPath = outPath + '.br';
-const exe = process.env.BROTLI ||
-  (process.platform === 'win32' ? path.join(root, 'brotli.exe') : 'brotli');
+const srcPath = path.join(root, 'index.html');
+const htmlPath = path.join(root, 'index.min.html');
+const brPath = htmlPath + '.br';
+const gzPath = htmlPath + '.gz';
 
 (async () => {
-  const html = fs.readFileSync(appPath, 'utf8');
-  const match = html.match(/<script id="cjf-lib">([\s\S]*?)<\/script>/);
-  if (!match) throw new Error('inline cjf-lib script not found in index.html');
-  const src = match[1];
-  const out = await minify(src, {
-    ecma: 2015,
-    compress: { passes: 2, toplevel: true },
-    mangle: { toplevel: true },
-    format: { comments: false }
-  });
-  if (!out.code) throw new Error('terser produced no output');
+  const source = fs.readFileSync(srcPath, 'utf8');
 
-  fs.writeFileSync(outPath, out.code);
-  const br = spawnSync(exe, ['-q', '11', '-f', '-o', brPath, outPath], { stdio: 'inherit' });
-  if (br.error || br.status !== 0) {
-    if (!zlib.brotliCompressSync) {
-      throw new Error(`cannot run ${exe}: ${br.error ? br.error.message : `exit ${br.status}`}`);
+  const html = await minify(source, {
+    collapseWhitespace: true,
+    conservativeCollapse: false,
+    removeComments: true,
+    removeAttributeQuotes: true,
+    removeRedundantAttributes: true,
+    removeEmptyAttributes: true,
+    removeOptionalTags: true,
+    collapseBooleanAttributes: true,
+    useShortDoctype: true,
+    sortAttributes: true,
+    sortClassName: true,
+    minifyCSS: true,
+    minifyJS: {
+      compress: { passes: 2 },
+      mangle: { toplevel: true },
+      format: { comments: false }
     }
-    console.warn(`cannot run ${exe}, using Node Brotli`);
-    fs.writeFileSync(brPath, zlib.brotliCompressSync(Buffer.from(out.code), {
-      params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 }
-    }));
+  });
+
+  fs.writeFileSync(htmlPath, html);
+
+  const raw = Buffer.byteLength(source);
+  const min = Buffer.byteLength(html);
+  const data = Buffer.from(html);
+  const brotli = zlib.brotliCompressSync(data, {
+    params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 }
+  });
+  const gzip = zlib.gzipSync(data, { level: 9 });
+  const useBrotli = brotli.length <= gzip.length;
+
+  if (useBrotli) {
+    fs.writeFileSync(brPath, brotli);
+    if (fs.existsSync(gzPath)) fs.unlinkSync(gzPath);
+  } else {
+    fs.writeFileSync(gzPath, gzip);
+    if (fs.existsSync(brPath)) fs.unlinkSync(brPath);
   }
 
-  const raw = Buffer.byteLength(src);
-  const min = Buffer.byteLength(out.code);
-  const brSize = fs.statSync(brPath).size;
-  console.log(`inline CJF    ${raw} B`);
-  console.log(`cjf.min.js    ${min} B (${(100 * min / raw).toFixed(1)}% of source)`);
-  console.log(`cjf.min.js.br ${brSize} B (${(100 * brSize / min).toFixed(1)}% of min)`);
+  // Older build output; the runtime is now part of index.html.
+  for (const stale of ['cjf.min.js', 'cjf.min.js.br', 'cjf.min.js.gz']) {
+    const file = path.join(root, stale);
+    if (fs.existsSync(file)) fs.unlinkSync(file);
+  }
+
+  console.log(`index.html      ${raw} B`);
+  console.log(`index.min.html  ${min} B (${(100 * min / raw).toFixed(1)}% of source)`);
+  console.log(`brotli          ${brotli.length} B`);
+  console.log(`gzip            ${gzip.length} B`);
+  console.log(`using           ${useBrotli ? 'brotli' : 'gzip'} (${(100 * (useBrotli ? brotli.length : gzip.length) / min).toFixed(1)}% of minified HTML)`);
 })().catch(err => {
   console.error(err.message);
   process.exit(1);
