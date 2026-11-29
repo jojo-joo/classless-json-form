@@ -21,39 +21,85 @@
   <script src="/cjf.js"></script>
   <script>
     (function () {
-      var path = location.pathname.replace(/^\/+|\/+$/g, '');
-      var route = path || 'index';
       var root = document.getElementById('root');
+      var loadId = 0;
 
-      fetch('/data.json?route=' + encodeURIComponent(route), { cache: 'no-store' })
-        .then(function (res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.json();
-        })
-        .then(function (cfg) {
-          document.title = cfg.title || document.title;
+      function routeFromLocation() {
+        var path = location.pathname.replace(/^\/+|\/+$/g, '');
+        var query = new URLSearchParams(location.search).get('route');
+        return path || query || 'index';
+      }
 
-          if (Array.isArray(cfg.views)) {
-            root.innerHTML = '';
-            cfg.views.forEach(function (entry) {
-              var section = document.createElement('section');
-              root.appendChild(section);
-              CJF.render(section, cfg.model, entry.view || entry, JSON.parse(JSON.stringify(cfg.data)));
-              if (entry.title) {
-                var heading = document.createElement('h2');
-                heading.textContent = entry.title;
-                section.insertBefore(heading, section.firstChild);
-              }
-            });
-            return;
-          }
+      function navigate(url) {
+        var target;
+        try {
+          target = new URL(url, location.href);
+        } catch (err) {
+          location.href = url;
+          return;
+        }
 
-          CJF.render(root, cfg.model, cfg.view, cfg.data);
-        })
-        .catch(function (err) {
-          root.textContent = 'Failed to load configuration: ' + err.message;
-          console.error(err);
-        });
+        if (target.origin !== location.origin) {
+          location.href = target.href;
+          return;
+        }
+
+        var query = target.searchParams.get('route');
+        var route = target.pathname.replace(/^\/+|\/+$/g, '') || query || 'index';
+        history.pushState({ route: route }, '', target.pathname + target.search + target.hash);
+        load(route);
+      }
+
+      function render(cfg) {
+        var options = { navigate: navigate };
+
+        if (Array.isArray(cfg.views)) {
+          root.innerHTML = '';
+          cfg.views.forEach(function (entry) {
+            var section = document.createElement('section');
+            root.appendChild(section);
+            CJF.render(section, cfg.model, entry.view || entry,
+              JSON.parse(JSON.stringify(cfg.data || {})), options);
+            if (entry.title) {
+              var heading = document.createElement('h2');
+              heading.textContent = entry.title;
+              section.insertBefore(heading, section.firstChild);
+            }
+          });
+          return;
+        }
+
+        CJF.render(root, cfg.model, cfg.view,
+          JSON.parse(JSON.stringify(cfg.data || {})), options);
+      }
+
+      function load(route) {
+        var id = ++loadId;
+        route = route || 'index';
+        root.innerHTML = '<p>Loading…</p>';
+
+        fetch('/data.json?route=' + encodeURIComponent(route), { cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (cfg) {
+            if (id !== loadId) return;
+            document.title = cfg.title || document.title;
+            render(cfg);
+          })
+          .catch(function (err) {
+            if (id !== loadId) return;
+            root.textContent = 'Failed to load configuration: ' + err.message;
+            console.error(err);
+          });
+      }
+
+      window.addEventListener('popstate', function () {
+        load(routeFromLocation());
+      });
+
+      load(routeFromLocation());
     })();
   </script>
 </body>

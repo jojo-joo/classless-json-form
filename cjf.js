@@ -704,12 +704,15 @@
     const url = btn.dataset.url;
     if (!action || !url) return;
 
+    const form = btn.form || btn.closest('form');
+
     if (action === 'GET') {
-      w.location.href = url;
+      const navigate = form && form.__cjfNavigate;
+      if (typeof navigate === 'function') navigate(url);
+      else w.location.href = url;
       return;
     }
 
-    const form = btn.form || btn.closest('form');
     let payload;
 
     if (btn.hasAttribute('data-scope')) {
@@ -799,6 +802,7 @@
     root.innerHTML = formHTML(view, seq, options);
     const form = q('form', root);
     form.__cjfData = clone(D);
+    form.__cjfNavigate = options && typeof options.navigate === 'function' ? options.navigate : null;
     refresh(form);
 
     if (!root.__cjf) {
