@@ -10,22 +10,34 @@
       {
         "type": "Button",
         "title": "Config",
-        "options": { "method": "GET", "url": "/config" }
+        "action": {
+          "method": "GET",
+          "url": "/config"
+        }
       },
       {
         "type": "Button",
         "title": "Status",
-        "options": { "method": "GET", "url": "/status" }
+        "action": {
+          "method": "GET",
+          "url": "/status"
+        }
       },
       {
         "type": "Button",
         "title": "Info",
-        "options": { "method": "GET", "url": "/info" }
+        "action": {
+          "method": "GET",
+          "url": "/info"
+        }
       },
       {
         "type": "Button",
         "title": "System",
-        "options": { "method": "GET", "url": "/system" }
+        "action": {
+          "method": "GET",
+          "url": "/system"
+        }
       }
     ]
   },

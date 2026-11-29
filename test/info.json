@@ -179,7 +179,7 @@
       {
         "type": "Button",
         "title": "Main",
-        "options": {
+        "action": {
           "method": "GET",
           "url": "/"
         }

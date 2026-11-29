@@ -34,9 +34,30 @@ The root view controls the form-wide label placement with `options.form`:
 }
 ```
 
+## Buttons
+
+A `Button` uses a `title` and an optional `action` object:
+
+```json
+{
+  "type": "Button",
+  "title": "Config",
+  "action": { "method": "GET", "url": "/config" }
+}
+```
+
+`action` is separate from `options` because it describes one operation, not an independent renderer option. `method` defaults to `GET`.
+
+- `GET`: navigate to `url`; `data` and `scope` are not allowed.
+- `POST`: send JSON to `url`. Without `data` or `scope`, the full form data is sent.
+- `action.data`: use a literal JSON payload.
+- `action.scope`: use the value at that data path as the payload.
+- No `action`: the button is display-only.
+
 ## Available elements
 
 - [Controls](/controls): `Control` with a `scope` (and a `label`); `type` may be omitted because `Control` is the default element type
+- Buttons: `Button` with `title` and an optional `action`
 - [Labels](/labels): UI Schema label, JSON Schema `title`, derived property names, and `oneOf` enum titles
 - [Layouts](/layout): `VerticalLayout`, `HorizontalLayout`, `Group`, `Categorization` / `Category`
 - [Rules](/rules): `rule` with `HIDE` / `SHOW` / `DISABLE` / `ENABLE` and a `const` / `not` condition

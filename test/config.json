@@ -201,7 +201,7 @@
       {
         "type": "Button",
         "title": "Save",
-        "options": {
+        "action": {
           "method": "POST",
           "url": "/api/config"
         }
@@ -209,7 +209,7 @@
       {
         "type": "Button",
         "title": "Main",
-        "options": {
+        "action": {
           "method": "GET",
           "url": "/"
         }

@@ -436,33 +436,40 @@
   const buttonHTML = (n, ctx) => {
     const title = typeof n.title === 'string' && n.title ? n.title : 'Button';
     const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
-    const opts = n.options || {};
-    const hasData = Object.prototype.hasOwnProperty.call(opts, 'data');
-    const hasScope = Object.prototype.hasOwnProperty.call(opts, 'scope');
-    const wantsAction = opts.url !== undefined || opts.method !== undefined || hasData || hasScope;
+    const action = n.action;
     let attrs = '';
 
-    if (wantsAction) {
-      const method = String(opts.method || 'GET').toUpperCase();
-      if (method !== 'GET' && method !== 'POST') {
-        throw new Error(`CJF: invalid Button method "${opts.method}"`);
+    if (n.options && ['method', 'url', 'data', 'scope'].some(k =>
+      Object.prototype.hasOwnProperty.call(n.options, k))) {
+      throw new Error('CJF: Button options.method/url/data/scope was moved to action');
+    }
+
+    if (action !== undefined) {
+      if (!action || typeof action !== 'object' || Array.isArray(action)) {
+        throw new Error('CJF: Button action must be an object');
       }
-      if (typeof opts.url !== 'string' || !opts.url) {
-        throw new Error('CJF: Button options.url is required');
+      const hasData = Object.prototype.hasOwnProperty.call(action, 'data');
+      const hasScope = Object.prototype.hasOwnProperty.call(action, 'scope');
+      const method = String(action.method || 'GET').toUpperCase();
+      if (method !== 'GET' && method !== 'POST') {
+        throw new Error(`CJF: invalid Button action.method "${action.method}"`);
+      }
+      if (typeof action.url !== 'string' || !action.url) {
+        throw new Error('CJF: Button action.url is required');
       }
       if (hasData && hasScope) {
-        throw new Error('CJF: Button cannot use both options.data and options.scope');
+        throw new Error('CJF: Button cannot use both action.data and action.scope');
       }
       if (method === 'GET' && (hasData || hasScope)) {
-        throw new Error('CJF: Button GET cannot use options.data or options.scope');
+        throw new Error('CJF: Button GET cannot use action.data or action.scope');
       }
-      if (hasScope && (typeof opts.scope !== 'string' || !opts.scope)) {
-        throw new Error('CJF: Button options.scope must be a data path');
+      if (hasScope && (typeof action.scope !== 'string' || !action.scope)) {
+        throw new Error('CJF: Button action.scope must be a data path');
       }
 
-      attrs = ` data-action="${method}" data-url="${esc(opts.url)}"`;
-      if (hasScope) attrs += ` data-scope="${esc(opts.scope)}"`;
-      if (hasData) attrs += ` data-payload="${esc(JSON.stringify(opts.data))}"`;
+      attrs = ` data-action="${method}" data-url="${esc(action.url)}"`;
+      if (hasScope) attrs += ` data-scope="${esc(action.scope)}"`;
+      if (hasData) attrs += ` data-payload="${esc(JSON.stringify(action.data))}"`;
     }
 
     return vHTML('', `<button type="button"${ro ? ' disabled data-lock' : ''}${attrs}>${esc(title)}</button>`,
