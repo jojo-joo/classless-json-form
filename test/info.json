@@ -3,137 +3,6 @@
   "model": {
     "type": "object",
     "properties": {
-      "status": {
-        "type": "object",
-        "properties": {
-          "device_id": {
-            "type": "string"
-          },
-          "date_time": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "config": {
-        "type": "object",
-        "properties": {
-          "wifi_ssid": {
-            "type": "string"
-          },
-          "wifi_password": {
-            "type": "string"
-          },
-          "wifi_bssid": {
-            "type": "string"
-          },
-          "wifi_dhcp": {
-            "type": "boolean"
-          },
-          "wifi_static_ip": {
-            "type": "string"
-          },
-          "wifi_gateway_ip": {
-            "type": "string"
-          },
-          "wifi_sub_mask": {
-            "type": "string"
-          },
-          "wifi_main_dns": {
-            "type": "string"
-          },
-          "wifi_auto_prof": {
-            "type": "boolean"
-          },
-          "wifi_max_reconnects": {
-            "type": "string"
-          },
-          "wifi_enable": {
-            "type": "boolean"
-          },
-          "general_project_name": {
-            "type": "string"
-          },
-          "general_group_name": {
-            "type": "string"
-          },
-          "general_tele_period": {
-            "type": "string"
-          },
-          "general_ntp_server": {
-            "type": "string"
-          },
-          "general_dns_server": {
-            "type": "string"
-          },
-          "general_physical_operation": {
-            "type": "boolean"
-          },
-          "general_restore_state": {
-            "type": "boolean"
-          },
-          "general_webui_username": {
-            "type": "string"
-          },
-          "general_webui_password": {
-            "type": "string"
-          },
-          "general_allow_api_token": {
-            "type": "boolean"
-          },
-          "general_enable_light_report": {
-            "type": "boolean"
-          },
-          "general_power_indication": {
-            "type": "boolean"
-          },
-          "general_auto_reboot": {
-            "type": "boolean"
-          },
-          "mqtt_broker_address": {
-            "type": "string"
-          },
-          "mqtt_broker_port": {
-            "type": "string"
-          },
-          "mqtt_username": {
-            "type": "string"
-          },
-          "mqtt_password": {
-            "type": "string"
-          },
-          "mqtt_version_5": {
-            "type": "boolean"
-          },
-          "mqtt_clean_session": {
-            "type": "boolean"
-          },
-          "mqtt_auto_topic_generation": {
-            "type": "boolean"
-          },
-          "mqtt_tele_topic": {
-            "type": "string"
-          },
-          "tcp_server_address": {
-            "type": "string"
-          },
-          "tcp_server_port": {
-            "type": "string"
-          },
-          "ntp_server_address": {
-            "type": "string"
-          },
-          "ntp_server_port": {
-            "type": "string"
-          },
-          "wifi_scan": {
-            "type": "number"
-          },
-          "wifi_connect": {
-            "type": "number"
-          }
-        }
-      },
       "info": {
         "type": "object",
         "properties": {
@@ -273,17 +142,6 @@
             }
           }
         }
-      },
-      "system": {
-        "type": "object",
-        "properties": {
-          "restart": {
-            "type": "number"
-          },
-          "reset": {
-            "type": "number"
-          }
-        }
       }
     }
   },
@@ -294,30 +152,30 @@
       "form": "aligned-1-1"
     },
     "elements": [
-      {"label": "Device ID", "scope":"#/properties/info/properties/device_id"},
-      {"label": "Product Name", "scope":"#/properties/info/properties/product_name"},
-      {"label": "Model Name", "scope":"#/properties/info/properties/model_name"},
-      {"label": "Hardware Version", "scope":"#/properties/info/properties/hardware_version"},
-      {"label": "Firmware Version", "scope":"#/properties/info/properties/firmware_version"},
-      {"label": "API Version", "scope":"#/properties/info/properties/api_version"},
-      {"label": "Up Time", "scope":"#/properties/info/properties/up_time"},
-      {"label": "Boot Count", "scope":"#/properties/info/properties/boot_count"},
-      {"label": "Restart Reason", "scope":"#/properties/info/properties/restart_reason"},
-      {"label": "AP RSSI", "scope":"#/properties/info/properties/ap_rssi"},
-      {"label": "MAC Address", "scope":"#/properties/info/properties/mac_address"},
-      {"label": "IP Address", "scope":"#/properties/info/properties/ip_address"},
-      {"label": "Gateway IP", "scope":"#/properties/info/properties/gateway_ip"},
-      {"label": "Subnet Mask", "scope":"#/properties/info/properties/subnet_mask"},
-      {"label": "Main DNS", "scope":"#/properties/info/properties/main_dns"},
-      {"label": "Backup DNS", "scope":"#/properties/info/properties/backup_dns"},
-      {"label": "MQTT Client ID", "scope":"#/properties/info/properties/mqtt_client_id"},
-      {"label": "MQTT Tele Topic", "scope":"#/properties/info/properties/mqtt_tele_topic"},
-      {"label": "MQTT Sub Topic", "scope":"#/properties/info/properties/mqtt_sub_topic"},
-      {"label": "MQTT Pub Topic", "scope":"#/properties/info/properties/mqtt_pub_topic"},
-      {"label": "MQTT Pub Topic1", "scope":"#/properties/info/properties/mqtt_pub_topic1"},
-      {"label": "MQTT Pub Topic2", "scope":"#/properties/info/properties/mqtt_pub_topic2"},
-      {"label": "MQTT Pub Topic3", "scope":"#/properties/info/properties/mqtt_pub_topic3"},
-      {"label": "HTTP API Token", "scope":"#/properties/info/properties/http_api_token"},
+      {"label":"Device ID","scope":"#/properties/info/properties/device_id"},
+      {"label":"Product Name","scope":"#/properties/info/properties/product_name"},
+      {"label":"Model Name","scope":"#/properties/info/properties/model_name"},
+      {"label":"Hardware Version","scope":"#/properties/info/properties/hardware_version"},
+      {"label":"Firmware Version","scope":"#/properties/info/properties/firmware_version"},
+      {"label":"API Version","scope":"#/properties/info/properties/api_version"},
+      {"label":"Up Time","scope":"#/properties/info/properties/up_time"},
+      {"label":"Boot Count","scope":"#/properties/info/properties/boot_count"},
+      {"label":"Restart Reason","scope":"#/properties/info/properties/restart_reason"},
+      {"label":"AP RSSI","scope":"#/properties/info/properties/ap_rssi"},
+      {"label":"MAC Address","scope":"#/properties/info/properties/mac_address"},
+      {"label":"IP Address","scope":"#/properties/info/properties/ip_address"},
+      {"label":"Gateway IP","scope":"#/properties/info/properties/gateway_ip"},
+      {"label":"Subnet Mask","scope":"#/properties/info/properties/subnet_mask"},
+      {"label":"Main DNS","scope":"#/properties/info/properties/main_dns"},
+      {"label":"Backup DNS","scope":"#/properties/info/properties/backup_dns"},
+      {"label":"MQTT Client ID","scope":"#/properties/info/properties/mqtt_client_id"},
+      {"label":"MQTT Tele Topic","scope":"#/properties/info/properties/mqtt_tele_topic"},
+      {"label":"MQTT Sub Topic","scope":"#/properties/info/properties/mqtt_sub_topic"},
+      {"label":"MQTT Pub Topic","scope":"#/properties/info/properties/mqtt_pub_topic"},
+      {"label":"MQTT Pub Topic1","scope":"#/properties/info/properties/mqtt_pub_topic1"},
+      {"label":"MQTT Pub Topic2","scope":"#/properties/info/properties/mqtt_pub_topic2"},
+      {"label":"MQTT Pub Topic3","scope":"#/properties/info/properties/mqtt_pub_topic3"},
+      {"label":"HTTP API Token","scope":"#/properties/info/properties/http_api_token"},
       {
         "type": "Button",
         "title": "Main",
@@ -329,50 +187,6 @@
     ]
   },
   "data": {
-    "status": {
-      "device_id": "3B9118",
-      "date_time": "2026-11-10T16:38:47"
-    },
-    "config": {
-      "wifi_ssid": "",
-      "wifi_password": "",
-      "wifi_bssid": "",
-      "wifi_dhcp": true,
-      "wifi_static_ip": "",
-      "wifi_gateway_ip": "",
-      "wifi_sub_mask": "",
-      "wifi_main_dns": "",
-      "wifi_auto_prof": false,
-      "wifi_max_reconnects": "8",
-      "wifi_enable": true,
-      "general_project_name": "HA",
-      "general_group_name": "WGR2",
-      "general_tele_period": "300",
-      "general_ntp_server": "",
-      "general_dns_server": "",
-      "general_physical_operation": true,
-      "general_restore_state": true,
-      "general_webui_username": "",
-      "general_webui_password": "",
-      "general_allow_api_token": false,
-      "general_enable_light_report": false,
-      "general_power_indication": false,
-      "general_auto_reboot": true,
-      "mqtt_broker_address": "",
-      "mqtt_broker_port": "",
-      "mqtt_username": "",
-      "mqtt_password": "",
-      "mqtt_version_5": false,
-      "mqtt_clean_session": true,
-      "mqtt_auto_topic_generation": true,
-      "mqtt_tele_topic": "v3/sub/HA/WGR2/3B9118",
-      "tcp_server_address": "",
-      "tcp_server_port": "",
-      "ntp_server_address": "pool.ntp.org",
-      "ntp_server_port": "123",
-      "wifi_scan": 0,
-      "wifi_connect": 0
-    },
     "info": {
       "device_id": "3B9118",
       "product_name": "HA",
@@ -424,10 +238,6 @@
           "dns2": "0.0.0.0"
         }
       ]
-    },
-    "system": {
-      "restart": 0,
-      "reset": 0
     }
   }
 }

@@ -22,14 +22,22 @@ if (DEMO !== 'index' && DEMO !== 'test_materia') {
   process.exit(1);
 }
 
-const INDEX_PAGES = new Set(['/config', '/status', '/info']);
-const DATA_ROUTES = {
-  index: 'index.json',
-  'index.html': 'index.json',
-  config: 'config.json',
-  status: 'status.json',
-  info: 'info.json'
-};
+const SCHEMAS = {};
+const DATA_FILES = {};
+for (const name of fs.readdirSync(DEMO_DIR)) {
+  if (!name.endsWith('.json')) continue;
+  const route = name.slice(0, -5);
+  if (!route) continue;
+  const source = path.join(DEMO_DIR, name);
+  const cfg = JSON.parse(fs.readFileSync(source, 'utf8'));
+  SCHEMAS[route] = { title: cfg.title, model: cfg.model, view: cfg.view };
+  DATA_FILES[route] = source;
+}
+if (SCHEMAS.index) {
+  SCHEMAS['index.html'] = SCHEMAS.index;
+  DATA_FILES['index.html'] = DATA_FILES.index;
+}
+console.log(`Routes: ${Object.keys(DATA_FILES).filter(route => route !== 'index.html').join(', ')}`);
 
 const STATIC = {
   '/pico.css': ['pico.css', 'text/css; charset=utf-8', 'public, max-age=3600']
@@ -74,6 +82,24 @@ const readBody = req => new Promise((resolve, reject) => {
   req.on('error', reject);
 });
 
+const sendData = (res, file) => {
+  fs.readFile(file, (err, body) => {
+    if (err) {
+      if (err.code === 'ENOENT') sendJSON(res, 404, { error: 'not found' });
+      else sendJSON(res, 500, { error: 'read failed' });
+      return;
+    }
+    let cfg;
+    try {
+      cfg = JSON.parse(body);
+    } catch (parseError) {
+      sendJSON(res, 500, { error: 'invalid JSON' });
+      return;
+    }
+    sendJSON(res, 200, cfg.data === undefined ? {} : cfg.data);
+  });
+};
+
 const server = http.createServer(async (req, res) => {
   let url;
   try {
@@ -94,24 +120,30 @@ const server = http.createServer(async (req, res) => {
 
   console.log(`${req.method} ${pathname}${url.search}`);
 
-  if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
-    sendFile(res, path.join(ROOT, 'index.html'), 'text/html; charset=utf-8', 'no-cache');
+  if (req.method === 'GET' && pathname === '/schemas.json') {
+    sendJSON(res, 200, SCHEMAS);
     return;
   }
 
-  if (req.method === 'GET' && DEMO === 'test_materia' && INDEX_PAGES.has(pathname)) {
-    sendFile(res, path.join(ROOT, 'index.html'), 'text/html; charset=utf-8', 'no-cache');
+  if (req.method === 'GET' && pathname === '/schema.json') {
+    const route = url.searchParams.get('route') || 'index';
+    const schema = SCHEMAS[route];
+    if (!schema) {
+      sendJSON(res, 404, { error: `unknown route: ${route}` });
+      return;
+    }
+    sendJSON(res, 200, schema);
     return;
   }
 
   if (req.method === 'GET' && pathname === '/data.json') {
     const route = url.searchParams.get('route') || 'index';
-    const file = DATA_ROUTES[route];
+    const file = DATA_FILES[route];
     if (!file) {
       sendJSON(res, 404, { error: `unknown route: ${route}` });
       return;
     }
-    sendFile(res, path.join(DEMO_DIR, file), 'application/json; charset=utf-8', 'no-store');
+    sendData(res, file);
     return;
   }
 
@@ -151,6 +183,12 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && pathname === '/favicon.ico') {
     res.writeHead(204);
     res.end();
+    return;
+  }
+
+  if (req.method === 'GET' &&
+    (pathname === '/' || pathname === '/index.html' || DATA_FILES[pathname.slice(1)])) {
+    sendFile(res, path.join(ROOT, 'index.html'), 'text/html; charset=utf-8', 'no-cache');
     return;
   }
 

@@ -2,6 +2,8 @@
 
 A c-jsonforms form is driven by two artifacts sent by the backend: the model and the view. The frontend renders them with the bundled runtime, submits the resulting data, and renders the validation result returned by the backend.
 
+The model and view are loaded once when the server starts and stay fixed for its lifetime. Only the data is re-read and fetched when switching forms.
+
 ```mermaid
 sequenceDiagram
     autonumber

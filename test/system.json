@@ -1,0 +1,45 @@
+{
+  "title": "System",
+  "model": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "object",
+        "properties": {
+          "device_id": {
+            "type": "string"
+          },
+          "date_time": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "view": {
+    "title": "System",
+    "type": "VerticalLayout",
+    "options": {
+      "form": "aligned"
+    },
+    "elements": [
+      {"scope":"#/properties/status/properties/device_id"},
+      {"scope":"#/properties/status/properties/date_time"},
+      {
+        "type": "Button",
+        "title": "Main",
+        "options": {
+          "method": "GET",
+          "url": "/"
+        }
+      }
+    ]
+  },
+  "data": {
+    "status": {
+      "device_id": "3B9118",
+      "date_time": "2026-11-10T16:38:47"
+    }
+  }
+}

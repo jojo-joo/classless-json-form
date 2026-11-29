@@ -796,10 +796,29 @@
         load(route);
       }
 
-      function render(cfg) {
+      var schemasPromise = null;
+
+      function fetchJSON(url) {
+        return fetch(url, { cache: 'no-store' }).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        });
+      }
+
+      function getSchemas() {
+        if (!schemasPromise) {
+          schemasPromise = fetchJSON('/schemas.json').catch(function (err) {
+            schemasPromise = null;
+            throw err;
+          });
+        }
+        return schemasPromise;
+      }
+
+      function render(schema, data) {
         var options = { navigate: navigate };
-        CJF.render(root, cfg.model, cfg.view,
-          JSON.parse(JSON.stringify(cfg.data || {})), options);
+        CJF.render(root, schema.model, schema.view,
+          JSON.parse(JSON.stringify(data || {})), options);
       }
 
       function load(route) {
@@ -807,19 +826,21 @@
         route = route || 'index';
         root.innerHTML = '<p>Loading…</p>';
 
-        fetch('/data.json?route=' + encodeURIComponent(route), { cache: 'no-store' })
-          .then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-          })
-          .then(function (cfg) {
+        Promise.all([
+          getSchemas(),
+          fetchJSON('/data.json?route=' + encodeURIComponent(route))
+        ])
+          .then(function (result) {
             if (id !== loadId) return;
-            document.title = cfg.title || document.title;
-            render(cfg);
+            var schema = result[0][route];
+            var data = result[1];
+            if (!schema) throw new Error('Unknown route: ' + route);
+            document.title = schema.title || document.title;
+            render(schema, data);
           })
           .catch(function (err) {
             if (id !== loadId) return;
-            root.textContent = 'Failed to load configuration: ' + err.message;
+            root.textContent = 'Failed to load form: ' + err.message;
             console.error(err);
           });
       }

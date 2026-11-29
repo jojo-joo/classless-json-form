@@ -21,6 +21,11 @@
         "type": "Button",
         "title": "Info",
         "options": { "method": "GET", "url": "/info" }
+      },
+      {
+        "type": "Button",
+        "title": "System",
+        "options": { "method": "GET", "url": "/system" }
       }
     ]
   },
