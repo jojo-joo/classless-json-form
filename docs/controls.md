@@ -44,11 +44,11 @@ The corresponding view needs to set the type of the UI Schema Element to `Contro
 }
 ```
 
-`cjf.js` will render the following form from this view:
+c-jsonforms will render the following form from this view:
 
 <CjfDemos :models="scopeDemo.models" :views="scopeDemo.views" :data="scopeDemo.data" />
 
-`cjf.js` ships with a default renderer set which consists of renderers for all primitive types as well as for arrays. A view can also be a single `Control` at the root; it is then wrapped in a form automatically. There is no global form registry: every `CJF.render` call takes exactly one model, one view and one data object. To show several forms, create several instances.
+c-jsonforms ships with a default renderer set which consists of renderers for all primitive types as well as for arrays. A view can also be a single `Control` at the root; it is then wrapped in a form automatically. There is no global form registry: every `CJF.render` call takes exactly one model, one view and one data object. To show several forms, create several instances.
 
 ## `label`
 

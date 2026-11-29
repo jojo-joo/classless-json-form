@@ -32,10 +32,7 @@ const DATA_ROUTES = {
 };
 
 const STATIC = {
-  '/cjf.js': ['cjf.js', 'application/javascript; charset=utf-8', 'public, max-age=31536000, immutable'],
-  '/cjf.min.js': ['cjf.min.js', 'application/javascript; charset=utf-8', 'public, max-age=31536000, immutable'],
-  '/pico.css': ['pico.css', 'text/css; charset=utf-8', 'public, max-age=3600'],
-  '/test_materia.js': ['test_materia.js', 'application/javascript; charset=utf-8', 'no-cache']
+  '/pico.css': ['pico.css', 'text/css; charset=utf-8', 'public, max-age=3600']
 };
 
 const MATERIA_CSS = path.join(ROOT, '..', 'classless-materia-css', 'classless.materia.css');
@@ -104,11 +101,6 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'GET' && DEMO === 'test_materia' && INDEX_PAGES.has(pathname)) {
     sendFile(res, path.join(ROOT, 'index.html'), 'text/html; charset=utf-8', 'no-cache');
-    return;
-  }
-
-  if (req.method === 'GET' && (pathname === '/test_materia' || pathname === '/test_materia.html')) {
-    sendFile(res, path.join(ROOT, 'test_materia.html'), 'text/html; charset=utf-8', 'no-cache');
     return;
   }
 

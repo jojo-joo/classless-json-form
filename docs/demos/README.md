@@ -8,8 +8,8 @@ Each `*.json` file in this directory contains three equal-length arrays:
 
 The arrays are zipped by index. Every example is a complete, independent form
 instance: the docs build calls `CJF.render(root, model, view, data)` once per
-example with the unmodified `cjf.js` in the repository root. The browser only
-receives static HTML; `cjf.js` is not part of the client bundle.
+example with the runtime inlined in `index.html`. The browser only receives
+static HTML; the runtime is not part of the client bundle.
 
 ## Use in a doc
 

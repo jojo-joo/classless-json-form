@@ -8,14 +8,17 @@ const { spawnSync } = require('child_process');
 const { minify } = require('terser');
 
 const root = __dirname;
-const srcPath = path.join(root, 'cjf.js');
+const appPath = path.join(root, 'index.html');
 const outPath = path.join(root, 'cjf.min.js');
 const brPath = outPath + '.br';
 const exe = process.env.BROTLI ||
   (process.platform === 'win32' ? path.join(root, 'brotli.exe') : 'brotli');
 
 (async () => {
-  const src = fs.readFileSync(srcPath, 'utf8');
+  const html = fs.readFileSync(appPath, 'utf8');
+  const match = html.match(/<script id="cjf-lib">([\s\S]*?)<\/script>/);
+  if (!match) throw new Error('inline cjf-lib script not found in index.html');
+  const src = match[1];
   const out = await minify(src, {
     ecma: 2015,
     compress: { passes: 2, toplevel: true },
@@ -39,7 +42,7 @@ const exe = process.env.BROTLI ||
   const raw = Buffer.byteLength(src);
   const min = Buffer.byteLength(out.code);
   const brSize = fs.statSync(brPath).size;
-  console.log(`cjf.js        ${raw} B`);
+  console.log(`inline CJF    ${raw} B`);
   console.log(`cjf.min.js    ${min} B (${(100 * min / raw).toFixed(1)}% of source)`);
   console.log(`cjf.min.js.br ${brSize} B (${(100 * brSize / min).toFixed(1)}% of min)`);
 })().catch(err => {

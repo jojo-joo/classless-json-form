@@ -8,10 +8,17 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DEMOS_DIR = path.join(ROOT, 'docs', 'demos')
 const OUT_DIR = path.join(ROOT, 'docs', '.vitepress', 'generated')
 const OUT_FILE = path.join(OUT_DIR, 'demos.json')
-const CJF_FILE = path.join(ROOT, 'cjf.js')
+const APP_FILE = path.join(ROOT, 'index.html')
 
 const fail = message => {
   throw new Error(`[cjf-demos] ${message}`)
+}
+
+const readRuntimeSource = () => {
+  const html = fs.readFileSync(APP_FILE, 'utf8')
+  const match = html.match(/<script id="cjf-lib">([\s\S]*?)<\/script>/)
+  if (!match) fail('inline cjf-lib script not found in index.html')
+  return match[1]
 }
 
 const decode = token => token.replace(/~1/g, '/').replace(/~0/g, '~')
@@ -205,7 +212,7 @@ const readDemos = () => {
 }
 
 const renderDemos = demos => {
-  const source = fs.readFileSync(CJF_FILE, 'utf8')
+  const source = readRuntimeSource()
   const dom = new JSDOM(
     '<!doctype html><html><body></body></html>',
     { runScripts: 'outside-only', url: 'https://example.org/' }
@@ -214,7 +221,7 @@ const renderDemos = demos => {
   const { document } = window
 
   window.eval(source)
-  if (!window.CJF) fail('cjf.js did not expose window.CJF')
+  if (!window.CJF) fail('inline CJF runtime did not expose window.CJF')
 
   const output = {}
 
@@ -295,7 +302,7 @@ export const generateDemos = () => {
 export const demosPlugin = () => ({
   name: 'cjf-demos-generator',
   configureServer (server) {
-    const watched = [DEMOS_DIR, CJF_FILE]
+    const watched = [DEMOS_DIR, APP_FILE]
     server.watcher.add(watched)
     let timer
 
@@ -303,7 +310,7 @@ export const demosPlugin = () => ({
       if (!file) return
       const resolved = path.resolve(file)
       const inDemos = resolved.startsWith(DEMOS_DIR + path.sep) && resolved.endsWith('.json')
-      if (resolved !== CJF_FILE && !inDemos) return
+      if (resolved !== APP_FILE && !inDemos) return
       clearTimeout(timer)
       timer = setTimeout(() => {
         try {

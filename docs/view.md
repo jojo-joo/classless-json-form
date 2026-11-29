@@ -2,11 +2,11 @@
 
 Our `view` is a subset of the JSON Forms UI Schema. It describes the general layout of a form and is a regular JSON object. It is built from UI Schema elements, which can be categorized into Controls and Layouts.
 
-Some UI Schema elements allow an `options` property which allows for further configuration of the rendering result. The actual configuration options are often renderer specific and hence need to be looked up. See [Controls](/controls) for the options implemented by `cjf.js`.
+Some UI Schema elements allow an `options` property which allows for further configuration of the rendering result. The actual configuration options are often renderer specific and hence need to be looked up. See [Controls](/controls) for the options implemented by c-jsonforms.
 
 ## One instance, one model/view/data
 
-`cjf.js` deliberately has no global form registry. Each call creates exactly one independent form instance:
+c-jsonforms deliberately has no global form registry. Each call creates exactly one independent form instance:
 
 ```js
 const account = CJF.render(target, model, view, data)
