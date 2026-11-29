@@ -53,23 +53,6 @@
 
       function render(cfg) {
         var options = { navigate: navigate };
-
-        if (Array.isArray(cfg.views)) {
-          root.innerHTML = '';
-          cfg.views.forEach(function (entry) {
-            var section = document.createElement('section');
-            root.appendChild(section);
-            CJF.render(section, cfg.model, entry.view || entry,
-              JSON.parse(JSON.stringify(cfg.data || {})), options);
-            if (entry.title) {
-              var heading = document.createElement('h2');
-              heading.textContent = entry.title;
-              section.insertBefore(heading, section.firstChild);
-            }
-          });
-          return;
-        }
-
         CJF.render(root, cfg.model, cfg.view,
           JSON.parse(JSON.stringify(cfg.data || {})), options);
       }

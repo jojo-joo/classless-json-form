@@ -166,12 +166,12 @@
       "disableString": "enabled while mode is on"
     }
   },
-  "views": [
-    {
-      "title": "Account",
-      "view": {
-        "title": "Account",
-        "type": "VerticalLayout",
+  "view": {
+    "type": "VerticalLayout",
+    "elements": [
+      {
+        "type": "Group",
+        "label": "Account",
         "elements": [
           {
             "type": "Group",
@@ -219,16 +219,10 @@
             }
           }
         ]
-      }
-    },
-    {
-      "title": "Formats",
-      "view": {
-        "title": "Formats",
-        "type": "VerticalLayout",
-        "options": {
-          "form": "aligned"
-        },
+      },
+      {
+        "type": "Group",
+        "label": "Formats",
         "elements": [
           {
             "type": "HorizontalLayout",
@@ -297,13 +291,10 @@
             ]
           }
         ]
-      }
-    },
-    {
-      "title": "Conditions",
-      "view": {
-        "title": "Conditions",
-        "type": "Categorization",
+      },
+      {
+        "type": "Group",
+        "label": "Conditions",
         "elements": [
           {
             "type": "Category",
@@ -427,6 +418,6 @@
           }
         ]
       }
-    }
-  ]
+    ]
+  }
 }
