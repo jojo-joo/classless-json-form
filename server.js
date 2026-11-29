@@ -32,8 +32,8 @@ const DATA_ROUTES = {
 };
 
 const STATIC = {
-  '/cjf.js': ['cjf.js', 'application/javascript; charset=utf-8', 'no-cache'],
-  '/cjf.min.js': ['cjf.min.js', 'application/javascript; charset=utf-8', 'public, max-age=3600'],
+  '/cjf.js': ['cjf.js', 'application/javascript; charset=utf-8', 'public, max-age=31536000, immutable'],
+  '/cjf.min.js': ['cjf.min.js', 'application/javascript; charset=utf-8', 'public, max-age=31536000, immutable'],
   '/pico.css': ['pico.css', 'text/css; charset=utf-8', 'public, max-age=3600'],
   '/test_materia.js': ['test_materia.js', 'application/javascript; charset=utf-8', 'no-cache']
 };
