@@ -38,6 +38,8 @@ const STATIC = {
   '/test_materia.js': ['test_materia.js', 'application/javascript; charset=utf-8', 'no-cache']
 };
 
+const MATERIA_CSS = path.join(ROOT, '..', 'classless-materia-css', 'classless.materia.css');
+
 const send = (res, status, body, type, cache) => {
   res.writeHead(status, {
     'Content-Type': type,
@@ -144,6 +146,11 @@ const server = http.createServer(async (req, res) => {
 
     console.log('POST payload:', JSON.stringify(payload));
     sendJSON(res, 200, { ok: true, url: pathname, received: payload });
+    return;
+  }
+
+  if (req.method === 'GET' && (pathname === '/materia.css' || pathname === '/classless-materia-css/classless.materia.css')) {
+    sendFile(res, MATERIA_CSS, 'text/css; charset=utf-8', 'no-cache');
     return;
   }
 
