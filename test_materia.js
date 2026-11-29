@@ -1,4 +1,4 @@
-﻿const modelSchema = {
+const modelSchema = {
   type: "object",
   properties: {
     status: {
@@ -253,6 +253,28 @@ const viewSchemas = [
       ]
     }
 ];
+
+const menuView = {
+  title: "test_materia",
+  type: "VerticalLayout",
+  elements: [
+    {
+      type: "Button",
+      title: "Config",
+      options: { method: "GET", url: "/config" }
+    },
+    {
+      type: "Button",
+      title: "Status",
+      options: { method: "GET", url: "/status" }
+    },
+    {
+      type: "Button",
+      title: "Info",
+      options: { method: "GET", url: "/info" }
+    }
+  ]
+};
 
 const data = {
   status: {

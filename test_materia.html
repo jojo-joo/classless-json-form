@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classless JSON Form</title>
+  <link rel="stylesheet" href="pico.css">
+  <style>
+    :root{color-scheme:light dark}
+    body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.5 system-ui,sans-serif}
+    main>header{position:sticky;top:0;z-index:9;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:56px;margin:0 0 1em;background:transparent;border-bottom:1px solid #8884}
+    #menu{justify-self:start;width:auto;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:8px}
+    #title{justify-self:center;font-size:1em;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #nav{position:absolute;top:100%;left:0;z-index:10;display:none;background:Canvas;border:1px solid #8884;border-top:0;border-radius:0 0 8px 0;overflow:hidden}
+    #nav.open{display:block}
+    #nav button{display:block;width:100%;padding:12px 32px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+    #nav button:hover{background:#8881}
+    [hidden]{display:none}
+    form[data-layout=stacked] v{display:block}
+    form[data-layout=stacked] v>label{display:block;text-align:left;margin-bottom:4px}
+    legend{font-weight:600;padding:0 .4em}
+    legend[data-req]::after,label[data-req]::after{content:" *";color:#c33}
+    v{display:grid;grid-template-columns:var(--cols,1fr 2fr);gap:1em;align-items:center;margin:.25em 0}
+    v>label{text-align:right}
+    v>label,v>input,v>select{min-width:0}
+    input,select{font:inherit;box-sizing:border-box;width:100%}
+    input[type=checkbox]:not([role=switch]){width:1.25rem;height:1.25rem;margin:0;justify-self:start}
+    input[role=switch]{appearance:none;width:2.5rem;height:1.35rem;border:0;border-radius:999px;padding:0;background:radial-gradient(circle at .65rem 50%,Canvas .45rem,transparent .46rem),#8884}
+    input[role=switch]:checked{background:radial-gradient(circle at 1.85rem 50%,Canvas .45rem,transparent .46rem),#2a7ae2}
+    input:disabled,select:disabled,input[readonly]{opacity:.65;cursor:default}
+    v>:only-child{grid-column:1/-1}
+    v>button{width:100%;box-sizing:border-box}
+    v>h{display:flex;gap:8px;min-width:0}
+    v>h>input{flex:1 1 0;min-width:0}
+    [data-layout=horizontal]{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:1em;align-items:start}
+    [data-layout=categorization]{display:grid;gap:1em}
+    [data-tabs]{display:flex;flex-wrap:wrap;align-items:center;gap:1em;margin:0}
+    [data-tabs] button{appearance:none;width:auto;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;cursor:pointer}
+    [data-tabs] button[aria-current=page]{cursor:default}
+    pre{background:#8881;padding:1em;border-radius:8px;overflow:auto}
+    @media(max-width:520px){main>header{background:Canvas}}
+  </style>
+</head>
+
+<body>
+  <main></main>
+
+  <script src="test_materia.js"></script>
+  <script src="cjf.js"></script>
+  <script>
+    document.title = 'test_materia';
+    CJF.render(document.querySelector('main'), modelSchema, menuView, {});
+  </script>
+</body>
+
+</html>
+
+

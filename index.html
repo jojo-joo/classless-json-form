@@ -5,30 +5,56 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Classless JSON Form</title>
-  <link rel="stylesheet" href="pico.css">
+  <link rel="stylesheet" href="/pico.css">
   <style>
     :root{color-scheme:light dark}
     body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.5 system-ui,sans-serif}
     section{margin:0 0 2.5em}
     h2{font-size:1.15em;margin:0 0 .5em;padding-bottom:.25em;border-bottom:1px solid #8884}
+    main>p{margin:1em 0;color:#888}
   </style>
 </head>
 
 <body>
-  <main></main>
+  <main id="root"><p>Loading…</p></main>
 
-  <script src="schema.js"></script>
-  <script src="cjf.js"></script>
+  <script src="/cjf.js"></script>
   <script>
-    var main = document.querySelector('main');
-    viewSchemas.forEach(function (view) {
-      var section = document.createElement('section');
-      var heading = document.createElement('h2');
-      heading.textContent = view.title;
-      main.appendChild(section);
-      CJF.render(section, modelSchema, view, JSON.parse(JSON.stringify(data)));
-      section.insertBefore(heading, section.firstChild);
-    });
+    (function () {
+      var path = location.pathname.replace(/^\/+|\/+$/g, '');
+      var route = path || 'index';
+      var root = document.getElementById('root');
+
+      fetch('/data.json?route=' + encodeURIComponent(route), { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (cfg) {
+          document.title = cfg.title || document.title;
+
+          if (Array.isArray(cfg.views)) {
+            root.innerHTML = '';
+            cfg.views.forEach(function (entry) {
+              var section = document.createElement('section');
+              root.appendChild(section);
+              CJF.render(section, cfg.model, entry.view || entry, JSON.parse(JSON.stringify(cfg.data)));
+              if (entry.title) {
+                var heading = document.createElement('h2');
+                heading.textContent = entry.title;
+                section.insertBefore(heading, section.firstChild);
+              }
+            });
+            return;
+          }
+
+          CJF.render(root, cfg.model, cfg.view, cfg.data);
+        })
+        .catch(function (err) {
+          root.textContent = 'Failed to load configuration: ' + err.message;
+          console.error(err);
+        });
+    })();
   </script>
 </body>
 

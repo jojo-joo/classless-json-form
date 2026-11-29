@@ -1,7 +1,6 @@
 node_modules/
 docs/.vitepress/generated/
 docs/.vitepress/dist/
-test_materia.html
 cjf.min.js
 cjf.min.js.7z
 brotli.exe

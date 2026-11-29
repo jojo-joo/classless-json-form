@@ -525,7 +525,36 @@
   const buttonHTML = (n, ctx) => {
     const title = typeof n.title === 'string' && n.title ? n.title : 'Button';
     const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
-    return vHTML('', `<button type="button"${ro ? ' disabled data-lock' : ''}>${esc(title)}</button>`,
+    const opts = n.options || {};
+    const hasData = Object.prototype.hasOwnProperty.call(opts, 'data');
+    const hasScope = Object.prototype.hasOwnProperty.call(opts, 'scope');
+    const wantsAction = opts.url !== undefined || opts.method !== undefined || hasData || hasScope;
+    let attrs = '';
+
+    if (wantsAction) {
+      const method = String(opts.method || 'GET').toUpperCase();
+      if (method !== 'GET' && method !== 'POST') {
+        throw new Error(`CJF: invalid Button method "${opts.method}"`);
+      }
+      if (typeof opts.url !== 'string' || !opts.url) {
+        throw new Error('CJF: Button options.url is required');
+      }
+      if (hasData && hasScope) {
+        throw new Error('CJF: Button cannot use both options.data and options.scope');
+      }
+      if (method === 'GET' && (hasData || hasScope)) {
+        throw new Error('CJF: Button GET cannot use options.data or options.scope');
+      }
+      if (hasScope && (typeof opts.scope !== 'string' || !opts.scope)) {
+        throw new Error('CJF: Button options.scope must be a data path');
+      }
+
+      attrs = ` data-action="${method}" data-url="${esc(opts.url)}"`;
+      if (hasScope) attrs += ` data-scope="${esc(opts.scope)}"`;
+      if (hasData) attrs += ` data-payload="${esc(JSON.stringify(opts.data))}"`;
+    }
+
+    return vHTML('', `<button type="button"${ro ? ' disabled data-lock' : ''}${attrs}>${esc(title)}</button>`,
       ruleAttrs(n, ctx));
   };
 
@@ -670,6 +699,41 @@
     return false;
   };
 
+  const runButton = btn => {
+    const action = btn.dataset.action;
+    const url = btn.dataset.url;
+    if (!action || !url) return;
+
+    if (action === 'GET') {
+      w.location.href = url;
+      return;
+    }
+
+    const form = btn.form || btn.closest('form');
+    let payload;
+
+    if (btn.hasAttribute('data-scope')) {
+      const scope = btn.dataset.scope;
+      const data = form ? collect(form, form.__cjfData) : {};
+      payload = get(data, pointer(scope));
+      if (payload === undefined) {
+        throw new Error(`CJF: Button scope "${scope}" does not resolve in the form data`);
+      }
+    } else if (btn.hasAttribute('data-payload')) {
+      payload = JSON.parse(btn.dataset.payload);
+    } else {
+      payload = form ? collect(form, form.__cjfData) : {};
+    }
+
+    fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    }).catch(err => {
+      console.error(`CJF: Button POST ${url} failed`, err);
+    });
+  };
+
   const activateTab = (group, index) => {
     group.querySelectorAll('button[data-tab]').forEach((b, i) => {
       const label = b.dataset.label || '';
@@ -747,6 +811,18 @@
       });
       root.addEventListener('click', e => {
         if (!e.target || !e.target.closest) return;
+
+        const action = e.target.closest('button[data-action]');
+        if (action) {
+          e.preventDefault();
+          try {
+            runButton(action);
+          } catch (err) {
+            console.error(err.message);
+          }
+          return;
+        }
+
         const tab = e.target.closest('button[data-tab]');
         if (!tab) return;
         const group = tab.closest('[data-layout="categorization"]');

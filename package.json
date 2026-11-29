@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "build": "node build.js",
+    "serve": "node server.js --demo=index --port=3000",
+    "serve:test": "node server.js --demo=test_materia --port=3001",
     "docs:gen": "node scripts/build-demos.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
