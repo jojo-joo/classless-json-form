@@ -39,4 +39,4 @@ The root view controls the form-wide label placement with `options.form`:
 - [Controls](/controls): `Control` with a `scope` (and a `label`); `type` may be omitted because `Control` is the default element type
 - [Labels](/labels): UI Schema label, JSON Schema `title`, derived property names, and `oneOf` enum titles
 - [Layouts](/layout): `VerticalLayout`, `HorizontalLayout`, `Group`, `Categorization` / `Category`
-- [Rules](/rules): `rule` with `HIDE` / `SHOW` / `DISABLE` / `ENABLE` and a JSON Schema condition
+- [Rules](/rules): `rule` with `HIDE` / `SHOW` / `DISABLE` / `ENABLE` and a `const` / `not` condition
