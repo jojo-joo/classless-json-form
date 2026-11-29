@@ -4,24 +4,8 @@
   "view": {
     "type": "VerticalLayout",
     "elements": [
-      {
-        "type": "Button",
-        "title": "Restart",
-        "action": {
-          "method": "POST",
-          "url": "/api",
-          "data": "{\"restart\": 10}"
-        }
-      },
-      {
-        "type": "Button",
-        "title": "Reset",
-        "action": {
-          "method": "POST",
-          "url": "/api",
-          "data": "{\"reset\": 10}"
-        }
-      },
+      {"type": "Button","title": "Restart","action": {"method": "POST","url": "/api","data": "{\"restart\": 10}"}},
+      {"type": "Button","title": "Reset","action": {"method": "POST","url": "/api","data": "{\"reset\": 10}"}},
       {
         "type": "Button",
         "title": "Main",

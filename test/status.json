@@ -1,4 +1,4 @@
-{
+﻿{
   "title": "Status",
   "model": {
     "type": "object",
@@ -6,13 +6,9 @@
       "status": {
         "type": "object",
         "properties": {
-          "device_id": {
-            "type": "string"
-          },
-          "date_time": {
-            "type": "string",
-            "format": "date-time"
-          }
+          "device_id": {"type": "string"},
+          "date_time": {"type": "string", "format": "date-time"},
+          "ir1": {"type": "number"}
         }
       }
     }
@@ -26,6 +22,18 @@
     "elements": [
       {"scope":"#/properties/status/properties/device_id"},
       {"scope":"#/properties/status/properties/date_time"},
+      {"type": "Control","label": "IR1","scope":"#/properties/status/properties/ir1",
+        "options": {
+          "detail": {
+            "type": "HorizontalLayout",
+            "elements": [
+              {"type": "Button","title": "Restart","action": {"method": "POST","url": "/api","data": "{\"restart\": 10}"}},
+              {"type": "Button","title": "Restart","action": {"method": "POST","url": "/api","data": "{\"restart\": 10}"}},
+              {"type": "Button","title": "Restart","action": {"method": "POST","url": "/api","data": "{\"restart\": 10}"}}
+            ]
+          }
+        }
+      },
       {
         "type": "Button",
         "title": "Main",
