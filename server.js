@@ -22,6 +22,8 @@ if (DEMO !== 'index' && DEMO !== 'test_materia') {
   process.exit(1);
 }
 
+const parseJSON = source => JSON.parse(String(source).replace(/^\uFEFF/, ''));
+
 const SCHEMAS = {};
 const DATA_FILES = {};
 for (const name of fs.readdirSync(DEMO_DIR)) {
@@ -29,7 +31,7 @@ for (const name of fs.readdirSync(DEMO_DIR)) {
   const route = name.slice(0, -5);
   if (!route) continue;
   const source = path.join(DEMO_DIR, name);
-  const cfg = JSON.parse(fs.readFileSync(source, 'utf8'));
+  const cfg = parseJSON(fs.readFileSync(source, 'utf8'));
   SCHEMAS[route] = { title: cfg.title, model: cfg.model, view: cfg.view };
   DATA_FILES[route] = source;
 }
@@ -91,7 +93,7 @@ const sendData = (res, file) => {
     }
     let cfg;
     try {
-      cfg = JSON.parse(body);
+      cfg = parseJSON(body);
     } catch (parseError) {
       sendJSON(res, 500, { error: 'invalid JSON' });
       return;
