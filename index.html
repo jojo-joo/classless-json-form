@@ -842,7 +842,6 @@
             var schema = result[0][route];
             var data = result[1];
             if (!schema) throw new Error('Unknown route: ' + route);
-            document.title = schema.title || document.title;
             render(schema, data);
           })
           .catch(function (err) {

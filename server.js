@@ -32,7 +32,7 @@ for (const name of fs.readdirSync(DEMO_DIR)) {
   if (!route) continue;
   const source = path.join(DEMO_DIR, name);
   const cfg = parseJSON(fs.readFileSync(source, 'utf8'));
-  SCHEMAS[route] = { title: cfg.title, model: cfg.model, view: cfg.view };
+  SCHEMAS[route] = { model: cfg.model, view: cfg.view };
   DATA_FILES[route] = source;
 }
 if (SCHEMAS.index) {

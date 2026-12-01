@@ -1,5 +1,4 @@
 {
-  "title": "Status",
   "model": {
     "type": "object",
     "properties": {
@@ -14,7 +13,6 @@
     }
   },
   "view": {
-    "title": "Status",
     "type": "VerticalLayout",
     "options": {
       "form": "aligned"

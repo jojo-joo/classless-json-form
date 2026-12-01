@@ -1,5 +1,4 @@
 {
-  "title": "Config",
   "model": {
     "type": "object",
     "properties": {
@@ -125,7 +124,6 @@
     }
   },
   "view": {
-    "title": "Config",
     "type": "VerticalLayout",
     "options": {
       "form": "aligned-1-1"
