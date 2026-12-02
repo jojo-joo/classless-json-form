@@ -159,11 +159,11 @@ When using the `readonly` option, you can disable the control or the whole layou
 ```json
 {
   "options": {
-    "switch": true
+    "format": "switch"
   }
 }
 ```
 
-When using the `switch` option, only the checkbox is affected: a boolean control is rendered as a toggle switch button. Other control types ignore this option.
+When using `format: "switch"`, only the checkbox is affected: a boolean control is rendered as a toggle switch button. Other control types ignore this option.
 
 <CjfDemos :models="switchDemo.models" :views="switchDemo.views" :data="switchDemo.data" />

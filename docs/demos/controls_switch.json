@@ -17,13 +17,13 @@
           "type": "Control",
           "scope": "#/properties/active",
           "label": "Active",
-          "options": { "switch": true }
+          "options": { "format": "switch" }
         },
         {
           "type": "Control",
           "scope": "#/properties/nickname",
           "label": "Nickname",
-          "options": { "switch": true }
+          "options": { "format": "switch" }
         }
       ]
     }

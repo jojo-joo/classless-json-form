@@ -139,10 +139,10 @@
               {"label":"SSID","scope":"#/properties/config/properties/wifi_ssid"},
               {"label":"Password","scope":"#/properties/config/properties/wifi_password"},
               {"label":"BSSID","scope":"#/properties/config/properties/wifi_bssid"},
-              {"label":"Auto Profile","scope":"#/properties/config/properties/wifi_auto_prof","options":{"switch":true}},
+              {"label":"Auto Profile","scope":"#/properties/config/properties/wifi_auto_prof","options":{"format":"switch"}},
               {"label":"Max Reconnects","scope":"#/properties/config/properties/wifi_max_reconnects"},
-              {"label":"Enable","scope":"#/properties/config/properties/wifi_enable","options":{"switch":true}},
-              {"label":"Use DHCP","scope":"#/properties/config/properties/wifi_dhcp","options":{"switch":true}},
+              {"label":"Enable","scope":"#/properties/config/properties/wifi_enable","options":{"format":"switch"}},
+              {"label":"Use DHCP","scope":"#/properties/config/properties/wifi_dhcp","options":{"format":"switch"}},
               {"label":"Static IP","scope":"#/properties/config/properties/wifi_static_ip","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}}},
               {"label":"Gateway IP","scope":"#/properties/config/properties/wifi_gateway_ip","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}}},
               {"label":"Subnet Mask","scope":"#/properties/config/properties/wifi_sub_mask","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}}},
@@ -158,14 +158,14 @@
               {"label":"Telemetry Period","scope":"#/properties/config/properties/general_tele_period"},
               {"label":"NTP Server","scope":"#/properties/config/properties/general_ntp_server"},
               {"label":"DNS Server","scope":"#/properties/config/properties/general_dns_server"},
-              {"label":"Physical Operation","scope":"#/properties/config/properties/general_physical_operation","options":{"switch":true}},
-              {"label":"Restore State","scope":"#/properties/config/properties/general_restore_state","options":{"switch":true}},
+              {"label":"Physical Operation","scope":"#/properties/config/properties/general_physical_operation","options":{"format":"switch"}},
+              {"label":"Restore State","scope":"#/properties/config/properties/general_restore_state","options":{"format":"switch"}},
               {"label":"WebUI Username","scope":"#/properties/config/properties/general_webui_username"},
               {"label":"WebUI Password","scope":"#/properties/config/properties/general_webui_password"},
-              {"label":"Allow API Token","scope":"#/properties/config/properties/general_allow_api_token","options":{"switch":true}},
-              {"label":"Enable Light Report","scope":"#/properties/config/properties/general_enable_light_report","options":{"switch":true}},
-              {"label":"Power Indication","scope":"#/properties/config/properties/general_power_indication","options":{"switch":true}},
-              {"label":"Auto Reboot","scope":"#/properties/config/properties/general_auto_reboot","options":{"switch":true}}
+              {"label":"Allow API Token","scope":"#/properties/config/properties/general_allow_api_token","options":{"format":"switch"}},
+              {"label":"Enable Light Report","scope":"#/properties/config/properties/general_enable_light_report","options":{"format":"switch"}},
+              {"label":"Power Indication","scope":"#/properties/config/properties/general_power_indication","options":{"format":"switch"}},
+              {"label":"Auto Reboot","scope":"#/properties/config/properties/general_auto_reboot","options":{"format":"switch"}}
             ]
           },
           {
@@ -176,9 +176,9 @@
               {"label":"Broker Port","scope":"#/properties/config/properties/mqtt_broker_port"},
               {"label":"Username","scope":"#/properties/config/properties/mqtt_username"},
               {"label":"Password","scope":"#/properties/config/properties/mqtt_password"},
-              {"label":"MQTT Version 5","scope":"#/properties/config/properties/mqtt_version_5","options":{"switch":true}},
-              {"label":"Clean Session","scope":"#/properties/config/properties/mqtt_clean_session","options":{"switch":true}},
-              {"label":"Auto Topic Generation","scope":"#/properties/config/properties/mqtt_auto_topic_generation","options":{"switch":true}},
+              {"label":"MQTT Version 5","scope":"#/properties/config/properties/mqtt_version_5","options":{"format":"switch"}},
+              {"label":"Clean Session","scope":"#/properties/config/properties/mqtt_clean_session","options":{"format":"switch"}},
+              {"label":"Auto Topic Generation","scope":"#/properties/config/properties/mqtt_auto_topic_generation","options":{"format":"switch"}},
               {"label":"Telemetry Topic","scope":"#/properties/config/properties/mqtt_tele_topic"}
             ]
           },

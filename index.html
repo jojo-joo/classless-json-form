@@ -325,7 +325,7 @@
 
     const id = idOf(r.path);
     const radio = !!(n.options && n.options.format === 'radio');
-    const sw = !!(n.options && n.options.switch === true);
+    const sw = !!(n.options && n.options.format === 'switch');
     const body = scalarHTML(s, r.path, id, {ro, radio, switch: sw});
     const forId = radio && enumOptions(s).length ? '' : id;
     return vHTML(label, body, attrs, r.required, forId);
