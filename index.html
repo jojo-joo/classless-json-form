@@ -10,9 +10,11 @@
   <style>
     :root{color-scheme:light dark}
     body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.5 system-ui,sans-serif}
-    section{margin:0 0 2.5em}
-    h2{font-size:1.15em;margin:0 0 .5em;padding-bottom:.25em;border-bottom:1px solid #8884}
     main>p{margin:1em 0;color:#888}
+    [data-tabs]{display:flex;flex-wrap:wrap;align-items:center;gap:1em;margin:0 0 1em}
+    [data-tabs] button{appearance:none;width:auto;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;cursor:pointer}
+    [data-tabs] button[aria-current=page]{cursor:default}
+    [data-form-panel][hidden]{display:none}
   </style>
 </head>
 
@@ -51,7 +53,6 @@
     input[role=switch]:checked{background:radial-gradient(circle at 1.85rem 50%,Canvas .45rem,transparent .46rem),#2a7ae2}
     input:disabled,select:disabled,input[readonly]{opacity:.65;cursor:default}
     v>:only-child{grid-column:1/-1}
-    v>button{width:100%;box-sizing:border-box}
     v>h{display:flex;gap:8px;min-width:0;flex-wrap:wrap}
     v>h>label{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
     fieldset{margin:.75em 0;padding:.5em 1em 1em;border:1px solid #8884;border-radius:8px}
@@ -63,9 +64,6 @@
     td>input,td>select{min-width:8em}
     [data-layout=horizontal]{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:1em;align-items:start}
     [data-layout=categorization]{display:grid;gap:1em}
-    [data-tabs]{display:flex;flex-wrap:wrap;align-items:center;gap:1em;margin:0}
-    [data-tabs] button{appearance:none;width:auto;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;cursor:pointer}
-    [data-tabs] button[aria-current=page]{cursor:default}
   `;
 
   const injectCSS = () => {
@@ -431,74 +429,24 @@
     return `<fieldset${ruleAttrs(n, ctx)}>${label ? `<legend>${esc(label)}</legend>` : ''}${body}</fieldset>`;
   };
 
-  const categoryHTML = (n, ctx) => groupHTML(n, ctx);
-
-  const buttonHTML = (n, ctx) => {
-    const title = typeof n.title === 'string' && n.title ? n.title : 'Button';
+  const categoryHTML = (n, ctx, open) => {
     const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
-    const action = n.action;
-    let attrs = '';
-
-    if (n.options && ['method', 'url', 'data', 'scope'].some(k =>
-      Object.prototype.hasOwnProperty.call(n.options, k))) {
-      throw new Error('CJF: Button options.method/url/data/scope was moved to action');
-    }
-
-    if (action !== undefined) {
-      if (!action || typeof action !== 'object' || Array.isArray(action)) {
-        throw new Error('CJF: Button action must be an object');
-      }
-      const hasData = Object.prototype.hasOwnProperty.call(action, 'data');
-      const hasScope = Object.prototype.hasOwnProperty.call(action, 'scope');
-      const method = String(action.method || 'GET').toUpperCase();
-      if (method !== 'GET' && method !== 'POST') {
-        throw new Error(`CJF: invalid Button action.method "${action.method}"`);
-      }
-      if (typeof action.url !== 'string' || !action.url) {
-        throw new Error('CJF: Button action.url is required');
-      }
-      if (hasData && hasScope) {
-        throw new Error('CJF: Button cannot use both action.data and action.scope');
-      }
-      if (method === 'GET' && (hasData || hasScope)) {
-        throw new Error('CJF: Button GET cannot use action.data or action.scope');
-      }
-      if (hasScope && (typeof action.scope !== 'string' || !action.scope)) {
-        throw new Error('CJF: Button action.scope must be a data path');
-      }
-
-      attrs = ` data-action="${method}" data-url="${esc(action.url)}"`;
-      if (hasScope) attrs += ` data-scope="${esc(action.scope)}"`;
-      if (hasData) attrs += ` data-payload="${esc(JSON.stringify(action.data))}"`;
-    }
-
-    return vHTML('', `<button type="button"${ro ? ' disabled data-lock' : ''}${attrs}>${esc(title)}</button>`,
-      ruleAttrs(n, ctx));
+    const label = n.label === false ? '' : (n.label || '');
+    const body = (n.elements || []).map(e =>
+      viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro})
+    ).join('');
+    return `<details${open ? ' open' : ''}${ruleAttrs(n, ctx)}><summary>${esc(label)}</summary>${body}</details>`;
   };
 
   const categorizationHTML = (n, ctx) => {
     const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
-    const categories = n.elements || [];
-
-    const tabs = categories.map((e, i) => {
+    const body = (n.elements || []).map((e, i) => {
       if (!e || e.type !== 'Category') {
         throw new Error('CJF: Categorization may only contain Category elements');
       }
-      const label = e.label === false ? '' : (e.label || '');
-      const selected = i === 0;
-      return `<button type="button" data-tab="${i}" data-label="${esc(label)}"` +
-        `${ruleAttrs(e, ctx)}${selected ? ' aria-current="page"' : ''}>` +
-        `${selected ? `<u>${esc(label)}</u>` : esc(label)}</button>`;
+      return categoryHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro}, i === 0);
     }).join('');
-
-    const panels = categories.map((e, i) => {
-      const body = (e.elements || []).map(child =>
-        viewHTML(child, {schema: ctx.schema, path: ctx.path, readonly: ro})
-      ).join('');
-      return `<div data-tab-panel="${i}"${ruleAttrs(e, ctx)}${i === 0 ? '' : ' hidden'}>${body}</div>`;
-    }).join('');
-
-    return `<div data-layout="categorization"${ruleAttrs(n, ctx)}><nav data-tabs>${tabs}</nav>${panels}</div>`;
+    return `<div data-layout="categorization"${ruleAttrs(n, ctx)}>${body}</div>`;
   };
 
   const verticalHTML = (n, ctx) => {
@@ -535,8 +483,6 @@
         return categorizationHTML(n, ctx);
       case 'Category':
         return categoryHTML(n, ctx);
-      case 'Button':
-        return buttonHTML(n, ctx);
       default:
         throw new Error(`CJF: unknown view element "${type}"`);
     }
@@ -561,11 +507,8 @@
 
     const ctx = {schema: M, path: [], readonly: ro};
     const body = viewHTML(view, ctx);
-    const url = view.url
-      ? ` data-url="${esc(view.url)}" data-method="${esc(view.method || 'POST')}"`
-      : '';
 
-    return `<form id="cjf-form-${seq}" data-layout="${layout}"${style}${url}>${body}</form>`;
+    return `<form id="cjf-form-${seq}" data-layout="${layout}"${style}>${body}</form>`;
   };
 
   const collect = (form, base) => {
@@ -602,71 +545,6 @@
     return out;
   };
 
-  const send = b => {
-    const f = b.form;
-    const url = f && f.dataset.url;
-    if (!url) return false;
-    const data = collect(f);
-    const path = b.dataset.path;
-    const body = path ? get(data, path.split('.')) : data;
-    fetch(url, {
-      method: f.dataset.method || 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body === undefined ? null : body)
-    });
-    return false;
-  };
-
-  const runButton = btn => {
-    const action = btn.dataset.action;
-    const url = btn.dataset.url;
-    if (!action || !url) return;
-
-    const form = btn.form || btn.closest('form');
-
-    if (action === 'GET') {
-      const navigate = form && form.__cjfNavigate;
-      if (typeof navigate === 'function') navigate(url);
-      else w.location.href = url;
-      return;
-    }
-
-    let payload;
-
-    if (btn.hasAttribute('data-scope')) {
-      const scope = btn.dataset.scope;
-      const data = form ? collect(form, form.__cjfData) : {};
-      payload = get(data, pointer(scope));
-      if (payload === undefined) {
-        throw new Error(`CJF: Button scope "${scope}" does not resolve in the form data`);
-      }
-    } else if (btn.hasAttribute('data-payload')) {
-      payload = JSON.parse(btn.dataset.payload);
-    } else {
-      payload = form ? collect(form, form.__cjfData) : {};
-    }
-
-    fetch(url, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(payload)
-    }).catch(err => {
-      console.error(`CJF: Button POST ${url} failed`, err);
-    });
-  };
-
-  const activateTab = (group, index) => {
-    group.querySelectorAll('button[data-tab]').forEach((b, i) => {
-      const label = b.dataset.label || '';
-      b.innerHTML = i === index ? `<u>${esc(label)}</u>` : esc(label);
-      if (i === index) b.setAttribute('aria-current', 'page');
-      else b.removeAttribute('aria-current');
-    });
-    group.querySelectorAll('[data-tab-panel]').forEach((p, i) => {
-      p.hidden = i !== index;
-    });
-  };
-
   const applyRule = (el, data) => {
     let rule;
     try {
@@ -687,8 +565,8 @@
     } else {
       const disabled = rule.effect === 'DISABLE' ? on : !on;
       const targets = [];
-      if (el.matches && el.matches('input,select,textarea,button')) targets.push(el);
-      qa('input,select,textarea,button', el).forEach(x => targets.push(x));
+      if (el.matches && el.matches('input,select,textarea')) targets.push(el);
+      qa('input,select,textarea', el).forEach(x => targets.push(x));
       targets.forEach(x => {
         if (x.hasAttribute('data-lock')) return;
         x.disabled = disabled;
@@ -720,7 +598,6 @@
     root.innerHTML = formHTML(view, seq, options);
     const form = q('form', root);
     form.__cjfData = clone(D);
-    form.__cjfNavigate = options && typeof options.navigate === 'function' ? options.navigate : null;
     refresh(form);
 
     if (!root.__cjf) {
@@ -733,24 +610,14 @@
       });
       root.addEventListener('click', e => {
         if (!e.target || !e.target.closest) return;
-
-        const action = e.target.closest('button[data-action]');
-        if (action) {
-          e.preventDefault();
-          try {
-            runButton(action);
-          } catch (err) {
-            console.error(err.message);
-          }
-          return;
-        }
-
-        const tab = e.target.closest('button[data-tab]');
-        if (!tab) return;
-        const group = tab.closest('[data-layout="categorization"]');
+        const summary = e.target.closest('summary');
+        if (!summary) return;
+        const details = summary.parentElement;
+        const group = details && details.closest('[data-layout="categorization"]');
         if (!group) return;
-        e.preventDefault();
-        activateTab(group, +tab.dataset.tab);
+        Array.from(group.children).forEach(child => {
+          if (child !== details && child.tagName === 'DETAILS') child.open = false;
+        });
       });
     }
 
@@ -768,42 +635,13 @@
   };
 
   injectCSS();
-  w.CJF = {render, collect, send, version: '0.3.0'};
+  w.CJF = {render, collect, version: '0.3.0'};
 })(window, document);
 
   </script>
   <script>
     (function () {
       var root = document.getElementById('root');
-      var loadId = 0;
-
-      function routeFromLocation() {
-        var path = location.pathname.replace(/^\/+|\/+$/g, '');
-        var query = new URLSearchParams(location.search).get('route');
-        return path || query || 'index';
-      }
-
-      function navigate(url) {
-        var target;
-        try {
-          target = new URL(url, location.href);
-        } catch (err) {
-          location.href = url;
-          return;
-        }
-
-        if (target.origin !== location.origin) {
-          location.href = target.href;
-          return;
-        }
-
-        var query = target.searchParams.get('route');
-        var route = target.pathname.replace(/^\/+|\/+$/g, '') || query || 'index';
-        history.pushState({ route: route }, '', target.pathname + target.search + target.hash);
-        load(route);
-      }
-
-      var schemasPromise = null;
 
       function fetchJSON(url) {
         return fetch(url, { cache: 'no-store' }).then(function (res) {
@@ -812,50 +650,84 @@
         });
       }
 
-      function getSchemas() {
-        if (!schemasPromise) {
-          schemasPromise = fetchJSON('/schemas.json').catch(function (err) {
-            schemasPromise = null;
-            throw err;
+      function render(form, data) {
+        CJF.render(root, form.model, form.view, JSON.parse(JSON.stringify(data || {})));
+      }
+
+      Promise.all([
+        fetchJSON('/forms.json'),
+        fetchJSON('/data.json')
+      ])
+        .then(function (result) {
+          var forms = result[0];
+          var data = {};
+          if (!Array.isArray(forms) || !forms.length) {
+            throw new Error('No forms configured');
+          }
+
+          (result[1] || []).forEach(function (item) {
+            data[item.name] = item.data;
           });
-        }
-        return schemasPromise;
-      }
 
-      function render(schema, data) {
-        var options = { navigate: navigate };
-        CJF.render(root, schema.model, schema.view,
-          JSON.parse(JSON.stringify(data || {})), options);
-      }
+          if (forms.length === 1) {
+            render(forms[0], data[forms[0].name]);
+            return;
+          }
 
-      function load(route) {
-        var id = ++loadId;
-        route = route || 'index';
-        root.innerHTML = '<p>Loading…</p>';
+          root.innerHTML = '';
+          var nav = document.createElement('nav');
+          var tabs = [];
+          var panels = [];
+          nav.setAttribute('data-tabs', '');
+          root.appendChild(nav);
 
-        Promise.all([
-          getSchemas(),
-          fetchJSON('/data.json?route=' + encodeURIComponent(route))
-        ])
-          .then(function (result) {
-            if (id !== loadId) return;
-            var schema = result[0][route];
-            var data = result[1];
-            if (!schema) throw new Error('Unknown route: ' + route);
-            render(schema, data);
-          })
-          .catch(function (err) {
-            if (id !== loadId) return;
-            root.textContent = 'Failed to load form: ' + err.message;
-            console.error(err);
+          function activate(index) {
+            tabs.forEach(function (button, i) {
+              var label = button.getAttribute('data-label');
+              button.textContent = '';
+              if (i === index) {
+                var u = document.createElement('u');
+                u.textContent = label;
+                button.appendChild(u);
+                button.setAttribute('aria-current', 'page');
+              } else {
+                button.textContent = label;
+                button.removeAttribute('aria-current');
+              }
+            });
+            panels.forEach(function (panel, i) {
+              panel.hidden = i !== index;
+            });
+          }
+
+          forms.forEach(function (form, index) {
+            var tab = document.createElement('button');
+            tab.type = 'button';
+            tab.setAttribute('data-form-tab', String(index));
+            tab.setAttribute('data-label', form.name);
+            nav.appendChild(tab);
+            tabs.push(tab);
+
+            var panel = document.createElement('div');
+            panel.setAttribute('data-form-panel', String(index));
+            panel.hidden = index !== 0;
+            root.appendChild(panel);
+            panels.push(panel);
+            CJF.render(panel, form.model, form.view, JSON.parse(JSON.stringify(data[form.name] || {})));
           });
-      }
 
-      window.addEventListener('popstate', function () {
-        load(routeFromLocation());
-      });
+          nav.addEventListener('click', function (event) {
+            var tab = event.target.closest('button[data-form-tab]');
+            if (!tab) return;
+            activate(Number(tab.getAttribute('data-form-tab')));
+          });
 
-      load(routeFromLocation());
+          activate(0);
+        })
+        .catch(function (err) {
+          root.textContent = 'Failed to load forms: ' + err.message;
+          console.error(err);
+        });
     })();
   </script>
 </body>

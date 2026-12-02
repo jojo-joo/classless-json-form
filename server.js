@@ -23,28 +23,26 @@ if (DEMO !== 'index' && DEMO !== 'test_materia') {
 }
 
 const parseJSON = source => JSON.parse(String(source).replace(/^\uFEFF/, ''));
+const labelOf = name => name.split(/[-_]/)
+  .filter(Boolean)
+  .map(part => part[0].toUpperCase() + part.slice(1))
+  .join(' ');
 
-const SCHEMAS = {};
-const DATA_FILES = {};
+const FORMS = [];
 for (const name of fs.readdirSync(DEMO_DIR)) {
   if (!name.endsWith('.json')) continue;
-  const route = name.slice(0, -5);
-  if (!route) continue;
-  const source = path.join(DEMO_DIR, name);
-  const cfg = parseJSON(fs.readFileSync(source, 'utf8'));
-  SCHEMAS[route] = { model: cfg.model, view: cfg.view };
-  DATA_FILES[route] = source;
+  const key = name.slice(0, -5);
+  if (!key) continue;
+  const file = path.join(DEMO_DIR, name);
+  const cfg = parseJSON(fs.readFileSync(file, 'utf8'));
+  FORMS.push({name: labelOf(key), model: cfg.model, view: cfg.view, file});
 }
-if (SCHEMAS.index) {
-  SCHEMAS['index.html'] = SCHEMAS.index;
-  DATA_FILES['index.html'] = DATA_FILES.index;
+if (!FORMS.length) {
+  console.error(`No forms found in ${DEMO_DIR}`);
+  process.exit(1);
 }
-console.log(`Routes: ${Object.keys(DATA_FILES).filter(route => route !== 'index.html').join(', ')}`);
 
-const STATIC = {
-  '/pico.css': ['pico.css', 'text/css; charset=utf-8', 'public, max-age=3600']
-};
-
+const FORM_SCHEMAS = FORMS.map(({name, model, view}) => ({name, model, view}));
 const MATERIA_CSS = path.join(ROOT, '..', 'classless-materia-css', 'classless.materia.css');
 
 const send = (res, status, body, type, cache) => {
@@ -63,122 +61,53 @@ const sendJSON = (res, status, value) => {
 const sendFile = (res, file, type, cache) => {
   fs.readFile(file, (err, data) => {
     if (err) {
-      if (err.code === 'ENOENT') sendJSON(res, 404, { error: 'not found' });
-      else sendJSON(res, 500, { error: 'read failed' });
+      if (err.code === 'ENOENT') sendJSON(res, 404, {error: 'not found'});
+      else sendJSON(res, 500, {error: 'read failed'});
       return;
     }
     send(res, 200, data, type, cache);
   });
 };
 
-const readBody = req => new Promise((resolve, reject) => {
-  let body = '';
-  req.on('data', chunk => {
-    body += chunk;
-    if (body.length > 1024 * 1024) {
-      reject(new Error('request body too large'));
-      req.destroy();
-    }
-  });
-  req.on('end', () => resolve(body));
-  req.on('error', reject);
-});
-
-const sendData = (res, file) => {
-  fs.readFile(file, (err, body) => {
-    if (err) {
-      if (err.code === 'ENOENT') sendJSON(res, 404, { error: 'not found' });
-      else sendJSON(res, 500, { error: 'read failed' });
-      return;
-    }
-    let cfg;
-    try {
-      cfg = parseJSON(body);
-    } catch (parseError) {
-      sendJSON(res, 500, { error: 'invalid JSON' });
-      return;
-    }
-    sendJSON(res, 200, cfg.data === undefined ? {} : cfg.data);
-  });
+const sendData = res => {
+  Promise.all(FORMS.map(form =>
+    fs.promises.readFile(form.file, 'utf8').then(source => ({
+      name: form.name,
+      data: parseJSON(source).data || {}
+    }))
+  )).then(data => sendJSON(res, 200, data))
+    .catch(() => sendJSON(res, 500, {error: 'read failed'}));
 };
 
-const server = http.createServer(async (req, res) => {
-  let url;
-  try {
-    url = new URL(req.url, 'http://localhost');
-  } catch (err) {
-    sendJSON(res, 400, { error: 'bad url' });
-    return;
-  }
-
+const server = http.createServer((req, res) => {
   let pathname;
   try {
-    pathname = decodeURIComponent(url.pathname);
+    pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   } catch (err) {
-    sendJSON(res, 400, { error: 'bad path' });
+    sendJSON(res, 400, {error: 'bad path'});
     return;
   }
   if (pathname.length > 1) pathname = pathname.replace(/\/+$/, '');
 
-  console.log(`${req.method} ${pathname}${url.search}`);
+  console.log(`${req.method} ${pathname}`);
 
-  if (req.method === 'GET' && pathname === '/schemas.json') {
-    sendJSON(res, 200, SCHEMAS);
-    return;
-  }
-
-  if (req.method === 'GET' && pathname === '/schema.json') {
-    const route = url.searchParams.get('route') || 'index';
-    const schema = SCHEMAS[route];
-    if (!schema) {
-      sendJSON(res, 404, { error: `unknown route: ${route}` });
-      return;
-    }
-    sendJSON(res, 200, schema);
+  if (req.method === 'GET' && pathname === '/forms.json') {
+    sendJSON(res, 200, FORM_SCHEMAS);
     return;
   }
 
   if (req.method === 'GET' && pathname === '/data.json') {
-    const route = url.searchParams.get('route') || 'index';
-    const file = DATA_FILES[route];
-    if (!file) {
-      sendJSON(res, 404, { error: `unknown route: ${route}` });
-      return;
-    }
-    sendData(res, file);
+    sendData(res);
     return;
   }
 
-  if (req.method === 'POST' && pathname.startsWith('/api/')) {
-    let body;
-    try {
-      body = await readBody(req);
-    } catch (err) {
-      sendJSON(res, 413, { error: err.message });
-      return;
-    }
-
-    let payload;
-    try {
-      payload = body ? JSON.parse(body) : null;
-    } catch (err) {
-      sendJSON(res, 400, { error: 'invalid JSON' });
-      return;
-    }
-
-    console.log('POST payload:', JSON.stringify(payload));
-    sendJSON(res, 200, { ok: true, url: pathname, received: payload });
+  if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
+    sendFile(res, path.join(ROOT, 'index.html'), 'text/html; charset=utf-8', 'no-cache');
     return;
   }
 
   if (req.method === 'GET' && (pathname === '/materia.css' || pathname === '/classless-materia-css/classless.materia.css')) {
     sendFile(res, MATERIA_CSS, 'text/css; charset=utf-8', 'no-cache');
-    return;
-  }
-
-  if (req.method === 'GET' && STATIC[pathname]) {
-    const [file, type, cache] = STATIC[pathname];
-    sendFile(res, path.join(ROOT, file), type, cache);
     return;
   }
 
@@ -188,13 +117,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (req.method === 'GET' &&
-    (pathname === '/' || pathname === '/index.html' || DATA_FILES[pathname.slice(1)])) {
-    sendFile(res, path.join(ROOT, 'index.html'), 'text/html; charset=utf-8', 'no-cache');
-    return;
-  }
-
-  sendJSON(res, 404, { error: 'not found' });
+  sendJSON(res, 404, {error: 'not found'});
 });
 
 server.on('error', err => {
@@ -204,4 +127,5 @@ server.on('error', err => {
 
 server.listen(PORT, () => {
   console.log(`CJF ${DEMO} demo: http://localhost:${PORT}/`);
+  console.log(`Forms: ${FORMS.map(form => form.name).join(', ')}`);
 });

@@ -173,15 +173,7 @@
       {"label":"MQTT Pub Topic1","scope":"#/properties/info/properties/mqtt_pub_topic1"},
       {"label":"MQTT Pub Topic2","scope":"#/properties/info/properties/mqtt_pub_topic2"},
       {"label":"MQTT Pub Topic3","scope":"#/properties/info/properties/mqtt_pub_topic3"},
-      {"label":"HTTP API Token","scope":"#/properties/info/properties/http_api_token"},
-      {
-        "type": "Button",
-        "title": "Main",
-        "action": {
-          "method": "GET",
-          "url": "/"
-        }
-      }
+      {"label":"HTTP API Token","scope":"#/properties/info/properties/http_api_token"}
     ]
   },
   "data": {

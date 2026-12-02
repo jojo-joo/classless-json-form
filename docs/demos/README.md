@@ -55,8 +55,8 @@ Output goes to `docs/.vitepress/generated/demos.json` and is not committed.
 ## Notes
 
 - All examples are read-only: text controls are rendered with `readonly`,
-  checkboxes/radios/selects with `disabled`, interactive buttons are removed,
-  and the generated `<form>` is converted to a `<div>`.
+  checkboxes/radios/selects with `disabled`, and the generated `<form>` is
+  converted to a `<div>`.
 - The same model/view/data triple may not be repeated inside one file, because
   the generated DOM ids are derived from its content.
 - Files are read from this directory only (no subdirectories).

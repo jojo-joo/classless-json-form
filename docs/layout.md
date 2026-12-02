@@ -15,7 +15,7 @@ All layouts need to declare an `elements` property which contains the children w
 
 ## type
 
-By default, JSON Forms supports four different kinds of layouts: `VerticalLayout` and `HorizontalLayout`, a slightly modified version of the vertical layout called `Group`, as well as `Categorization`, which is often used to bundle related data, for instance by means of Tabs. Those four core layouts are detailed in the following.
+By default, JSON Forms supports four different kinds of layouts: `VerticalLayout` and `HorizontalLayout`, a slightly modified version of the vertical layout called `Group`, as well as `Categorization`, which is often used to bundle related data into collapsible sections. Those four core layouts are detailed in the following.
 
 On the root layout, `options.form` controls the label placement of the whole form. It defaults to `"stacked"` (labels above the controls); use `"aligned"` to align labels to the left, or `"aligned-A-B"` to set the grid ratio, for example `"aligned-1-1"`.
 
@@ -99,7 +99,7 @@ Groups are very similar to `VerticalLayout`s but feature an additional mandatory
 
 ### Categorization
 
-Categorization uses the `Categorization` type and can only contain elements of type `Category`. A `Category` itself acts as a container and has an `elements` of its own as well as a `label` that describes the contained data. Categorizations are typically used to structure controls with related data, e.g. 'Personal Data' and 'Dietary requirements' as demonstrated in example below.
+Categorization uses the `Categorization` type and can only contain elements of type `Category`. A `Category` itself acts as a container and has an `elements` of its own as well as a `label` that describes the contained data. Each category is rendered as a `details` block with the label as its `summary`; the first category is open by default.
 
 ```json
 {
@@ -127,4 +127,4 @@ Categorization uses the `Categorization` type and can only contain elements of t
 
 <CjfDemos :models="categorizationDemo.models" :views="categorizationDemo.views" :data="categorizationDemo.data" />
 
-In the example above note how each child within the elements is of type `Category`. The selected category is marked with `<kbd>`; click another label to switch panels.
+In the example above note how each child within the elements is of type `Category`. Click a summary to expand or collapse its section.

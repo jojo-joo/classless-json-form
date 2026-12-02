@@ -195,22 +195,6 @@
             ]
           }
         ]
-      },
-      {
-        "type": "Button",
-        "title": "Save",
-        "action": {
-          "method": "POST",
-          "url": "/api/config"
-        }
-      },
-      {
-        "type": "Button",
-        "title": "Main",
-        "action": {
-          "method": "GET",
-          "url": "/"
-        }
       }
     ]
   },

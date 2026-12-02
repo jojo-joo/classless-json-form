@@ -247,11 +247,6 @@ const renderDemos = demos => {
 
     container.innerHTML = form.innerHTML
 
-    // Interactive buttons are removed, except the classless categorization tabs.
-    container.querySelectorAll(
-      'button:not([data-tab]), input[type=button], input[type=submit], input[type=reset]'
-    ).forEach(element => element.remove())
-
     // Force the form controls read-only. Text-like controls can stay focusable
     // so values remain selectable; checkboxes/selects/radios have to be disabled.
     container.querySelectorAll('input, select, textarea').forEach(element => {
