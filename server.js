@@ -106,6 +106,11 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (req.method === 'GET' && pathname === '/pico.css') {
+    sendFile(res, path.join(ROOT, 'pico.css'), 'text/css; charset=utf-8', 'public, max-age=3600');
+    return;
+  }
+
   if (req.method === 'GET' && (pathname === '/materia.css' || pathname === '/classless-materia-css/classless.materia.css')) {
     sendFile(res, MATERIA_CSS, 'text/css; charset=utf-8', 'no-cache');
     return;

@@ -7,14 +7,23 @@
   <title>Classless JSON Form</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../classless-materia-css/classless.materia.css">
+  <!-- <link rel="stylesheet" href="/pico.css"> -->
   <style>
     :root{color-scheme:light dark}
     body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.5 system-ui,sans-serif}
     main>p{margin:1em 0;color:#888}
-    [data-tabs]{display:flex;flex-wrap:wrap;align-items:center;gap:1em;margin:0 0 1em}
-    [data-tabs] button{appearance:none;width:auto;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;cursor:pointer}
+    [data-tabs]{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:1em;margin:0 0 1em}
+    [data-tabs] button{appearance:none;width:auto;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;text-align:left;cursor:pointer}
     [data-tabs] button[aria-current=page]{cursor:default}
     [data-form-panel][hidden]{display:none}
+    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=submit]):not([type=button]):not([type=reset]),
+    select {
+      height: 1.75rem;
+      padding-top: 0.125rem;
+      padding-bottom: 0.125rem;
+      margin: 0;
+      line-height: 1.25;
+    }
   </style>
 </head>
 
