@@ -6,7 +6,8 @@
         "type": "object",
         "properties": {
           "device_id": {"type": "string"},
-          "date_time": {"type": "string", "format": "date-time"}
+          "date_time": {"type": "string", "format": "date-time"},
+          "ir1": {"type": "number", "oneOf": [{"const": 0, "title": "Erase"},{"const": 1, "title": "Study"},{"const": 2, "title": "Send"}]}
         }
       }
     }
@@ -18,7 +19,8 @@
     },
     "elements": [
       {"scope": "#/properties/status/properties/device_id"},
-      {"scope": "#/properties/status/properties/date_time"}
+      {"scope": "#/properties/status/properties/date_time"},
+      {"scope": "#/properties/status/properties/ir1", "options": {"format": "button"}}
     ]
   },
   "data": {
