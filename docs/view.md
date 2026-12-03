@@ -49,11 +49,21 @@ The root view can define one form-level upload URL with `options.post`:
 }
 ```
 
-`post` is a non-empty string and there can only be one per form. Only POST is supported for now; PUT may be added later. Controls using `options.format: "button"` send the clicked value to this URL.
+`post` is a non-empty string and there can only be one per form. Only POST is supported for now; PUT may be added later. Controls using `options.format: "button"` send the clicked value keyed by their property name to this URL.
 
 ## Available elements
 
-- [Controls](/controls): `Control` with a `scope` (and a `label`); `type` may be omitted because `Control` is the default element type
+- [Controls](/controls): `Control` with a `scope` (and a `label`); `type` may be omitted because `Control` is the default element type. For JSON Forms compatibility, include `"type": "Control"` explicitly.
 - [Labels](/labels): UI Schema label, JSON Schema `title`, derived property names, and `oneOf` enum titles
 - [Layouts](/layout): `VerticalLayout`, `HorizontalLayout`, `Group`, `Categorization` / `Category`
 - [Rules](/rules): `rule` with `HIDE` / `SHOW` / `DISABLE` / `ENABLE` and a `const` / `not` condition
+
+## JSON Forms compatibility
+
+The model, view and data use the JSON Forms vocabulary. To keep a view portable:
+
+- write `"type": "Control"` explicitly; JSON Forms does not default it,
+- use `enum` or `oneOf` with `const` / `title` for choices,
+- keep `Categorization` children as `Category`.
+
+Options such as `form`, `post`, `format` and `submit` are c-jsonforms extensions; JSON Forms ignores them. JSON Forms renders `Categorization` as tabs, while c-jsonforms renders it as collapsible details.

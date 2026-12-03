@@ -5,138 +5,46 @@
       "info": {
         "type": "object",
         "properties": {
-          "device_id": {
-            "type": "string",
-            "readOnly": true
-          },
-          "product_name": {
-            "type": "string",
-            "readOnly": true
-          },
-          "model_name": {
-            "type": "string",
-            "readOnly": true
-          },
-          "hardware_version": {
-            "type": "string",
-            "readOnly": true
-          },
-          "firmware_version": {
-            "type": "string",
-            "readOnly": true
-          },
-          "api_version": {
-            "type": "string",
-            "readOnly": true
-          },
-          "up_time": {
-            "type": "string",
-            "readOnly": true
-          },
-          "boot_count": {
-            "type": "string",
-            "readOnly": true
-          },
-          "restart_reason": {
-            "type": "string",
-            "readOnly": true
-          },
-          "ap_rssi": {
-            "type": "string",
-            "readOnly": true
-          },
-          "mac_address": {
-            "type": "string",
-            "readOnly": true
-          },
-          "ip_address": {
-            "type": "string",
-            "readOnly": true
-          },
-          "gateway_ip": {
-            "type": "string",
-            "readOnly": true
-          },
-          "subnet_mask": {
-            "type": "string",
-            "readOnly": true
-          },
-          "main_dns": {
-            "type": "string",
-            "readOnly": true
-          },
-          "backup_dns": {
-            "type": "string",
-            "readOnly": true
-          },
-          "mqtt_client_id": {
-            "type": "string",
-            "readOnly": true
-          },
-          "mqtt_tele_topic": {
-            "type": "string",
-            "readOnly": true
-          },
-          "mqtt_sub_topic": {
-            "type": "string",
-            "readOnly": true
-          },
-          "mqtt_pub_topic": {
-            "type": "string",
-            "readOnly": true
-          },
-          "mqtt_pub_topic1": {
-            "type": "string",
-            "readOnly": true
-          },
-          "mqtt_pub_topic2": {
-            "type": "string",
-            "readOnly": true
-          },
-          "mqtt_pub_topic3": {
-            "type": "string",
-            "readOnly": true
-          },
-          "http_api_token": {
-            "type": "string",
-            "readOnly": true
-          },
+          "device_id": {"type": "string", "readOnly": true},
+          "product_name": {"type": "string", "readOnly": true},
+          "model_name": {"type": "string", "readOnly": true},
+          "hardware_version": {"type": "string", "readOnly": true},
+          "firmware_version": {"type": "string", "readOnly": true},
+          "api_version": {"type": "string", "readOnly": true},
+          "up_time": {"type": "string", "readOnly": true},
+          "boot_count": {"type": "string", "readOnly": true},
+          "restart_reason": {"type": "string", "readOnly": true},
+          "ap_rssi": {"type": "string", "readOnly": true},
+          "mac_address": {"type": "string", "readOnly": true},
+          "ip_address": {"type": "string", "readOnly": true},
+          "gateway_ip": {"type": "string", "readOnly": true},
+          "subnet_mask": {"type": "string", "readOnly": true},
+          "main_dns": {"type": "string", "readOnly": true},
+          "backup_dns": {"type": "string", "readOnly": true},
+          "mqtt_client_id": {"type": "string", "readOnly": true},
+          "mqtt_tele_topic": {"type": "string", "readOnly": true},
+          "mqtt_sub_topic": {"type": "string", "readOnly": true},
+          "mqtt_pub_topic": {"type": "string", "readOnly": true},
+          "mqtt_pub_topic1": {"type": "string", "readOnly": true},
+          "mqtt_pub_topic2": {"type": "string", "readOnly": true},
+          "mqtt_pub_topic3": {"type": "string", "readOnly": true},
+          "http_api_token": {"type": "string", "readOnly": true},
           "network_interfaces": {
             "type": "array",
             "readOnly": true,
             "items": {
               "type": "object",
               "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "up": {
-                  "type": "boolean"
-                },
-                "link_up": {
-                  "type": "boolean"
-                },
-                "ip": {
-                  "type": "string"
-                },
-                "netmask": {
-                  "type": "string"
-                },
-                "gw": {
-                  "type": "string"
-                },
-                "mac": {
-                  "type": "string"
-                },
-                "ip_alloc": {
-                  "type": "string"
-                },
-                "dns1": {
-                  "type": "string"
-                },
-                "dns2": {
-                  "type": "string"
-                }
+                "name": {"type": "string"},
+                "up": {"type": "boolean"},
+                "link_up": {"type": "boolean"},
+                "ip": {"type": "string"},
+                "netmask": {"type": "string"},
+                "gw": {"type": "string"},
+                "mac": {"type": "string"},
+                "ip_alloc": {"type": "string"},
+                "dns1": {"type": "string"},
+                "dns2": {"type": "string"}
               }
             }
           }
@@ -150,30 +58,30 @@
       "form": "aligned-1-1"
     },
     "elements": [
-      {"label":"Device ID","scope":"#/properties/info/properties/device_id"},
-      {"label":"Product Name","scope":"#/properties/info/properties/product_name"},
-      {"label":"Model Name","scope":"#/properties/info/properties/model_name"},
-      {"label":"Hardware Version","scope":"#/properties/info/properties/hardware_version"},
-      {"label":"Firmware Version","scope":"#/properties/info/properties/firmware_version"},
-      {"label":"API Version","scope":"#/properties/info/properties/api_version"},
-      {"label":"Up Time","scope":"#/properties/info/properties/up_time"},
-      {"label":"Boot Count","scope":"#/properties/info/properties/boot_count"},
-      {"label":"Restart Reason","scope":"#/properties/info/properties/restart_reason"},
-      {"label":"AP RSSI","scope":"#/properties/info/properties/ap_rssi"},
-      {"label":"MAC Address","scope":"#/properties/info/properties/mac_address"},
-      {"label":"IP Address","scope":"#/properties/info/properties/ip_address"},
-      {"label":"Gateway IP","scope":"#/properties/info/properties/gateway_ip"},
-      {"label":"Subnet Mask","scope":"#/properties/info/properties/subnet_mask"},
-      {"label":"Main DNS","scope":"#/properties/info/properties/main_dns"},
-      {"label":"Backup DNS","scope":"#/properties/info/properties/backup_dns"},
-      {"label":"MQTT Client ID","scope":"#/properties/info/properties/mqtt_client_id"},
-      {"label":"MQTT Tele Topic","scope":"#/properties/info/properties/mqtt_tele_topic"},
-      {"label":"MQTT Sub Topic","scope":"#/properties/info/properties/mqtt_sub_topic"},
-      {"label":"MQTT Pub Topic","scope":"#/properties/info/properties/mqtt_pub_topic"},
-      {"label":"MQTT Pub Topic1","scope":"#/properties/info/properties/mqtt_pub_topic1"},
-      {"label":"MQTT Pub Topic2","scope":"#/properties/info/properties/mqtt_pub_topic2"},
-      {"label":"MQTT Pub Topic3","scope":"#/properties/info/properties/mqtt_pub_topic3"},
-      {"label":"HTTP API Token","scope":"#/properties/info/properties/http_api_token"}
+      {"label":"Device ID","scope":"#/properties/info/properties/device_id","type":"Control"},
+      {"label":"Product Name","scope":"#/properties/info/properties/product_name","type":"Control"},
+      {"label":"Model Name","scope":"#/properties/info/properties/model_name","type":"Control"},
+      {"label":"Hardware Version","scope":"#/properties/info/properties/hardware_version","type":"Control"},
+      {"label":"Firmware Version","scope":"#/properties/info/properties/firmware_version","type":"Control"},
+      {"label":"API Version","scope":"#/properties/info/properties/api_version","type":"Control"},
+      {"label":"Up Time","scope":"#/properties/info/properties/up_time","type":"Control"},
+      {"label":"Boot Count","scope":"#/properties/info/properties/boot_count","type":"Control"},
+      {"label":"Restart Reason","scope":"#/properties/info/properties/restart_reason","type":"Control"},
+      {"label":"AP RSSI","scope":"#/properties/info/properties/ap_rssi","type":"Control"},
+      {"label":"MAC Address","scope":"#/properties/info/properties/mac_address","type":"Control"},
+      {"label":"IP Address","scope":"#/properties/info/properties/ip_address","type":"Control"},
+      {"label":"Gateway IP","scope":"#/properties/info/properties/gateway_ip","type":"Control"},
+      {"label":"Subnet Mask","scope":"#/properties/info/properties/subnet_mask","type":"Control"},
+      {"label":"Main DNS","scope":"#/properties/info/properties/main_dns","type":"Control"},
+      {"label":"Backup DNS","scope":"#/properties/info/properties/backup_dns","type":"Control"},
+      {"label":"MQTT Client ID","scope":"#/properties/info/properties/mqtt_client_id","type":"Control"},
+      {"label":"MQTT Tele Topic","scope":"#/properties/info/properties/mqtt_tele_topic","type":"Control"},
+      {"label":"MQTT Sub Topic","scope":"#/properties/info/properties/mqtt_sub_topic","type":"Control"},
+      {"label":"MQTT Pub Topic","scope":"#/properties/info/properties/mqtt_pub_topic","type":"Control"},
+      {"label":"MQTT Pub Topic1","scope":"#/properties/info/properties/mqtt_pub_topic1","type":"Control"},
+      {"label":"MQTT Pub Topic2","scope":"#/properties/info/properties/mqtt_pub_topic2","type":"Control"},
+      {"label":"MQTT Pub Topic3","scope":"#/properties/info/properties/mqtt_pub_topic3","type":"Control"},
+      {"label":"HTTP API Token","scope":"#/properties/info/properties/http_api_token","type":"Control"}
     ]
   },
   "data": {

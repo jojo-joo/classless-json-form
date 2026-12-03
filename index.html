@@ -366,10 +366,11 @@
     ).join('');
   };
 
-  const objectHTML = (label, required, s, path, ro, attrs) => {
-    return `<fieldset${attrs}>${label ? `<legend${required ? ' data-req' : ''}>${esc(label)}</legend>` : ''}` +
-      `${autoFields(s, path, ro)}</fieldset>`;
-  };
+  const fieldsetHTML = (label, body, attrs, required) =>
+    `<fieldset${attrs}>${label ? `<legend${required ? ' data-req' : ''}>${esc(label)}</legend>` : ''}${body}</fieldset>`;
+
+  const objectHTML = (label, required, s, path, ro, attrs) =>
+    fieldsetHTML(label, autoFields(s, path, ro), attrs, required);
 
   const tableLabel = (s, key) => (s && typeof s.title === 'string') ? s.title : humanize(key);
 
@@ -458,7 +459,7 @@
     const body = (n.elements || []).map(e =>
       viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro})
     ).join('');
-    return `<fieldset${ruleAttrs(n, ctx)}>${label ? `<legend>${esc(label)}</legend>` : ''}${body}</fieldset>`;
+    return fieldsetHTML(label, body, ruleAttrs(n, ctx), false);
   };
 
   const categoryHTML = (n, ctx, open) => {

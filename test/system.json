@@ -2,24 +2,8 @@
   "model": {
     "type": "object",
     "properties": {
-      "restart": {
-        "type": "number",
-        "oneOf": [
-          {
-            "const": 10,
-            "title": "Restart"
-          }
-        ]
-      },
-      "reset": {
-        "type": "number",
-        "oneOf": [
-          {
-            "const": 10,
-            "title": "Reset"
-          }
-        ]
-      }
+      "restart": {"type": "number", "oneOf": [{"const": 10, "title": "Restart"}]},
+      "reset": {"type": "number", "oneOf": [{"const": 10, "title": "Reset"}]}
     }
   },
   "view": {
@@ -29,20 +13,8 @@
       "post": "/api/system"
     },
     "elements": [
-      {
-        "scope": "#/properties/restart",
-        "label": false,
-        "options": {
-          "format": "button"
-        }
-      },
-      {
-        "scope": "#/properties/reset",
-        "label": false,
-        "options": {
-          "format": "button"
-        }
-      }
+      {"scope":"#/properties/restart","label":false,"options":{"format":"button"},"type":"Control"},
+      {"scope":"#/properties/reset","label":false,"options":{"format":"button"},"type":"Control"}
     ]
   },
   "data": {}

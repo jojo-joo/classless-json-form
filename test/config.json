@@ -5,131 +5,47 @@
       "config": {
         "type": "object",
         "properties": {
-          "wifi_ssid": {
-            "type": "string"
-          },
-          "wifi_password": {
-            "type": "string"
-          },
-          "wifi_bssid": {
-            "type": "string"
-          },
-          "wifi_dhcp": {
-            "type": "boolean"
-          },
-          "wifi_static_ip": {
-            "type": "string"
-          },
-          "wifi_gateway_ip": {
-            "type": "string"
-          },
-          "wifi_sub_mask": {
-            "type": "string"
-          },
-          "wifi_main_dns": {
-            "type": "string"
-          },
-          "wifi_auto_prof": {
-            "type": "boolean"
-          },
-          "wifi_max_reconnects": {
-            "type": "string"
-          },
-          "wifi_enable": {
-            "type": "boolean"
-          },
-          "general_project_name": {
-            "type": "string"
-          },
-          "general_group_name": {
-            "type": "string"
-          },
-          "general_tele_period": {
-            "type": "string"
-          },
-          "general_ntp_server": {
-            "type": "string"
-          },
-          "general_dns_server": {
-            "type": "string"
-          },
-          "general_physical_operation": {
-            "type": "boolean"
-          },
-          "general_restore_state": {
-            "type": "boolean"
-          },
-          "general_webui_username": {
-            "type": "string"
-          },
-          "general_webui_password": {
-            "type": "string"
-          },
-          "general_allow_api_token": {
-            "type": "boolean"
-          },
-          "general_enable_light_report": {
-            "type": "boolean"
-          },
-          "general_power_indication": {
-            "type": "boolean"
-          },
-          "general_auto_reboot": {
-            "type": "boolean"
-          },
-          "mqtt_broker_address": {
-            "type": "string"
-          },
-          "mqtt_broker_port": {
-            "type": "string"
-          },
-          "mqtt_username": {
-            "type": "string"
-          },
-          "mqtt_password": {
-            "type": "string"
-          },
-          "mqtt_version_5": {
-            "type": "boolean"
-          },
-          "mqtt_clean_session": {
-            "type": "boolean"
-          },
-          "mqtt_auto_topic_generation": {
-            "type": "boolean"
-          },
-          "mqtt_tele_topic": {
-            "type": "string"
-          },
-          "tcp_server_address": {
-            "type": "string"
-          },
-          "tcp_server_port": {
-            "type": "string"
-          },
-          "ntp_server_address": {
-            "type": "string"
-          },
-          "ntp_server_port": {
-            "type": "string"
-          },
-          "wifi_scan": {
-            "type": "number"
-          },
-          "wifi_connect": {
-            "type": "number"
-          }
+          "wifi_ssid": {"type": "string"},
+          "wifi_password": {"type": "string"},
+          "wifi_bssid": {"type": "string"},
+          "wifi_dhcp": {"type": "boolean"},
+          "wifi_static_ip": {"type": "string"},
+          "wifi_gateway_ip": {"type": "string"},
+          "wifi_sub_mask": {"type": "string"},
+          "wifi_main_dns": {"type": "string"},
+          "wifi_auto_prof": {"type": "boolean"},
+          "wifi_max_reconnects": {"type": "string"},
+          "wifi_enable": {"type": "boolean"},
+          "general_project_name": {"type": "string"},
+          "general_group_name": {"type": "string"},
+          "general_tele_period": {"type": "string"},
+          "general_ntp_server": {"type": "string"},
+          "general_dns_server": {"type": "string"},
+          "general_physical_operation": {"type": "boolean"},
+          "general_restore_state": {"type": "boolean"},
+          "general_webui_username": {"type": "string"},
+          "general_webui_password": {"type": "string"},
+          "general_allow_api_token": {"type": "boolean"},
+          "general_enable_light_report": {"type": "boolean"},
+          "general_power_indication": {"type": "boolean"},
+          "general_auto_reboot": {"type": "boolean"},
+          "mqtt_broker_address": {"type": "string"},
+          "mqtt_broker_port": {"type": "string"},
+          "mqtt_username": {"type": "string"},
+          "mqtt_password": {"type": "string"},
+          "mqtt_version_5": {"type": "boolean"},
+          "mqtt_clean_session": {"type": "boolean"},
+          "mqtt_auto_topic_generation": {"type": "boolean"},
+          "mqtt_tele_topic": {"type": "string"},
+          "tcp_server_address": {"type": "string"},
+          "tcp_server_port": {"type": "string"},
+          "ntp_server_address": {"type": "string"},
+          "ntp_server_port": {"type": "string"},
+          "wifi_scan": {"type": "number"},
+          "wifi_connect": {"type": "number"}
         }
       },
-      "save": {
-        "type": "string",
-        "oneOf": [
-          {
-            "const": "save",
-            "title": "Save"
-          }
-        ]
-      }
+      "save": {"type": "string", "oneOf": [{"const": "save", "title": "Save"}]}
     }
   },
   "view": {
@@ -146,75 +62,67 @@
             "label": "WiFi",
             "type": "Category",
             "elements": [
-              {"label":"SSID","scope":"#/properties/config/properties/wifi_ssid"},
-              {"label":"Password","scope":"#/properties/config/properties/wifi_password"},
-              {"label":"BSSID","scope":"#/properties/config/properties/wifi_bssid"},
-              {"label":"Auto Profile","scope":"#/properties/config/properties/wifi_auto_prof","options":{"format":"switch"}},
-              {"label":"Max Reconnects","scope":"#/properties/config/properties/wifi_max_reconnects"},
-              {"label":"Enable","scope":"#/properties/config/properties/wifi_enable","options":{"format":"switch"}},
-              {"label":"Use DHCP","scope":"#/properties/config/properties/wifi_dhcp","options":{"format":"switch"}},
-              {"label":"Static IP","scope":"#/properties/config/properties/wifi_static_ip","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}}},
-              {"label":"Gateway IP","scope":"#/properties/config/properties/wifi_gateway_ip","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}}},
-              {"label":"Subnet Mask","scope":"#/properties/config/properties/wifi_sub_mask","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}}},
-              {"label":"Main DNS","scope":"#/properties/config/properties/wifi_main_dns","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}}}
+              {"label":"SSID","scope":"#/properties/config/properties/wifi_ssid","type":"Control"},
+              {"label":"Password","scope":"#/properties/config/properties/wifi_password","type":"Control"},
+              {"label":"BSSID","scope":"#/properties/config/properties/wifi_bssid","type":"Control"},
+              {"label":"Auto Profile","scope":"#/properties/config/properties/wifi_auto_prof","options":{"format":"switch"},"type":"Control"},
+              {"label":"Max Reconnects","scope":"#/properties/config/properties/wifi_max_reconnects","type":"Control"},
+              {"label":"Enable","scope":"#/properties/config/properties/wifi_enable","options":{"format":"switch"},"type":"Control"},
+              {"label":"Use DHCP","scope":"#/properties/config/properties/wifi_dhcp","options":{"format":"switch"},"type":"Control"},
+              {"label":"Static IP","scope":"#/properties/config/properties/wifi_static_ip","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}},"type":"Control"},
+              {"label":"Gateway IP","scope":"#/properties/config/properties/wifi_gateway_ip","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}},"type":"Control"},
+              {"label":"Subnet Mask","scope":"#/properties/config/properties/wifi_sub_mask","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}},"type":"Control"},
+              {"label":"Main DNS","scope":"#/properties/config/properties/wifi_main_dns","rule":{"effect":"HIDE","condition":{"scope":"#/properties/config/properties/wifi_dhcp","schema":{"const":true}}},"type":"Control"}
             ]
           },
           {
             "label": "General",
             "type": "Category",
             "elements": [
-              {"label":"Project Name","scope":"#/properties/config/properties/general_project_name"},
-              {"label":"Group Name","scope":"#/properties/config/properties/general_group_name"},
-              {"label":"Telemetry Period","scope":"#/properties/config/properties/general_tele_period"},
-              {"label":"NTP Server","scope":"#/properties/config/properties/general_ntp_server"},
-              {"label":"DNS Server","scope":"#/properties/config/properties/general_dns_server"},
-              {"label":"Physical Operation","scope":"#/properties/config/properties/general_physical_operation","options":{"format":"switch"}},
-              {"label":"Restore State","scope":"#/properties/config/properties/general_restore_state","options":{"format":"switch"}},
-              {"label":"WebUI Username","scope":"#/properties/config/properties/general_webui_username"},
-              {"label":"WebUI Password","scope":"#/properties/config/properties/general_webui_password"},
-              {"label":"Allow API Token","scope":"#/properties/config/properties/general_allow_api_token","options":{"format":"switch"}},
-              {"label":"Enable Light Report","scope":"#/properties/config/properties/general_enable_light_report","options":{"format":"switch"}},
-              {"label":"Power Indication","scope":"#/properties/config/properties/general_power_indication","options":{"format":"switch"}},
-              {"label":"Auto Reboot","scope":"#/properties/config/properties/general_auto_reboot","options":{"format":"switch"}}
+              {"label":"Project Name","scope":"#/properties/config/properties/general_project_name","type":"Control"},
+              {"label":"Group Name","scope":"#/properties/config/properties/general_group_name","type":"Control"},
+              {"label":"Telemetry Period","scope":"#/properties/config/properties/general_tele_period","type":"Control"},
+              {"label":"NTP Server","scope":"#/properties/config/properties/general_ntp_server","type":"Control"},
+              {"label":"DNS Server","scope":"#/properties/config/properties/general_dns_server","type":"Control"},
+              {"label":"Physical Operation","scope":"#/properties/config/properties/general_physical_operation","options":{"format":"switch"},"type":"Control"},
+              {"label":"Restore State","scope":"#/properties/config/properties/general_restore_state","options":{"format":"switch"},"type":"Control"},
+              {"label":"WebUI Username","scope":"#/properties/config/properties/general_webui_username","type":"Control"},
+              {"label":"WebUI Password","scope":"#/properties/config/properties/general_webui_password","type":"Control"},
+              {"label":"Allow API Token","scope":"#/properties/config/properties/general_allow_api_token","options":{"format":"switch"},"type":"Control"},
+              {"label":"Enable Light Report","scope":"#/properties/config/properties/general_enable_light_report","options":{"format":"switch"},"type":"Control"},
+              {"label":"Power Indication","scope":"#/properties/config/properties/general_power_indication","options":{"format":"switch"},"type":"Control"},
+              {"label":"Auto Reboot","scope":"#/properties/config/properties/general_auto_reboot","options":{"format":"switch"},"type":"Control"}
             ]
           },
           {
             "label": "MQTT",
             "type": "Category",
             "elements": [
-              {"label":"Broker Address","scope":"#/properties/config/properties/mqtt_broker_address"},
-              {"label":"Broker Port","scope":"#/properties/config/properties/mqtt_broker_port"},
-              {"label":"Username","scope":"#/properties/config/properties/mqtt_username"},
-              {"label":"Password","scope":"#/properties/config/properties/mqtt_password"},
-              {"label":"MQTT Version 5","scope":"#/properties/config/properties/mqtt_version_5","options":{"format":"switch"}},
-              {"label":"Clean Session","scope":"#/properties/config/properties/mqtt_clean_session","options":{"format":"switch"}},
-              {"label":"Auto Topic Generation","scope":"#/properties/config/properties/mqtt_auto_topic_generation","options":{"format":"switch"}},
-              {"label":"Telemetry Topic","scope":"#/properties/config/properties/mqtt_tele_topic"}
+              {"label":"Broker Address","scope":"#/properties/config/properties/mqtt_broker_address","type":"Control"},
+              {"label":"Broker Port","scope":"#/properties/config/properties/mqtt_broker_port","type":"Control"},
+              {"label":"Username","scope":"#/properties/config/properties/mqtt_username","type":"Control"},
+              {"label":"Password","scope":"#/properties/config/properties/mqtt_password","type":"Control"},
+              {"label":"MQTT Version 5","scope":"#/properties/config/properties/mqtt_version_5","options":{"format":"switch"},"type":"Control"},
+              {"label":"Clean Session","scope":"#/properties/config/properties/mqtt_clean_session","options":{"format":"switch"},"type":"Control"},
+              {"label":"Auto Topic Generation","scope":"#/properties/config/properties/mqtt_auto_topic_generation","options":{"format":"switch"},"type":"Control"},
+              {"label":"Telemetry Topic","scope":"#/properties/config/properties/mqtt_tele_topic","type":"Control"}
             ]
           },
           {
             "label": "TCP / NTP",
             "type": "Category",
             "elements": [
-              {"label":"TCP Server Address","scope":"#/properties/config/properties/tcp_server_address"},
-              {"label":"TCP Server Port","scope":"#/properties/config/properties/tcp_server_port"},
-              {"label":"NTP Server Address","scope":"#/properties/config/properties/ntp_server_address"},
-              {"label":"NTP Server Port","scope":"#/properties/config/properties/ntp_server_port"},
-              {"label":"WiFi Scan","scope":"#/properties/config/properties/wifi_scan"},
-              {"label":"WiFi Connect","scope":"#/properties/config/properties/wifi_connect"}
+              {"label":"TCP Server Address","scope":"#/properties/config/properties/tcp_server_address","type":"Control"},
+              {"label":"TCP Server Port","scope":"#/properties/config/properties/tcp_server_port","type":"Control"},
+              {"label":"NTP Server Address","scope":"#/properties/config/properties/ntp_server_address","type":"Control"},
+              {"label":"NTP Server Port","scope":"#/properties/config/properties/ntp_server_port","type":"Control"},
+              {"label":"WiFi Scan","scope":"#/properties/config/properties/wifi_scan","type":"Control"},
+              {"label":"WiFi Connect","scope":"#/properties/config/properties/wifi_connect","type":"Control"}
             ]
           }
         ]
       },
-      {
-        "type": "Control",
-        "scope": "#/properties/save",
-        "label": false,
-        "options": {
-          "format": "button",
-          "submit": "all"
-        }
-      }
+      {"type":"Control","scope":"#/properties/save","label":false,"options":{"format":"button","submit":"all"}}
     ]
   },
   "data": {

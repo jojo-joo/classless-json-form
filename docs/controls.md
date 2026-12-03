@@ -17,7 +17,7 @@ A control is usually displaying the value of one property from the data in an UI
 
 A control is the smallest view element. It always has a `scope` and a label (either an explicit `label`, or a humanized property name used as the default label).
 
-`type: "Control"` is optional: it is the default for a view element that does not declare a layout type. Layout elements still need their explicit `type`.
+`type: "Control"` is optional in c-jsonforms: it is the default for a view element that does not declare a layout type. Layout elements still need their explicit `type`. For JSON Forms compatibility, set `type: "Control"` explicitly, because JSON Forms does not default it.
 
 ## `scope`
 
