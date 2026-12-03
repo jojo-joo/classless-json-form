@@ -34,6 +34,23 @@ The root view controls the form-wide label placement with `options.form`:
 }
 ```
 
+### Upload URL
+
+The root view can define one form-level upload URL with `options.post`:
+
+```json
+{
+  "type": "VerticalLayout",
+  "options": {
+    "form": "aligned-1-1",
+    "post": "/api/config"
+  },
+  "elements": []
+}
+```
+
+`post` is a non-empty string and there can only be one per form. Only POST is supported for now; PUT may be added later. Controls using `options.format: "button"` send the clicked value to this URL.
+
 ## Available elements
 
 - [Controls](/controls): `Control` with a `scope` (and a `label`); `type` may be omitted because `Control` is the default element type

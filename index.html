@@ -64,6 +64,7 @@
     v>:only-child{grid-column:1/-1}
     v>h{display:flex;gap:8px;min-width:0;flex-wrap:wrap}
     v>h>label{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
+    v>h>input[type=button]{flex:1 1 0;min-width:0;width:auto}
     fieldset{margin:.75em 0;padding:.5em 1em 1em;border:1px solid #8884;border-radius:8px}
     summary{font-weight:600;cursor:pointer}
     table{width:100%;border-collapse:collapse;margin:.5em 0}
@@ -295,6 +296,19 @@
     return `${h}</h>`;
   };
 
+  const buttonBody = (s, path, key, ro, submit) => {
+    const options = enumOptions(s);
+    let h = '<h>';
+    options.forEach(option => {
+      h += `<input type="button" value="${esc(option.label)}"` +
+        ` data-value="${esc(JSON.stringify(option.value))}"` +
+        ` data-key="${esc(key == null ? '' : key)}"` +
+        ` data-path="${esc(nameOf(path))}"${submit === 'all' ? ' data-submit="all"' : ''}` +
+        `${ro ? ' disabled data-lock' : ''}>`;
+    });
+    return `${h}</h>`;
+  };
+
   const scalarHTML = (s, path, id, opts) => {
     const options = enumOptions(s);
     if (options.length && opts.radio) return radioBody(s, path, id, opts.ro);
@@ -323,9 +337,19 @@
       return objectHTML(label, r.required, s, r.path, ro, attrs);
     }
 
+    const format = n.options && n.options.format;
+    if (format === 'button') {
+      const options = enumOptions(s);
+      if (!['boolean', 'number', 'string'].includes(s.type) || !options.length) {
+        throw new Error('CJF: format "button" needs boolean/number/string with enum');
+      }
+      const submit = n.options.submit === 'all' ? 'all' : 'value';
+      return vHTML(label, buttonBody(s, r.path, r.key, ro, submit), attrs, r.required, '');
+    }
+
     const id = idOf(r.path);
-    const radio = !!(n.options && n.options.format === 'radio');
-    const sw = !!(n.options && n.options.format === 'switch');
+    const radio = format === 'radio';
+    const sw = format === 'switch';
     const body = scalarHTML(s, r.path, id, {ro, radio, switch: sw});
     const forId = radio && enumOptions(s).length ? '' : id;
     return vHTML(label, body, attrs, r.required, forId);
@@ -502,6 +526,10 @@
     const opts = view.options || {};
     const form = opts.form === undefined ? 'stacked' : opts.form;
     if (typeof form !== 'string') throw new Error(`CJF: invalid form layout ${JSON.stringify(opts.form)}`);
+    if (opts.post !== undefined && (typeof opts.post !== 'string' || !opts.post)) {
+      throw new Error('CJF: options.post must be a non-empty string');
+    }
+    const post = opts.post ? ` data-post="${esc(opts.post)}"` : '';
     const ratio = /^aligned-(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(form);
     let layout = 'stacked';
     let style = '';
@@ -516,7 +544,7 @@
     const ctx = {schema: M, path: [], readonly: ro};
     const body = viewHTML(view, ctx);
 
-    return `<form id="cjf-form-${seq}" data-layout="${layout}"${style}>${body}</form>`;
+    return `<form id="cjf-form-${seq}" data-layout="${layout}"${style}${post}>${body}</form>`;
   };
 
   const collect = (form, base) => {
@@ -618,6 +646,34 @@
       });
       root.addEventListener('click', e => {
         if (!e.target || !e.target.closest) return;
+
+        const button = e.target.closest('input[type=button][data-value]');
+        if (button) {
+          const form = button.form;
+          const post = form && form.dataset.post;
+          if (!post) return;
+          let body;
+          if (button.dataset.submit === 'all') {
+            body = collect(form, form.__cjfData);
+            if (button.dataset.path) unset(body, button.dataset.path.split('.'));
+          } else {
+            try {
+              const value = JSON.parse(button.dataset.value);
+              body = button.dataset.key ? {[button.dataset.key]: value} : value;
+            } catch (err) {
+              return;
+            }
+          }
+          fetch(post, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+          }).catch(err => {
+            console.error(`CJF: POST ${post} failed`, err);
+          });
+          return;
+        }
+
         const summary = e.target.closest('summary');
         if (!summary) return;
         const details = summary.parentElement;

@@ -79,7 +79,20 @@ const sendData = res => {
     .catch(() => sendJSON(res, 500, {error: 'read failed'}));
 };
 
-const server = http.createServer((req, res) => {
+const readBody = req => new Promise((resolve, reject) => {
+  let body = '';
+  req.on('data', chunk => {
+    body += chunk;
+    if (body.length > 1024 * 1024) {
+      reject(new Error('request body too large'));
+      req.destroy();
+    }
+  });
+  req.on('end', () => resolve(body));
+  req.on('error', reject);
+});
+
+const server = http.createServer(async (req, res) => {
   let pathname;
   try {
     pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -98,6 +111,28 @@ const server = http.createServer((req, res) => {
 
   if (req.method === 'GET' && pathname === '/data.json') {
     sendData(res);
+    return;
+  }
+
+  if (req.method === 'POST' && pathname.startsWith('/api/')) {
+    let body;
+    try {
+      body = await readBody(req);
+    } catch (err) {
+      sendJSON(res, 413, {error: err.message});
+      return;
+    }
+
+    let payload;
+    try {
+      payload = body ? parseJSON(body) : null;
+    } catch (err) {
+      sendJSON(res, 400, {error: 'invalid JSON'});
+      return;
+    }
+
+    console.log('POST payload:', JSON.stringify(payload));
+    sendJSON(res, 200, {ok: true, url: pathname, received: payload});
     return;
   }
 

@@ -120,13 +120,23 @@
             "type": "number"
           }
         }
+      },
+      "save": {
+        "type": "string",
+        "oneOf": [
+          {
+            "const": "save",
+            "title": "Save"
+          }
+        ]
       }
     }
   },
   "view": {
     "type": "VerticalLayout",
     "options": {
-      "form": "aligned-1-1"
+      "form": "aligned-1-1",
+      "post": "/api/config"
     },
     "elements": [
       {
@@ -195,6 +205,15 @@
             ]
           }
         ]
+      },
+      {
+        "type": "Control",
+        "scope": "#/properties/save",
+        "label": false,
+        "options": {
+          "format": "button",
+          "submit": "all"
+        }
       }
     ]
   },
@@ -238,6 +257,7 @@
       "ntp_server_port": "123",
       "wifi_scan": 0,
       "wifi_connect": 0
-    }
+    },
+    "save": "save"
   }
 }

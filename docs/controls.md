@@ -167,3 +167,43 @@ When using the `readonly` option, you can disable the control or the whole layou
 When using `format: "switch"`, only the checkbox is affected: a boolean control is rendered as a toggle switch button. Other control types ignore this option.
 
 <CjfDemos :models="switchDemo.models" :views="switchDemo.views" :data="switchDemo.data" />
+
+## format button
+
+```json
+{
+  "type": "Control",
+  "scope": "#/properties/status/properties/ir1",
+  "options": {
+    "format": "button"
+  }
+}
+```
+
+`format: "button"` renders one `input type="button"` per enum option. It is limited to `boolean`, `number` and `string` schemas, and the schema must provide `enum` or `oneOf` values.
+
+The clicked value is sent as JSON with POST to the form-level `options.post` URL, keyed by the control's property name:
+
+```json
+{
+  "restart": 10
+}
+```
+
+For example, this schema produces a `Restart` button that sends `{ "restart": 10 }`:
+
+```json
+"restart": {
+  "type": "number",
+  "oneOf": [
+    { "const": 10, "title": "Restart" }
+  ]
+}
+```
+
+Without `options.post`, the buttons are display-only. The root view may define only one `post` URL.
+
+Add `options.submit: "all"` to submit the whole form data instead of one enum value. The button's own field is removed from that payload.
+
+With a `label`, the buttons share the right-hand side of the row; with `label: false`, they occupy the full row.
+
