@@ -4,6 +4,9 @@
     "properties": {
       "config": {
         "type": "object",
+        "required": [
+          "wifi_ssid"
+        ],
         "properties": {
           "wifi_ssid": {"type": "string"},
           "wifi_password": {"type": "string"},
@@ -51,7 +54,7 @@
   "view": {
     "type": "VerticalLayout",
     "options": {
-      "form": "aligned-2-3",
+      "form": "aligned-9-11",
       "post": "/api/config"
     },
     "elements": [
