@@ -97,7 +97,6 @@ const resolve = (base, basePath, scope) => {
 };
 
 const get = (o, p) => p.reduce((v, k) => v == null ? v : v[k], o);
-
 const set = (o, p, v) => {
   let t = o;
   for (let i = 0; i < p.length; i++) {
