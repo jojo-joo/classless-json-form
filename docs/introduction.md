@@ -35,6 +35,16 @@ All three artifacts are used by the bundled runtime and mapped to native HTML el
 
 The view follows the JSON Forms UI Schema subset: controls use `scope` JSON Pointers, and layouts/options mirror the JSON Forms vocabulary. This keeps the artifacts portable: a project that needs a richer, framework-specific look can render the same model and view with JSON Forms, while c-jsonforms stays classless and compact.
 
+## Browser requirements
+
+The runtime uses native `<details name="...">` for mutually exclusive categories and modern CSS color functions (`light-dark()` and `color-mix()`) for theming. The minimum versions are:
+
+- Chrome / Edge: 123+
+- Firefox: 130+
+- Safari / iOS Safari: 17.5+
+
+In older browsers the form still renders, but categories may stay open together and dark-mode colors may not apply.
+
 Let's look at an example: below is a model describing a task, a view which defines four controls, and the data behind it. Use the tabs to switch between the rendered form, the model, the view, and the data.
 
 <script setup>
