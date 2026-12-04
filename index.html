@@ -51,13 +51,12 @@
 </head>
 
 <body>
-  <main id="root"><p>Loading…</p></main>
-
+  <main></main>
   <script>
 'use strict';
 
 let M, D, R, SEQ = 0;
-const q = (s, r = R) => r.querySelector(s);
+const q = s => document.querySelector(s);
 const qa = (s, r = R) => r.querySelectorAll(s);
 const FMT = {email: 'email', uri: 'url', date: 'date', 'date-time': 'datetime-local', time: 'time'};
 
@@ -596,7 +595,7 @@ const refresh = form => {
 };
 
 const renderForm = (root, model, view, data, options) => {
-  if (typeof root === 'string') root = document.querySelector(root);
+  if (typeof root === 'string') root = q(root);
   if (!root) throw new Error('CJF: render target not found');
   if (!model || typeof model !== 'object' || Array.isArray(model)) {
     throw new Error('CJF: model must be an object');
@@ -611,7 +610,7 @@ const renderForm = (root, model, view, data, options) => {
 
   const seq = ++SEQ;
   root.innerHTML = formHTML(view, seq, options);
-  const form = q('form', root);
+  const form = q('#cjf-form-' + seq);
   form.__cjfData = clone(D);
   refresh(form);
 
@@ -677,9 +676,9 @@ const renderForm = (root, model, view, data, options) => {
   };
 };
 
-/* ---- 启动 ---- */
+/* ---- start here ---- */
 
-const root = document.getElementById('root');
+const root = q('main');
 
 const fetchJSON = url => fetch(url, {cache: 'no-store'}).then(res => {
   if (!res.ok) throw new Error('HTTP ' + res.status);
