@@ -10,10 +10,10 @@
   <style>
 :root{color-scheme:light dark}
 body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.5 system-ui,sans-serif}
-nav{display:flex;flex-wrap:wrap;align-items:center;gap:1em;margin:0 0 1em}
-nav button{all:unset;cursor:pointer}
-nav button[aria-current=page]{text-decoration:underline}
-nav button:focus-visible{outline:2px solid}
+nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:1em;margin:0 0 1em}
+nav a{all:unset;cursor:pointer}
+nav a[aria-current=page]{text-decoration:underline}
+nav a:focus-visible{outline:2px solid}
 input:not([type=checkbox],[type=radio],[type=button]),select{height:1.75rem;padding-top:.125rem;padding-bottom:.125rem;margin:0;line-height:1.25}
 [hidden]{display:none}
 form[data-layout=stacked] v{display:block}
@@ -31,7 +31,7 @@ input:disabled,input[readonly],select:disabled{opacity:.65;cursor:default}
 v>:only-child{grid-column:1/-1}
 v>h{display:flex;gap:8px;flex-wrap:wrap}
 v>h>label{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
-v>h>input[type=button]{flex:1 1 0;width:auto}
+v>h>input[type=button]{flex:1 1 0;min-width:0;width:auto}
 fieldset{margin:.75em 0;padding:.5em 1em 1em;border:1px solid #8884;border-radius:8px}
 summary{font-weight:600;cursor:pointer}
 table{width:100%;border-collapse:collapse;margin:.5em 0}
@@ -546,7 +546,7 @@ Promise.all([fetchJSON('/forms.json'), fetchJSON('/data.json')])
     //   return;
     // }
 
-    app.innerHTML = `<nav>${forms.map(form => `<button>${esc(form.name)}</button>`).join('')}</nav>` +
+    app.innerHTML = `<nav>${forms.map(form => `<a href="#" onclick="event.preventDefault()">${esc(form.name)}</a>`).join('')}</nav>` +
       '<div hidden></div>'.repeat(forms.length);
     const nav = app.firstElementChild;
     const tabs = [...nav.children];
@@ -561,7 +561,7 @@ Promise.all([fetchJSON('/forms.json'), fetchJSON('/data.json')])
     };
 
     nav.onclick = event => {
-      const tab = event.target.closest('button');
+      const tab = event.target.closest('a');
       if (tab) activate(tabs.indexOf(tab));
     };
 
