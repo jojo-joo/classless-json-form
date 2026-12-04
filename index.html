@@ -543,13 +543,6 @@ Promise.all([fetchJSON('/forms.json'), fetchJSON('/data.json')])
   .then(([forms, dataList]) => {
     if (!Array.isArray(forms) || !forms.length) throw new Error('no forms');
     const data = Object.fromEntries((dataList || []).map(item => [item.name, item.data]));
-
-    // if (forms.length === 1) {
-    //   const form = forms[0];
-    //   renderForm(app, form.model, form.view, clone(data[form.name] || {}));
-    //   return;
-    // }
-
     app.innerHTML = `<nav>${forms.map(form => `<a href="#" onclick="event.preventDefault()">${esc(form.name)}</a>`).join('')}</nav>` +
       '<div hidden></div>'.repeat(forms.length);
     const nav = app.firstElementChild;
