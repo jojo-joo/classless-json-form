@@ -112,9 +112,9 @@
             "label": "TCP / NTP",
             "type": "Category",
             "elements": [
-              {"label":"TCP Server Address","scope":"#/properties/config/properties/tcp_server_address","type":"Control"},
+              {"label":"TCP Server Addr","scope":"#/properties/config/properties/tcp_server_address","type":"Control"},
               {"label":"TCP Server Port","scope":"#/properties/config/properties/tcp_server_port","type":"Control"},
-              {"label":"NTP Server Address","scope":"#/properties/config/properties/ntp_server_address","type":"Control"},
+              {"label":"NTP Server Addr","scope":"#/properties/config/properties/ntp_server_address","type":"Control"},
               {"label":"NTP Server Port","scope":"#/properties/config/properties/ntp_server_port","type":"Control"},
               {"label":"WiFi Scan","scope":"#/properties/config/properties/wifi_scan","type":"Control"},
               {"label":"WiFi Connect","scope":"#/properties/config/properties/wifi_connect","type":"Control"}

@@ -44,6 +44,7 @@ if (!FORMS.length) {
 
 const FORM_SCHEMAS = FORMS.map(({name, model, view}) => ({name, model, view}));
 const MATERIA_CSS = path.join(ROOT, '..', 'classless-materia-css', 'classless.materia.css');
+const CAPSULE_CSS = path.join(ROOT, '..', 'classless-capsule-css', 'classless.capsule.css');
 
 const send = (res, status, body, type, cache) => {
   res.writeHead(status, {
@@ -148,6 +149,11 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'GET' && (pathname === '/materia.css' || pathname === '/classless-materia-css/classless.materia.css')) {
     sendFile(res, MATERIA_CSS, 'text/css; charset=utf-8', 'no-cache');
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/classless-capsule-css/classless.capsule.css') {
+    sendFile(res, CAPSULE_CSS, 'text/css; charset=utf-8', 'no-cache');
     return;
   }
 

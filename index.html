@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Classless JSON Form</title>
   <link rel="icon" href="data:,">
+  <!-- <link rel="stylesheet" href="../classless-capsule-css/classless.capsule.css"> -->
   <link rel="stylesheet" href="../classless-materia-css/classless.materia.css">
   <!-- <link rel="stylesheet" href="/pico.css"> -->
   <style>
@@ -24,29 +25,6 @@
       margin: 0;
       line-height: 1.25;
     }
-  </style>
-</head>
-
-<body>
-  <main id="root"><p>Loading…</p></main>
-
-  <script id="cjf-lib">
-/*!
- * cjf.js v0.3 - classless JSON form
- * model: JSON Schema 2020-12 subset (type/format/enum/required/readOnly)
- * view:  JSON Forms-style UI schema: Control = scope + label, plus layouts
- * data:  plain object
- * api:   CJF.render(target, model, view, data[, options]) -> one form instance
- */
-((w, d) => {
-  'use strict';
-
-  let M, D, R, SEQ = 0;
-  const q = (s, r = R) => r.querySelector(s);
-  const qa = (s, r = R) => r.querySelectorAll(s);
-  const FMT = {email: 'email', uri: 'url', date: 'date', 'date-time': 'datetime-local', time: 'time'};
-
-  const CSS = `
     [hidden]{display:none}
     form[data-layout=stacked] v{display:block}
     form[data-layout=stacked] v>label{display:block;text-align:left;margin-bottom:4px}
@@ -58,8 +36,6 @@
     input,select{font:inherit;box-sizing:border-box;width:100%}
     input[type=checkbox]:not([role=switch]){width:1.25rem;height:1.25rem;margin:0;justify-self:start}
     input[type=radio]{width:auto;height:auto;margin:0}
-    input[role=switch]{appearance:none;width:2.5rem;height:1.35rem;border:0;border-radius:999px;padding:0;background:radial-gradient(circle at .65rem 50%,Canvas .45rem,transparent .46rem),#8884}
-    input[role=switch]:checked{background:radial-gradient(circle at 1.85rem 50%,Canvas .45rem,transparent .46rem),#2a7ae2}
     input:disabled,select:disabled,input[readonly]{opacity:.65;cursor:default}
     v>:only-child{grid-column:1/-1}
     v>h{display:flex;gap:8px;min-width:0;flex-wrap:wrap}
@@ -73,15 +49,20 @@
     td>input,td>select{min-width:8em}
     [data-layout=horizontal]{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:1em;align-items:start}
     [data-layout=categorization]{display:grid;gap:1em}
-  `;
+  </style>
+</head>
 
-  const injectCSS = () => {
-    if (d.getElementById('cjf-style')) return;
-    const style = d.createElement('style');
-    style.id = 'cjf-style';
-    style.textContent = CSS;
-    (d.head || d.documentElement).appendChild(style);
-  };
+<body>
+  <main id="root"><p>Loading…</p></main>
+
+  <script>
+((w, d) => {
+  'use strict';
+
+  let M, D, R, SEQ = 0;
+  const q = (s, r = R) => r.querySelector(s);
+  const qa = (s, r = R) => r.querySelectorAll(s);
+  const FMT = {email: 'email', uri: 'url', date: 'date', 'date-time': 'datetime-local', time: 'time'};
 
   const esc = v => (v == null ? '' : String(v))
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -699,101 +680,98 @@
     };
   };
 
-  injectCSS();
   w.CJF = {render, collect, version: '0.3.0'};
 })(window, document);
 
-  </script>
-  <script>
-    (function () {
-      var root = document.getElementById('root');
+  (function () {
+    var root = document.getElementById('root');
 
-      function fetchJSON(url) {
-        return fetch(url, { cache: 'no-store' }).then(function (res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.json();
+    function fetchJSON(url) {
+      return fetch(url, { cache: 'no-store' }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      });
+    }
+
+    function render(form, data) {
+      CJF.render(root, form.model, form.view, JSON.parse(JSON.stringify(data || {})));
+    }
+
+    Promise.all([
+      fetchJSON('/forms.json'),
+      fetchJSON('/data.json')
+    ])
+      .then(function (result) {
+        var forms = result[0];
+        var data = {};
+        if (!Array.isArray(forms) || !forms.length) {
+          throw new Error('No forms configured');
+        }
+
+        (result[1] || []).forEach(function (item) {
+          data[item.name] = item.data;
         });
-      }
 
-      function render(form, data) {
-        CJF.render(root, form.model, form.view, JSON.parse(JSON.stringify(data || {})));
-      }
+        if (forms.length === 1) {
+          render(forms[0], data[forms[0].name]);
+          return;
+        }
 
-      Promise.all([
-        fetchJSON('/forms.json'),
-        fetchJSON('/data.json')
-      ])
-        .then(function (result) {
-          var forms = result[0];
-          var data = {};
-          if (!Array.isArray(forms) || !forms.length) {
-            throw new Error('No forms configured');
-          }
+        root.innerHTML = '';
+        var nav = document.createElement('nav');
+        var tabs = [];
+        var panels = [];
+        nav.setAttribute('data-tabs', '');
+        root.appendChild(nav);
 
-          (result[1] || []).forEach(function (item) {
-            data[item.name] = item.data;
+        function activate(index) {
+          tabs.forEach(function (button, i) {
+            var label = button.getAttribute('data-label');
+            button.textContent = '';
+            if (i === index) {
+              var u = document.createElement('u');
+              u.textContent = label;
+              button.appendChild(u);
+              button.setAttribute('aria-current', 'page');
+            } else {
+              button.textContent = label;
+              button.removeAttribute('aria-current');
+            }
           });
-
-          if (forms.length === 1) {
-            render(forms[0], data[forms[0].name]);
-            return;
-          }
-
-          root.innerHTML = '';
-          var nav = document.createElement('nav');
-          var tabs = [];
-          var panels = [];
-          nav.setAttribute('data-tabs', '');
-          root.appendChild(nav);
-
-          function activate(index) {
-            tabs.forEach(function (button, i) {
-              var label = button.getAttribute('data-label');
-              button.textContent = '';
-              if (i === index) {
-                var u = document.createElement('u');
-                u.textContent = label;
-                button.appendChild(u);
-                button.setAttribute('aria-current', 'page');
-              } else {
-                button.textContent = label;
-                button.removeAttribute('aria-current');
-              }
-            });
-            panels.forEach(function (panel, i) {
-              panel.hidden = i !== index;
-            });
-          }
-
-          forms.forEach(function (form, index) {
-            var tab = document.createElement('button');
-            tab.type = 'button';
-            tab.setAttribute('data-form-tab', String(index));
-            tab.setAttribute('data-label', form.name);
-            nav.appendChild(tab);
-            tabs.push(tab);
-
-            var panel = document.createElement('div');
-            panel.setAttribute('data-form-panel', String(index));
-            panel.hidden = index !== 0;
-            root.appendChild(panel);
-            panels.push(panel);
-            CJF.render(panel, form.model, form.view, JSON.parse(JSON.stringify(data[form.name] || {})));
+          panels.forEach(function (panel, i) {
+            panel.hidden = i !== index;
           });
+        }
 
-          nav.addEventListener('click', function (event) {
-            var tab = event.target.closest('button[data-form-tab]');
-            if (!tab) return;
-            activate(Number(tab.getAttribute('data-form-tab')));
-          });
+        forms.forEach(function (form, index) {
+          var tab = document.createElement('button');
+          tab.type = 'button';
+          tab.setAttribute('data-form-tab', String(index));
+          tab.setAttribute('data-label', form.name);
+          nav.appendChild(tab);
+          tabs.push(tab);
 
-          activate(0);
-        })
-        .catch(function (err) {
-          root.textContent = 'Failed to load forms: ' + err.message;
-          console.error(err);
+          var panel = document.createElement('div');
+          panel.setAttribute('data-form-panel', String(index));
+          panel.hidden = index !== 0;
+          root.appendChild(panel);
+          panels.push(panel);
+          CJF.render(panel, form.model, form.view, JSON.parse(JSON.stringify(data[form.name] || {})));
         });
-    })();
+
+        nav.addEventListener('click', function (event) {
+          var tab = event.target.closest('button[data-form-tab]');
+          if (!tab) return;
+          activate(Number(tab.getAttribute('data-form-tab')));
+        });
+
+        activate(0);
+      })
+      .catch(function (err) {
+        root.textContent = 'Failed to load forms: ' + err.message;
+        console.error(err);
+      });
+  })();
   </script>
 </body>
 
