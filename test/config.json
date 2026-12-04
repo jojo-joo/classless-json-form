@@ -51,7 +51,7 @@
   "view": {
     "type": "VerticalLayout",
     "options": {
-      "form": "aligned-1-2",
+      "form": "aligned-2-3",
       "post": "/api/config"
     },
     "elements": [

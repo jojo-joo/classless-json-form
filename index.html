@@ -9,12 +9,12 @@
    <link rel="stylesheet" href="pico.css">
   <style>
 :root{color-scheme:light dark}
-body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.5 system-ui,sans-serif}
+body{max-width:720px;margin:0 auto;padding:16px 0 0 0;font:16px/1.5 system-ui,sans-serif}
 nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:1em;margin:0 0 1em}
 nav a{cursor:pointer;text-decoration:none}
 nav a[aria-current=page]{text-decoration:underline}
 nav a:focus-visible{outline:2px solid}
-input:not([type=checkbox],[type=radio],[type=button]),select{height:1.75rem;padding-top:.125rem;padding-bottom:.125rem;margin:0;line-height:1.25}
+input:not([type=checkbox],[type=radio]),select{height:1.75rem;padding-top:.125rem;padding-bottom:.125rem;margin:0;line-height:1.25}
 [hidden]{display:none}
 form[data-layout=stacked] v{display:block}
 form[data-layout=stacked] v>label{display:block;text-align:left;margin-bottom:4px}
@@ -31,7 +31,9 @@ input:disabled,input[readonly],select:disabled{opacity:.65;cursor:default}
 v>:only-child{grid-column:1/-1}
 v>h{display:flex;gap:8px;flex-wrap:wrap}
 v>h>label{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
-v>h>input[type=button]{flex:1 1 0;min-width:0;width:auto}
+v>h>input[type=button]{flex:1 1 0;min-width:0;width:auto;appearance:none;text-align:center;line-height:1.75rem;padding-top:0;padding-bottom:0}
+@media (max-width:480px){v>h>input[type=button]{font-size:.875rem;padding-inline:.25rem}}
+@media (max-width:360px){v>h>input[type=button]{font-size:.8125rem;padding-inline:.125rem}}
 fieldset{margin:.75em 0;padding:.5em 1em 1em;border:1px solid #8884;border-radius:8px}
 summary{font-weight:600;cursor:pointer}
 table{width:100%;border-collapse:collapse;margin:.5em 0}
