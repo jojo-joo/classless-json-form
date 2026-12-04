@@ -169,10 +169,8 @@ const ruleAttrs = (n, ctx) => {
   const path = resolve(ctx.schema, ctx.path, c.scope).path;
   return ` data-rule="${esc(JSON.stringify([effect, path, c.schema, c.failWhenUndefined === true]))}"`;
 };
-
-const isNum = s => s.type === 'number' || s.type === 'integer';
+const isNum = s => s.type === 'number';
 const req = on => on ? ' data-req' : '';
-
 const inputHTML = (s, path, id, opts) => {
   const type = s.type === 'boolean' ? 'checkbox' : isNum(s) ? 'number' : FMT[s.format] || 'text';
   const v = get(D, path);
@@ -517,18 +515,6 @@ const renderForm = (root, model, view, data) => {
       });
     });
   }
-
-  return {
-    form,
-    model,
-    view,
-    data: D,
-    collect: () => collect(form),
-    refresh: () => refresh(form),
-    destroy: () => {
-      root.innerHTML = '';
-    }
-  };
 };
 
 /* ---- start here ---- */
