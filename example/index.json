@@ -38,62 +38,16 @@
         }
       }
     }
-  }
-,
+  },
   "view": {
     "type": "VerticalLayout",
     "elements": [
-      {
-        "type": "Group",
-        "label": "Account",
-        "elements": [
-          {
-            "type": "Group",
-            "label": "Personal",
-            "elements": [
-              {
-                "type": "Control",
-                "scope": "#/properties/name",
-                "label": "Name"
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/age",
-                "label": "Age"
-              }
-            ]
-          },
-          {
-            "type": "Control",
-            "scope": "#/properties/score",
-            "label": "Score"
-          },
-          {
-            "type": "Control",
-            "scope": "#/properties/plan",
-            "label": "Plan",
-            "options": {
-              "format": "radio"
-            }
-          },
-          {
-            "type": "Control",
-            "scope": "#/properties/tags",
-            "label": "Tags",
-            "options": {
-              "detail": "DEFAULT"
-            }
-          },
-          {
-            "type": "Control",
-            "scope": "#/properties/active",
-            "label": "Active",
-            "options": {
-              "format": "switch"
-            }
-          }
-        ]
-      },
+      {"type": "Control","scope": "#/properties/name","label": "Name"},
+      {"type": "Control","scope": "#/properties/age","label": "Age"},
+      {"type": "Control","scope": "#/properties/score","label": "Score"},
+      {"type": "Control","scope": "#/properties/plan","label": "Plan","options": {"format": "radio"}},
+      {"type": "Control","scope": "#/properties/tags","label": "Tags","options": {"detail": "DEFAULT"}},
+      {"type": "Control","scope": "#/properties/active","label": "Active","options": {"format": "switch"}},
       {
         "type": "Group",
         "label": "Formats",
@@ -101,67 +55,23 @@
           {
             "type": "HorizontalLayout",
             "elements": [
-              {
-                "type": "Control",
-                "scope": "#/properties/date",
-                "label": "Date"
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/time",
-                "label": "Time"
-              }
+              {"type": "Control","scope": "#/properties/date","label": "Date"},
+              {"type": "Control","scope": "#/properties/time","label": "Time"}
             ]
           },
           {
             "type": "Group",
             "label": "Other formats",
             "elements": [
-              {
-                "type": "Control",
-                "scope": "#/properties/dateTime",
-                "label": "Date time"
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/duration",
-                "label": "Duration"
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/email",
-                "label": "Email"
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/hostname",
-                "label": "Hostname"
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/ipv4",
-                "label": "IPv4"
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/ipv6",
-                "label": "IPv6"
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/uri",
-                "label": "URI"
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/uriReference",
-                "label": "URI reference"
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/uuid",
-                "label": "UUID"
-              }
+              {"type": "Control","scope": "#/properties/dateTime","label": "Date time"},
+              {"type": "Control","scope": "#/properties/duration","label": "Duration"},
+              {"type": "Control","scope": "#/properties/email","label": "Email"},
+              {"type": "Control","scope": "#/properties/hostname","label": "Hostname"},
+              {"type": "Control","scope": "#/properties/ipv4","label": "IPv4"},
+              {"type": "Control","scope": "#/properties/ipv6","label": "IPv6"},
+              {"type": "Control","scope": "#/properties/uri","label": "URI"},
+              {"type": "Control","scope": "#/properties/uriReference","label": "URI reference"},
+              {"type": "Control","scope": "#/properties/uuid","label": "UUID"}
             ]
           }
         ]
@@ -173,120 +83,27 @@
             "type": "Category",
             "label": "Boolean",
             "elements": [
-              {
-                "type": "Control",
-                "scope": "#/properties/demo/properties/flag",
-                "label": "Flag (boolean)",
-                "options": {
-                  "format": "switch"
-                }
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/demo/properties/hideBoolean",
-                "label": "Hide if flag = true",
-                "rule": {
-                  "effect": "HIDE",
-                  "condition": {
-                    "scope": "#/properties/demo/properties/flag",
-                    "schema": {
-                      "const": true
-                    }
-                  }
-                }
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/demo/properties/disableBoolean",
-                "label": "Disable if flag = true",
-                "rule": {
-                  "effect": "DISABLE",
-                  "condition": {
-                    "scope": "#/properties/demo/properties/flag",
-                    "schema": {
-                      "const": true
-                    }
-                  }
-                }
-              }
+              {"type": "Control","scope": "#/properties/demo/properties/flag","label": "Flag (boolean)","options": {"format": "switch"}},
+              {"type": "Control","scope": "#/properties/demo/properties/hideBoolean","label": "Hide if flag = true","rule": {"effect": "HIDE","condition": {"scope": "#/properties/demo/properties/flag","schema": {"const": true}}}},
+              {"type": "Control","scope": "#/properties/demo/properties/disableBoolean","label": "Disable if flag = true","rule": {"effect": "DISABLE","condition": {"scope": "#/properties/demo/properties/flag","schema": {"const": true}}}}
             ]
           },
           {
             "type": "Category",
             "label": "Number",
             "elements": [
-              {
-                "type": "Control",
-                "scope": "#/properties/demo/properties/count",
-                "label": "Count (number)"
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/demo/properties/hideNumber",
-                "label": "Hide if count = 3",
-                "rule": {
-                  "effect": "HIDE",
-                  "condition": {
-                    "scope": "#/properties/demo/properties/count",
-                    "schema": {
-                      "const": 3
-                    }
-                  }
-                }
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/demo/properties/disableNumber",
-                "label": "Disable if count = 3",
-                "rule": {
-                  "effect": "DISABLE",
-                  "condition": {
-                    "scope": "#/properties/demo/properties/count",
-                    "schema": {
-                      "const": 3
-                    }
-                  }
-                }
-              }
+              {"type": "Control","scope": "#/properties/demo/properties/count","label": "Count (number)"},
+              {"type": "Control","scope": "#/properties/demo/properties/hideNumber","label": "Hide if count = 3","rule": {"effect": "HIDE","condition": {"scope": "#/properties/demo/properties/count","schema": {"const": 3}}}},
+              {"type": "Control","scope": "#/properties/demo/properties/disableNumber","label": "Disable if count = 3","rule": {"effect": "DISABLE","condition": {"scope": "#/properties/demo/properties/count","schema": {"const": 3}}}}
             ]
           },
           {
             "type": "Category",
             "label": "String",
             "elements": [
-              {
-                "type": "Control",
-                "scope": "#/properties/demo/properties/mode",
-                "label": "Mode (string)"
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/demo/properties/hideString",
-                "label": "Hide if mode = off",
-                "rule": {
-                  "effect": "HIDE",
-                  "condition": {
-                    "scope": "#/properties/demo/properties/mode",
-                    "schema": {
-                      "const": "off"
-                    }
-                  }
-                }
-              },
-              {
-                "type": "Control",
-                "scope": "#/properties/demo/properties/disableString",
-                "label": "Disable if mode = off",
-                "rule": {
-                  "effect": "DISABLE",
-                  "condition": {
-                    "scope": "#/properties/demo/properties/mode",
-                    "schema": {
-                      "const": "off"
-                    }
-                  }
-                }
-              }
+              {"type": "Control","scope": "#/properties/demo/properties/mode","label": "Mode (string)"},
+              {"type": "Control","scope": "#/properties/demo/properties/hideString","label": "Hide if mode = off","rule": {"effect": "HIDE","condition": {"scope": "#/properties/demo/properties/mode","schema": {"const": "off"}}}},
+              {"type": "Control","scope": "#/properties/demo/properties/disableString","label": "Disable if mode = off","rule": {"effect": "DISABLE","condition": {"scope": "#/properties/demo/properties/mode","schema": {"const": "off"}}}}
             ]
           }
         ]

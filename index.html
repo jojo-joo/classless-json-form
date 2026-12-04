@@ -5,7 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Classless JSON Form</title>
-  <link rel="stylesheet" href="../classless-materia-css/classless.materia.css">
+  <!-- <link rel="stylesheet" href="../classless-materia-css/classless.materia.css"> -->
+   <link rel="stylesheet" href="pico.css">
   <style>
 :root{color-scheme:light dark}
 body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.5 system-ui,sans-serif}
@@ -539,11 +540,11 @@ Promise.all([fetchJSON('/forms.json'), fetchJSON('/data.json')])
     if (!Array.isArray(forms) || !forms.length) throw new Error('no forms');
     const data = Object.fromEntries((dataList || []).map(item => [item.name, item.data]));
 
-    if (forms.length === 1) {
-      const form = forms[0];
-      renderForm(app, form.model, form.view, clone(data[form.name] || {}));
-      return;
-    }
+    // if (forms.length === 1) {
+    //   const form = forms[0];
+    //   renderForm(app, form.model, form.view, clone(data[form.name] || {}));
+    //   return;
+    // }
 
     app.innerHTML = `<nav>${forms.map(form => `<button>${esc(form.name)}</button>`).join('')}</nav>` +
       '<div hidden></div>'.repeat(forms.length);
