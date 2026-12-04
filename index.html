@@ -678,7 +678,7 @@ const renderForm = (root, model, view, data, options) => {
 
 /* ---- start here ---- */
 
-const root = q('main');
+R = q('main');
 
 const fetchJSON = url => fetch(url, {cache: 'no-store'}).then(res => {
   if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -686,7 +686,7 @@ const fetchJSON = url => fetch(url, {cache: 'no-store'}).then(res => {
 });
 
 const showForm = (form, data) =>
-  renderForm(root, form.model, form.view, JSON.parse(JSON.stringify(data || {})));
+  renderForm(R, form.model, form.view, JSON.parse(JSON.stringify(data || {})));
 
 Promise.all([
   fetchJSON('/forms.json'),
@@ -707,12 +707,12 @@ Promise.all([
       return;
     }
 
-    root.innerHTML = '';
+    R.innerHTML = '';
     const nav = document.createElement('nav');
     const tabs = [];
     const panels = [];
     nav.setAttribute('data-tabs', '');
-    root.appendChild(nav);
+    R.appendChild(nav);
 
     const activate = index => {
       tabs.forEach((button, i) => {
@@ -744,7 +744,7 @@ Promise.all([
       const panel = document.createElement('div');
       panel.setAttribute('data-form-panel', String(index));
       panel.hidden = index !== 0;
-      root.appendChild(panel);
+      R.appendChild(panel);
       panels.push(panel);
       renderForm(panel, form.model, form.view, JSON.parse(JSON.stringify(data[form.name] || {})));
     });
@@ -758,7 +758,7 @@ Promise.all([
     activate(0);
   })
   .catch(err => {
-    root.textContent = 'Failed to load forms: ' + err.message;
+    R.textContent = 'Failed to load forms: ' + err.message;
     console.error(err);
   });
   </script>
