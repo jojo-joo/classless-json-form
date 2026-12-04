@@ -5,48 +5,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Classless JSON Form</title>
-  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../classless-materia-css/classless.materia.css">
   <style>
-    :root{color-scheme:light dark}
-    body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.5 system-ui,sans-serif}
-    main>p{margin:1em 0;color:#888}
-    [data-tabs]{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:1em;margin:0 0 1em}
-    [data-tabs] button{appearance:none;width:auto;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;text-align:left;cursor:pointer}
-    [data-tabs] button[aria-current=page]{cursor:default}
-    [data-form-panel][hidden]{display:none}
-    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=submit]):not([type=button]):not([type=reset]),
-    select {
-      height: 1.75rem;
-      padding-top: 0.125rem;
-      padding-bottom: 0.125rem;
-      margin: 0;
-      line-height: 1.25;
-    }
-    [hidden]{display:none}
-    form[data-layout=stacked] v{display:block}
-    form[data-layout=stacked] v>label{display:block;text-align:left;margin-bottom:4px}
-    legend{font-weight:600;padding:0 .4em}
-    legend[data-req]::after,label[data-req]::after,th[data-req]::after{content:" *";color:#c33}
-    v{display:grid;grid-template-columns:var(--cols,1fr 2fr);gap:1em;align-items:center;margin:.25em 0}
-    v>label{text-align:right}
-    v>label,v>input,v>select{min-width:0}
-    input,select{font:inherit;box-sizing:border-box;width:100%}
-    input[type=checkbox]:not([role=switch]){width:1.25rem;height:1.25rem;margin:0;justify-self:start}
-    input[type=radio]{width:auto;height:auto;margin:0}
-    input:disabled,select:disabled,input[readonly]{opacity:.65;cursor:default}
-    v>:only-child{grid-column:1/-1}
-    v>h{display:flex;gap:8px;min-width:0;flex-wrap:wrap}
-    v>h>label{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
-    v>h>input[type=button]{flex:1 1 0;min-width:0;width:auto}
-    fieldset{margin:.75em 0;padding:.5em 1em 1em;border:1px solid #8884;border-radius:8px}
-    summary{font-weight:600;cursor:pointer}
-    table{width:100%;border-collapse:collapse;margin:.5em 0}
-    th,td{padding:.35em .5em;text-align:left;vertical-align:middle;border-bottom:1px solid #8883}
-    th{font-weight:600}
-    td>input,td>select{min-width:8em}
-    [data-layout=horizontal]{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:1em;align-items:start}
-    [data-layout=categorization]{display:grid;gap:1em}
+:root{color-scheme:light dark}
+body{max-width:720px;margin:0 auto;padding:16px;font:16px/1.5 system-ui,sans-serif}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:1em;margin:0 0 1em}
+nav button{all:unset;cursor:pointer}
+nav button[aria-current=page]{text-decoration:underline}
+nav button:focus-visible{outline:2px solid}
+input:not([type=checkbox],[type=radio],[type=button]),select{height:1.75rem;padding-top:.125rem;padding-bottom:.125rem;margin:0;line-height:1.25}
+[hidden]{display:none}
+form[data-layout=stacked] v{display:block}
+form[data-layout=stacked] v>label{display:block;text-align:left;margin-bottom:4px}
+legend,th{font-weight:600}
+legend{padding:0 .4em}
+[data-req]::after{content:" *";color:#c33}
+v{display:grid;grid-template-columns:var(--cols,1fr 2fr);gap:1em;align-items:center;margin:.25em 0}
+v>label{text-align:right}
+v>*{min-width:0}
+input,select{font:inherit;box-sizing:border-box;width:100%}
+input[type=checkbox]:not([role=switch]){width:1.25rem;height:1.25rem;margin:0;justify-self:start}
+input[type=radio]{width:auto;height:auto;margin:0}
+input:disabled,input[readonly],select:disabled{opacity:.65;cursor:default}
+v>:only-child{grid-column:1/-1}
+v>h{display:flex;gap:8px;flex-wrap:wrap}
+v>h>label{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
+v>h>input[type=button]{flex:1 1 0;width:auto}
+fieldset{margin:.75em 0;padding:.5em 1em 1em;border:1px solid #8884;border-radius:8px}
+summary{font-weight:600;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:.5em 0}
+td,th{padding:.35em .5em;text-align:left;vertical-align:middle;border-bottom:1px solid #8883}
+td>input,td>select{min-width:8em}
+[data-layout=horizontal]{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:1em;align-items:start}
+[data-layout=categorization]{display:grid;gap:1em}
   </style>
 </head>
 
@@ -55,14 +46,13 @@
   <script>
 'use strict';
 
-let M, D, R, SEQ = 0;
+let M, D, SEQ = 0;
 const q = s => document.querySelector(s);
-const qa = (s, r = R) => r.querySelectorAll(s);
+const qa = (s, r) => r.querySelectorAll(s);
 const FMT = {email: 'email', uri: 'url', date: 'date', 'date-time': 'datetime-local', time: 'time'};
 
-const esc = v => (v == null ? '' : String(v))
-  .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-  .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const ESC = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'};
+const esc = v => (v == null ? '' : String(v)).replace(/[&<>"]/g, c => ESC[c]);
 
 const humanize = s => String(s)
   .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
@@ -72,22 +62,11 @@ const humanize = s => String(s)
 
 const decode = t => t.replace(/~1/g, '/').replace(/~0/g, '~');
 const encode = t => String(t).replace(/~/g, '~0').replace(/\//g, '~1');
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
-const pointer = scope => {
-  if (typeof scope !== 'string' || !scope) {
-    throw new Error('CJF: Control "scope" must be a JSON Pointer or a property name');
-  }
-  if (scope === '#') return [];
-  if (scope.charAt(0) !== '#') return [decode(scope)];
-  if (scope.slice(0, 2) !== '#/') {
-    throw new Error(`CJF: scope must be a JSON Pointer like "#/properties/name", got ${JSON.stringify(scope)}`);
-  }
-  return scope.slice(2).split('/').map(decode);
-};
-
-/* Resolve a scope against a schema. `path` is the matching data path. */
 const resolve = (base, basePath, scope) => {
-  const toks = pointer(scope);
+  if (typeof scope !== 'string' || !scope) throw new Error('CJF: bad scope');
+  const toks = scope === '#' ? [] : scope[0] !== '#' ? [decode(scope)] : scope.slice(2).split('/').map(decode);
   let s = base, parent = null, key = null;
   const path = basePath.slice();
 
@@ -102,11 +81,6 @@ const resolve = (base, basePath, scope) => {
       parent = s;
       key = null;
       s = s && s.items;
-    } else if (t === 'prefixItems') {
-      key = +toks[++i];
-      parent = s;
-      s = s && s.prefixItems && s.prefixItems[key];
-      path.push(key);
     } else {
       /* JSON Forms also allows the bare property name as a relative scope. */
       key = t;
@@ -114,30 +88,20 @@ const resolve = (base, basePath, scope) => {
       s = s && (s.properties ? s.properties[t] : s[t]);
       path.push(t);
     }
-    if (!s) throw new Error(`CJF: scope "${scope}" does not resolve in the model`);
+    if (!s) throw new Error(`CJF: scope not found: ${scope}`);
   }
 
-  const required = !!(parent && parent.required && key != null && parent.required.indexOf(key) !== -1);
+  const required = !!(parent && parent.required && key != null && parent.required.includes(key));
   return {schema: s, path, required, key};
 };
 
-const get = (o, p) => {
-  let v = o;
-  for (const k of p) {
-    if (v == null) return undefined;
-    v = v[k];
-  }
-  return v;
-};
+const get = (o, p) => p.reduce((v, k) => v == null ? v : v[k], o);
 
 const set = (o, p, v) => {
   let t = o;
   for (let i = 0; i < p.length; i++) {
     const k = p[i];
-    if (i === p.length - 1) {
-      t[k] = v;
-      return;
-    }
+    if (i === p.length - 1) return void (t[k] = v);
     if (t[k] == null || typeof t[k] !== 'object') {
       t[k] = typeof p[i + 1] === 'number' || /^\d+$/.test(p[i + 1]) ? [] : {};
     }
@@ -147,15 +111,13 @@ const set = (o, p, v) => {
 
 const unset = (o, p) => {
   let t = o;
-  for (let i = 0; i < p.length - 1; i++) {
-    t = t == null ? undefined : t[p[i]];
-  }
+  for (let i = 0; i < p.length - 1; i++) t = t == null ? undefined : t[p[i]];
   if (t != null) delete t[p[p.length - 1]];
 };
 
 const clone = v => JSON.parse(JSON.stringify(v));
 
-const idOf = p => 'cjf' + SEQ + '-' + p.map(v => String(v).replace(/[^\w-]/g, '-')).join('-');
+const idOf = p => SEQ + '-' + p.join('-').replace(/[^\w-]/g, '-');
 const nameOf = p => p.join('.');
 
 const labelOf = (n, s, key) => {
@@ -165,41 +127,23 @@ const labelOf = (n, s, key) => {
   return key == null ? '' : humanize(key);
 };
 
-/* JSON Forms supports oneOf/const/title as an enum with custom labels. */
-const enumOptions = s => {
-  if (Array.isArray(s.enum)) {
-    return s.enum.map(v => ({value: v, label: String(v)}));
-  }
-  if (Array.isArray(s.oneOf)) {
-    const out = [];
-    for (const item of s.oneOf) {
-      if (!item || !Object.prototype.hasOwnProperty.call(item, 'const')) return [];
-      out.push({
+const enumOptions = s =>
+  Array.isArray(s.enum) ? s.enum.map(v => ({value: v, label: String(v)}))
+    : Array.isArray(s.oneOf) && s.oneOf.every(item => item && has(item, 'const'))
+      ? s.oneOf.map(item => ({
         value: item.const,
         label: typeof item.title === 'string' ? item.title : String(item.const)
-      });
-    }
-    return out;
-  }
-  return [];
-};
-
-const isReadOnly = (n, ctx, s) =>
-  !!(ctx.readonly || (n.options && n.options.readonly === true) || (s && s.readOnly));
+      }))
+      : [];
 
 const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
 
-/* Rule conditions currently support only `const` and `not`. */
 const matchesSchema = (schema, value) => {
   if (schema === true) return true;
   if (schema === false) return false;
   if (!isObject(schema)) return true;
-
-  const own = k => Object.prototype.hasOwnProperty.call(schema, k);
-
-  if (own('const') && value !== schema.const) return false;
-  if (own('not') && matchesSchema(schema.not, value)) return false;
-
+  if (has(schema, 'const') && value !== schema.const) return false;
+  if (has(schema, 'not') && matchesSchema(schema.not, value)) return false;
   return true;
 };
 
@@ -209,29 +153,22 @@ const ruleAttrs = (n, ctx) => {
   if (!n.rule) return '';
   const rule = n.rule;
   const effect = String(rule.effect || '').toUpperCase();
-  if (RULE_EFFECTS.indexOf(effect) === -1) {
-    throw new Error(`CJF: invalid rule effect "${rule.effect}"`);
-  }
+  if (!RULE_EFFECTS.includes(effect)) throw new Error(`CJF: bad rule effect: ${rule.effect}`);
 
   const c = rule.condition;
-  if (!c || typeof c !== 'object' || typeof c.scope !== 'string' || !c.scope ||
-    !Object.prototype.hasOwnProperty.call(c, 'schema')) {
-    throw new Error('CJF: rule.condition needs "scope" and "schema"');
+  if (!c || typeof c !== 'object' || typeof c.scope !== 'string' || !c.scope || !has(c, 'schema')) {
+    throw new Error('CJF: rule needs scope and schema');
   }
 
   const path = resolve(ctx.schema, ctx.path, c.scope).path;
-  return ` data-rule="${esc(JSON.stringify({
-    effect,
-    path,
-    schema: c.schema,
-    failWhenUndefined: c.failWhenUndefined === true
-  }))}"`;
+  return ` data-rule="${esc(JSON.stringify([effect, path, c.schema, c.failWhenUndefined === true]))}"`;
 };
 
+const isNum = s => s.type === 'number' || s.type === 'integer';
+const req = on => on ? ' data-req' : '';
+
 const inputHTML = (s, path, id, opts) => {
-  const type = s.type === 'boolean' ? 'checkbox'
-    : s.type === 'number' || s.type === 'integer' ? 'number'
-      : FMT[s.format] || 'text';
+  const type = s.type === 'boolean' ? 'checkbox' : isNum(s) ? 'number' : FMT[s.format] || 'text';
   const v = get(D, path);
   let a = ` type="${type}" id="${id}" name="${nameOf(path)}"`;
 
@@ -241,7 +178,7 @@ const inputHTML = (s, path, id, opts) => {
   if (type === 'datetime-local' || type === 'time') a += ' step="1"';
   if (type === 'checkbox') {
     if (v === true) a += ' checked';
-  } else if (v !== undefined && v !== null) {
+  } else if (v != null) {
     a += ` value="${esc(v)}"`;
   }
   return `<input${a}>`;
@@ -249,62 +186,41 @@ const inputHTML = (s, path, id, opts) => {
 
 const selectHTML = (s, path, id, opts) => {
   const cur = get(D, path);
-  const options = enumOptions(s);
-  const number = s.type === 'number' || s.type === 'integer' ? ' data-type="number"' : '';
-  let h = `<select id="${id}" name="${nameOf(path)}"${number}`;
-  if (opts.aria) h += ` aria-label="${esc(opts.aria)}"`;
-  if (opts.ro) h += ' disabled data-lock';
-  h += '><option value=""></option>';
-  for (const option of options) {
-    h += `<option value="${esc(option.value)}"${String(option.value) === String(cur) ? ' selected' : ''}>${esc(option.label)}</option>`;
-  }
-  return `${h}</select>`;
+  const aria = (opts.aria ? ` aria-label="${esc(opts.aria)}"` : '') + (opts.ro ? ' disabled data-lock' : '');
+  return `<select id="${id}" name="${nameOf(path)}"${isNum(s) ? ' data-type="number"' : ''}${aria}><option value=""></option>` +
+    enumOptions(s).map(o =>
+      `<option value="${esc(o.value)}"${String(o.value) === String(cur) ? ' selected' : ''}>${esc(o.label)}</option>`
+    ).join('') + '</select>';
 };
 
 const radioBody = (s, path, id, ro) => {
   const cur = get(D, path);
-  const options = enumOptions(s);
-  const number = s.type === 'number' || s.type === 'integer' ? ' data-type="number"' : '';
-  let h = '<h role="radiogroup">';
-  options.forEach((option, i) => {
-    h += `<label><input type="radio" id="${id}-${i}" name="${nameOf(path)}"${number} value="${esc(option.value)}"` +
-      `${String(option.value) === String(cur) ? ' checked' : ''}${ro ? ' disabled data-lock' : ''}> ${esc(option.label)}</label>`;
-  });
-  return `${h}</h>`;
+  const number = isNum(s) ? ' data-type="number"' : '';
+  return '<h role="radiogroup">' + enumOptions(s).map((option, i) =>
+    `<label><input type="radio" id="${id}-${i}" name="${nameOf(path)}"${number} value="${esc(option.value)}"` +
+    `${String(option.value) === String(cur) ? ' checked' : ''}${ro ? ' disabled data-lock' : ''}> ${esc(option.label)}</label>`
+  ).join('') + '</h>';
 };
 
-const buttonBody = (s, path, key, ro, submit) => {
-  const options = enumOptions(s);
-  let h = '<h>';
-  options.forEach(option => {
-    h += `<input type="button" value="${esc(option.label)}"` +
-      ` data-value="${esc(JSON.stringify(option.value))}"` +
-      ` data-key="${esc(key == null ? '' : key)}"` +
-      ` data-path="${esc(nameOf(path))}"${submit === 'all' ? ' data-submit="all"' : ''}` +
-      `${ro ? ' disabled data-lock' : ''}>`;
-  });
-  return `${h}</h>`;
-};
+const buttonBody = (s, path, key, ro, submit) =>
+  '<h>' + enumOptions(s).map(option =>
+    `<input type="button" value="${esc(option.label)}"` +
+    ` data-value="${esc(JSON.stringify(option.value))}"` +
+    ` data-key="${esc(key == null ? '' : key)}"` +
+    ` data-path="${esc(nameOf(path))}"${submit === 'all' ? ' data-submit="all"' : ''}` +
+    `${ro ? ' disabled data-lock' : ''}>`
+  ).join('') + '</h>';
 
-const scalarHTML = (s, path, id, opts) => {
-  const options = enumOptions(s);
-  if (options.length && opts.radio) return radioBody(s, path, id, opts.ro);
-  return options.length ? selectHTML(s, path, id, opts) : inputHTML(s, path, id, opts);
-};
-
-const vHTML = (label, body, attrs, required, forId) => {
-  const req = required ? ' data-req' : '';
-  const forAttr = forId ? ` for="${forId}"` : '';
-  return `<v${attrs || ''}>${label ? `<label${req}${forAttr}>${esc(label)}</label>` : ''}${body}</v>`;
-};
+const vHTML = (label, body, attrs, required, forId) =>
+  `<v${attrs}>${label ? `<label${req(required)}${forId ? ` for="${forId}"` : ''}>${esc(label)}</label>` : ''}${body}</v>`;
 
 const controlHTML = (n, ctx) => {
-  if (!n.scope) throw new Error('CJF: every Control needs a "scope"');
+  if (!n.scope) throw new Error('CJF: Control needs a scope');
 
   const r = resolve(ctx.schema, ctx.path, n.scope);
   const s = r.schema;
   const label = labelOf(n, s, r.key);
-  const ro = isReadOnly(n, ctx, s);
+  const ro = roOf(n, ctx) || !!(s && s.readOnly);
   const attrs = ruleAttrs(n, ctx);
 
   if (s.type === 'array' || s.items) {
@@ -318,43 +234,39 @@ const controlHTML = (n, ctx) => {
   if (format === 'button') {
     const options = enumOptions(s);
     if (!['boolean', 'number', 'string'].includes(s.type) || !options.length) {
-      throw new Error('CJF: format "button" needs boolean/number/string with enum');
+      throw new Error('CJF: enum expected for button');
     }
     const submit = n.options.submit === 'all' ? 'all' : 'value';
     return vHTML(label, buttonBody(s, r.path, r.key, ro, submit), attrs, r.required, '');
   }
 
   const id = idOf(r.path);
+  const options = enumOptions(s);
   const radio = format === 'radio';
-  const sw = format === 'switch';
-  const body = scalarHTML(s, r.path, id, {ro, radio, switch: sw});
-  const forId = radio && enumOptions(s).length ? '' : id;
-  return vHTML(label, body, attrs, r.required, forId);
+  const body = options.length && radio ? radioBody(s, r.path, id, ro)
+    : options.length ? selectHTML(s, r.path, id, {ro})
+      : inputHTML(s, r.path, id, {ro, switch: format === 'switch'});
+  return vHTML(label, body, attrs, r.required, radio && options.length ? '' : id);
 };
 
 const autoFields = (s, path, ro) => {
   if (!s.properties) return '';
   return Object.keys(s.properties).map(k =>
-    controlHTML({type: 'Control', scope: '#/properties/' + encode(k)}, {
-      schema: s,
-      path,
-      readonly: ro
-    })
-  ).join('');
+    controlHTML({scope: '#/properties/' + encode(k)}, {schema: s, path, readonly: ro})).join('');
 };
 
 const fieldsetHTML = (label, body, attrs, required) =>
-  `<fieldset${attrs}>${label ? `<legend${required ? ' data-req' : ''}>${esc(label)}</legend>` : ''}${body}</fieldset>`;
+  `<fieldset${attrs}>${label ? `<legend${req(required)}>${esc(label)}</legend>` : ''}${body}</fieldset>`;
 
 const objectHTML = (label, required, s, path, ro, attrs) =>
   fieldsetHTML(label, autoFields(s, path, ro), attrs, required);
 
-const tableLabel = (s, key) => (s && typeof s.title === 'string') ? s.title : humanize(key);
+const tableLabel = (s, key) => labelOf({}, s, key);
 
 const cellHTML = (s, path, ro, label) => {
   if (s.type === 'object' || s.items) {
     const v = get(D, path);
-    return `<input type="text" value="${esc(JSON.stringify(v == null ? null : v))}" readonly data-lock` +
+    return `<input type="text" value="${esc(JSON.stringify(v ?? null))}" readonly data-lock` +
       ` aria-label="${esc(label)}">`;
   }
   const id = idOf(path);
@@ -367,145 +279,98 @@ const arrayTable = (s, path, arr, ro) => {
   const item = s.items || {};
   const obj = !!(item.type === 'object' || item.properties);
   const props = obj ? Object.keys(item.properties || {}) : null;
-  let head = '<th>#</th>';
-
-  if (obj && props.length) {
-    for (const k of props) {
-      const required = !!(item.required && item.required.indexOf(k) !== -1);
-      head += `<th${required ? ' data-req' : ''}>${esc(tableLabel(item.properties[k], k))}</th>`;
-    }
-  } else {
-    head += `<th>${esc(tableLabel(item, 'Value'))}</th>`;
-  }
-
-  let rows = '';
-  arr.forEach((v, i) => {
+  const head = (obj && props.length)
+    ? props.map(k => `<th${req(item.required && item.required.includes(k))}>${esc(tableLabel(item.properties[k], k))}</th>`).join('')
+    : `<th>${esc(tableLabel(item, 'Value'))}</th>`;
+  const rows = arr.map((v, i) => {
     const base = path.concat(i);
-    let cells = `<td>${i + 1}</td>`;
-    if (obj && props.length) {
-      for (const k of props) {
-        cells += `<td>${cellHTML(item.properties[k], base.concat(k), ro, tableLabel(item.properties[k], k))}</td>`;
-      }
-    } else {
-      cells += `<td>${cellHTML(item, base, ro, tableLabel(item, 'Value'))}</td>`;
-    }
-    rows += `<tr>${cells}</tr>`;
-  });
-
-  return `<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+    const cells = (obj && props.length)
+      ? props.map(k => `<td>${cellHTML(item.properties[k], base.concat(k), ro, tableLabel(item.properties[k], k))}</td>`).join('')
+      : `<td>${cellHTML(item, base, ro, tableLabel(item, 'Value'))}</td>`;
+    return `<tr><td>${i + 1}</td>${cells}</tr>`;
+  }).join('');
+  return `<table><thead><tr><th>#</th>${head}</tr></thead><tbody>${rows}</tbody></table>`;
 };
 
 const arrayCards = (s, path, arr, ro, detail) => {
   const item = s.items || {};
-  let out = '';
-  arr.forEach((v, i) => {
+  return arr.map((v, i) => {
     const base = path.concat(i);
     const inner = detail
       ? viewHTML(detail, {schema: item, path: base, readonly: ro})
       : (item.type === 'object' || item.properties)
         ? autoFields(item, base, ro)
-        : controlHTML({type: 'Control', scope: '#', label: 'Value'}, {
-          schema: item,
-          path: base,
-          readonly: ro
-        });
-    out += `<details${i === 0 ? ' open' : ''}><summary>${i + 1}</summary>${inner}</details>`;
-  });
-  return out;
+        : controlHTML({scope: '#', label: 'Value'}, {schema: item, path: base, readonly: ro});
+    return `<details${i ? '' : ' open'}><summary>${i + 1}</summary>${inner}</details>`;
+  }).join('');
 };
 
 const arrayHTML = (n, s, path, label, required, ro, attrs) => {
   const arr = get(D, path) || [];
   const detail = n.options && n.options.detail;
-  let body;
-
-  if (detail && typeof detail === 'object') {
-    body = arrayCards(s, path, arr, ro, detail);
-  } else {
-    const mode = typeof detail === 'string' ? detail.toUpperCase() : 'DEFAULT';
-    body = mode === 'DEFAULT' ? arrayTable(s, path, arr, ro) : arrayCards(s, path, arr, ro, null);
-  }
-
-  return `<fieldset${attrs}>${label ? `<legend${required ? ' data-req' : ''}>${esc(label)}</legend>` : ''}` +
-    `${body}</fieldset>`;
+  const cards = detail && typeof detail === 'object';
+  const table = !cards && (typeof detail !== 'string' || detail.toUpperCase() === 'DEFAULT');
+  return fieldsetHTML(label,
+    table ? arrayTable(s, path, arr, ro) : arrayCards(s, path, arr, ro, cards ? detail : null),
+    attrs, required);
 };
 
-const groupHTML = (n, ctx) => {
-  const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
-  const label = n.label === false ? '' : (n.label || '');
-  const body = (n.elements || []).map(e =>
-    viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro})
-  ).join('');
-  return fieldsetHTML(label, body, ruleAttrs(n, ctx), false);
+const roOf = (n, ctx) => !!(ctx.readonly || (n.options && n.options.readonly === true));
+const labelText = n => n.label === false ? '' : (n.label || '');
+
+const childrenHTML = (n, ctx) => {
+  const ro = roOf(n, ctx);
+  return (n.elements || []).map(e => viewHTML(e, {...ctx, readonly: ro})).join('');
 };
 
-const categoryHTML = (n, ctx, open) => {
-  const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
-  const label = n.label === false ? '' : (n.label || '');
-  const body = (n.elements || []).map(e =>
-    viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro})
-  ).join('');
-  return `<details${open ? ' open' : ''}${ruleAttrs(n, ctx)}><summary>${esc(label)}</summary>${body}</details>`;
-};
+const groupHTML = (n, ctx) =>
+  fieldsetHTML(labelText(n), childrenHTML(n, ctx), ruleAttrs(n, ctx), false);
+
+const categoryHTML = (n, ctx, open) =>
+  `<details${open ? ' open' : ''}${ruleAttrs(n, ctx)}><summary>${esc(labelText(n))}</summary>${childrenHTML(n, ctx)}</details>`;
 
 const categorizationHTML = (n, ctx) => {
-  const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
+  const ro = roOf(n, ctx);
   const body = (n.elements || []).map((e, i) => {
-    if (!e || e.type !== 'Category') {
-      throw new Error('CJF: Categorization may only contain Category elements');
-    }
-    return categoryHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro}, i === 0);
+    if (!e || e.type !== 'Category') throw new Error('CJF: only Category allowed');
+    return categoryHTML(e, {...ctx, readonly: ro}, i === 0);
   }).join('');
   return `<div data-layout="categorization"${ruleAttrs(n, ctx)}>${body}</div>`;
 };
 
 const verticalHTML = (n, ctx) => {
-  const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
   const attrs = ruleAttrs(n, ctx);
-  const body = (n.elements || []).map(e =>
-    viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro})
-  ).join('');
+  const body = childrenHTML(n, ctx);
   return attrs ? `<div data-layout="vertical"${attrs}>${body}</div>` : body;
 };
 
 const horizontalHTML = (n, ctx) => {
-  const ro = !!(ctx.readonly || (n.options && n.options.readonly === true));
   const elements = n.elements || [];
-  const body = elements.map(e =>
-    viewHTML(e, {schema: ctx.schema, path: ctx.path, readonly: ro})
-  ).join('');
-  return `<div data-layout="horizontal"${ruleAttrs(n, ctx)} style="--n:${elements.length || 1}">${body}</div>`;
+  return `<div data-layout="horizontal"${ruleAttrs(n, ctx)} style="--n:${elements.length || 1}">${childrenHTML(n, ctx)}</div>`;
+};
+
+const VIEWS = {
+  Control: controlHTML,
+  VerticalLayout: verticalHTML,
+  HorizontalLayout: horizontalHTML,
+  Group: groupHTML,
+  Categorization: categorizationHTML,
+  Category: categoryHTML
 };
 
 const viewHTML = (n, ctx) => {
   if (!n || typeof n !== 'object') return '';
   const type = n.type || 'Control';
-  switch (type) {
-    case 'Control':
-      return controlHTML(n, ctx);
-    case 'VerticalLayout':
-      return verticalHTML(n, ctx);
-    case 'HorizontalLayout':
-      return horizontalHTML(n, ctx);
-    case 'Group':
-      return groupHTML(n, ctx);
-    case 'Categorization':
-      return categorizationHTML(n, ctx);
-    case 'Category':
-      return categoryHTML(n, ctx);
-    default:
-      throw new Error(`CJF: unknown view element "${type}"`);
-  }
+  const handler = VIEWS[type];
+  if (!handler) throw new Error(`CJF: bad view element ${type}`);
+  return handler(n, ctx);
 };
 
-const formHTML = (view, seq, options) => {
-  const ro = !!(options && options.readonly) ||
-    !!(view.options && view.options.readonly === true);
+const formHTML = view => {
   const opts = view.options || {};
   const form = opts.form === undefined ? 'stacked' : opts.form;
-  if (typeof form !== 'string') throw new Error(`CJF: invalid form layout ${JSON.stringify(opts.form)}`);
   if (opts.post !== undefined && (typeof opts.post !== 'string' || !opts.post)) {
-    throw new Error('CJF: options.post must be a non-empty string');
+    throw new Error('CJF: bad post');
   }
   const post = opts.post ? ` data-post="${esc(opts.post)}"` : '';
   const ratio = /^aligned-(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(form);
@@ -516,29 +381,26 @@ const formHTML = (view, seq, options) => {
     layout = 'aligned';
     if (ratio) style = ` style="--cols:${ratio[1]}fr ${ratio[2]}fr"`;
   } else if (form !== 'stacked') {
-    throw new Error(`CJF: invalid form layout "${form}"`);
+    throw new Error(`CJF: bad layout ${JSON.stringify(form)}`);
   }
 
-  const ctx = {schema: M, path: [], readonly: ro};
-  const body = viewHTML(view, ctx);
-
-  return `<form id="cjf-form-${seq}" data-layout="${layout}"${style}${post}>${body}</form>`;
+  const ctx = {schema: M, path: [], readonly: !!(view.options && view.options.readonly === true)};
+  return `<form data-layout="${layout}"${style}${post}>${viewHTML(view, ctx)}</form>`;
 };
 
 const collect = (form, base) => {
-  const formEl = form && form.form ? form.form : form;
   const out = base ? clone(base) : {};
-  const radioNames = {};
-  const radioChecked = {};
+  const radios = {};
 
-  for (const el of qa('input,select,textarea', formEl)) {
+  for (const el of qa('input,select', form)) {
     if (!el.name) continue;
     const path = el.name.split('.');
     if (el.type === 'radio') {
-      radioNames[el.name] = true;
       if (el.checked) {
-        radioChecked[el.name] = true;
+        radios[el.name] = true;
         set(out, path, el.dataset.type === 'number' ? +el.value : el.value);
+      } else if (!radios[el.name]) {
+        radios[el.name] = false;
       }
     } else if (el.type === 'checkbox') {
       set(out, path, el.checked);
@@ -551,8 +413,8 @@ const collect = (form, base) => {
   }
 
   if (base) {
-    for (const name in radioNames) {
-      if (!radioChecked[name]) unset(out, name.split('.'));
+    for (const name in radios) {
+      if (!radios[name]) unset(out, name.split('.'));
     }
   }
 
@@ -563,27 +425,22 @@ const applyRule = (el, data) => {
   let rule;
   try {
     rule = JSON.parse(el.dataset.rule);
-  } catch (e) {
+  } catch {
     return;
   }
 
-  const value = get(data, rule.path);
-  const on = value === undefined
-    ? !rule.failWhenUndefined
-    : matchesSchema(rule.schema, value);
+  const [effect, path, schema, failWhenUndefined] = rule;
+  const value = get(data, path);
+  const on = value === undefined ? !failWhenUndefined : matchesSchema(schema, value);
 
-  if (rule.effect === 'HIDE') {
+  if (effect === 'HIDE') {
     el.hidden = on;
-  } else if (rule.effect === 'SHOW') {
+  } else if (effect === 'SHOW') {
     el.hidden = !on;
   } else {
-    const disabled = rule.effect === 'DISABLE' ? on : !on;
-    const targets = [];
-    if (el.matches && el.matches('input,select,textarea')) targets.push(el);
-    qa('input,select,textarea', el).forEach(x => targets.push(x));
-    targets.forEach(x => {
-      if (x.hasAttribute('data-lock')) return;
-      x.disabled = disabled;
+    const disabled = effect === 'DISABLE' ? on : !on;
+    qa('input,select', el).forEach(x => {
+      if (!x.hasAttribute('data-lock')) x.disabled = disabled;
     });
   }
 };
@@ -594,37 +451,29 @@ const refresh = form => {
   qa('[data-rule]', form).forEach(el => applyRule(el, data));
 };
 
-const renderForm = (root, model, view, data, options) => {
+const renderForm = (root, model, view, data) => {
   if (typeof root === 'string') root = q(root);
-  if (!root) throw new Error('CJF: render target not found');
-  if (!model || typeof model !== 'object' || Array.isArray(model)) {
-    throw new Error('CJF: model must be an object');
-  }
-  if (!view || typeof view !== 'object' || Array.isArray(view)) {
-    throw new Error('CJF: view must be an object');
-  }
+  if (!root) throw new Error('CJF: no target');
+  if (!isObject(model)) throw new Error('CJF: model must be object');
+  if (!isObject(view)) throw new Error('CJF: view must be object');
 
   M = model;
   D = data && typeof data === 'object' ? data : {};
-  R = root;
 
-  const seq = ++SEQ;
-  root.innerHTML = formHTML(view, seq, options);
-  const form = q('#cjf-form-' + seq);
+  ++SEQ;
+  root.innerHTML = formHTML(view);
+  const form = root.firstElementChild;
   form.__cjfData = clone(D);
   refresh(form);
 
   if (!root.__cjf) {
     root.__cjf = 1;
-    root.addEventListener('input', e => {
-      if (e.target.form) refresh(e.target.form);
-    });
-    root.addEventListener('change', e => {
-      if (e.target.form) refresh(e.target.form);
-    });
+    for (const type of ['input', 'change']) {
+      root.addEventListener(type, e => {
+        if (e.target.form) refresh(e.target.form);
+      });
+    }
     root.addEventListener('click', e => {
-      if (!e.target || !e.target.closest) return;
-
       const button = e.target.closest('input[type=button][data-value]');
       if (button) {
         const form = button.form;
@@ -678,89 +527,50 @@ const renderForm = (root, model, view, data, options) => {
 
 /* ---- start here ---- */
 
-R = q('main');
+const app = q('main');
 
 const fetchJSON = url => fetch(url, {cache: 'no-store'}).then(res => {
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 });
 
-const showForm = (form, data) =>
-  renderForm(R, form.model, form.view, JSON.parse(JSON.stringify(data || {})));
-
-Promise.all([
-  fetchJSON('/forms.json'),
-  fetchJSON('/data.json')
-])
+Promise.all([fetchJSON('/forms.json'), fetchJSON('/data.json')])
   .then(([forms, dataList]) => {
-    if (!Array.isArray(forms) || !forms.length) {
-      throw new Error('No forms configured');
-    }
-
-    const data = {};
-    (dataList || []).forEach(item => {
-      data[item.name] = item.data;
-    });
+    if (!Array.isArray(forms) || !forms.length) throw new Error('no forms');
+    const data = Object.fromEntries((dataList || []).map(item => [item.name, item.data]));
 
     if (forms.length === 1) {
-      showForm(forms[0], data[forms[0].name]);
+      const form = forms[0];
+      renderForm(app, form.model, form.view, clone(data[form.name] || {}));
       return;
     }
 
-    R.innerHTML = '';
-    const nav = document.createElement('nav');
-    const tabs = [];
-    const panels = [];
-    nav.setAttribute('data-tabs', '');
-    R.appendChild(nav);
+    app.innerHTML = `<nav>${forms.map(form => `<button>${esc(form.name)}</button>`).join('')}</nav>` +
+      '<div hidden></div>'.repeat(forms.length);
+    const nav = app.firstElementChild;
+    const tabs = [...nav.children];
+    const panels = [...app.children].slice(1);
+
+    forms.forEach((form, i) =>
+      renderForm(panels[i], form.model, form.view, clone(data[form.name] || {})));
 
     const activate = index => {
-      tabs.forEach((button, i) => {
-        const label = button.getAttribute('data-label');
-        button.textContent = '';
-        if (i === index) {
-          const u = document.createElement('u');
-          u.textContent = label;
-          button.appendChild(u);
-          button.setAttribute('aria-current', 'page');
-        } else {
-          button.textContent = label;
-          button.removeAttribute('aria-current');
-        }
-      });
-      panels.forEach((panel, i) => {
-        panel.hidden = i !== index;
-      });
+      tabs.forEach((tab, i) => tab.setAttribute('aria-current', i === index ? 'page' : 'false'));
+      panels.forEach((panel, i) => { panel.hidden = i !== index; });
     };
 
-    forms.forEach((form, index) => {
-      const tab = document.createElement('button');
-      tab.type = 'button';
-      tab.setAttribute('data-form-tab', String(index));
-      tab.setAttribute('data-label', form.name);
-      nav.appendChild(tab);
-      tabs.push(tab);
-
-      const panel = document.createElement('div');
-      panel.setAttribute('data-form-panel', String(index));
-      panel.hidden = index !== 0;
-      R.appendChild(panel);
-      panels.push(panel);
-      renderForm(panel, form.model, form.view, JSON.parse(JSON.stringify(data[form.name] || {})));
-    });
-
-    nav.addEventListener('click', event => {
-      const tab = event.target.closest('button[data-form-tab]');
-      if (!tab) return;
-      activate(Number(tab.getAttribute('data-form-tab')));
-    });
+    nav.onclick = event => {
+      const tab = event.target.closest('button');
+      if (tab) activate(tabs.indexOf(tab));
+    };
 
     activate(0);
   })
   .catch(err => {
-    R.textContent = 'Failed to load forms: ' + err.message;
+    app.textContent = 'Failed to load forms: ' + err.message;
     console.error(err);
   });
+
   </script>
 </body>
 
