@@ -9,7 +9,7 @@
   "view": {
     "type": "VerticalLayout",
     "options": {
-      "form": "aligned",
+      "form": "aligned-1-2",
       "post": "/api/system"
     },
     "elements": [

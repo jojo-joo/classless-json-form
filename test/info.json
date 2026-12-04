@@ -55,7 +55,7 @@
   "view": {
     "type": "VerticalLayout",
     "options": {
-      "form": "aligned-1-1"
+      "form": "aligned-1-2"
     },
     "elements": [
       {"label":"Device ID","scope":"#/properties/info/properties/device_id","type":"Control"},
