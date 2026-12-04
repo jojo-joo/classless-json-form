@@ -203,7 +203,24 @@ For example, this schema produces a `Restart` button that sends `{ "restart": 10
 
 Without `options.post`, the buttons are display-only. The root view may define only one `post` URL.
 
-Add `options.submit: "all"` to submit the whole form data instead of one enum value. The button's own field is removed from that payload.
+Enum buttons keep the normal control label. The root form button (`scope: "#"`) has no separate label; its text is the control `title`.
 
-With a `label`, the buttons share the right-hand side of the row; with `label: false`, they occupy the full row.
+### Submit the whole form
+
+Use `scope: "#"` (or `"#/"`) when the button should submit the form data instead of one field value:
+
+```json
+{
+  "type": "Control",
+  "scope": "#",
+  "title": "Save",
+  "options": {
+    "format": "button"
+  }
+}
+```
+
+This needs no model property and no `data` entry. The button text is the control's `title`. Clicking it sends the complete form data to the form-level `options.post` URL.
+
+There is no separate `options.submit` flag.
 

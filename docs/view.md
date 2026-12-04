@@ -49,7 +49,7 @@ The root view can define one form-level upload URL with `options.post`:
 }
 ```
 
-`post` is a non-empty string and there can only be one per form. Only POST is supported for now; PUT may be added later. Controls using `options.format: "button"` send the clicked value keyed by their property name to this URL.
+`post` is a non-empty string and there can only be one per form. Only POST is supported for now; PUT may be added later. Enum buttons (`options.format: "button"`) send the clicked value keyed by their property name to this URL; a button with `scope: "#"` sends the whole form data.
 
 ## Available elements
 
@@ -66,4 +66,4 @@ The model, view and data use the JSON Forms vocabulary. To keep a view portable:
 - use `enum` or `oneOf` with `const` / `title` for choices,
 - keep `Categorization` children as `Category`.
 
-Options such as `form`, `post`, `format` and `submit` are c-jsonforms extensions; JSON Forms ignores them. JSON Forms renders `Categorization` as tabs, while c-jsonforms renders it as collapsible details.
+Options such as `form`, `post` and `format` are c-jsonforms extensions; JSON Forms ignores them. JSON Forms renders `Categorization` as tabs, while c-jsonforms renders it as collapsible details.

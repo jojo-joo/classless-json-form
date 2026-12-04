@@ -47,8 +47,7 @@
           "wifi_scan": {"type": "number"},
           "wifi_connect": {"type": "number"}
         }
-      },
-      "save": {"type": "string", "oneOf": [{"const": "save", "title": "Save"}]}
+      }
     }
   },
   "view": {
@@ -125,7 +124,7 @@
           }
         ]
       },
-      {"type":"Control","scope":"#/properties/save","label":false,"options":{"format":"button","submit":"all"}}
+      {"type":"Control","scope":"#","title": "Save","options":{"format":"button"}}
     ]
   },
   "data": {
@@ -168,7 +167,6 @@
       "ntp_server_port": "123",
       "wifi_scan": 0,
       "wifi_connect": 0
-    },
-    "save": "save"
+    }
   }
 }
