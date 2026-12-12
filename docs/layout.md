@@ -1,8 +1,8 @@
 <script setup>
-import horizontalDemo from './demos/layouts_horizontal.json'
-import verticalDemo from './demos/layouts_vertical.json'
-import groupDemo from './demos/layouts_group.json'
-import categorizationDemo from './demos/layouts_categorization.json'
+import horizontalDemo from '../example/layouts_horizontal/build.json'
+import verticalDemo from '../example/layouts_vertical/build.json'
+import groupDemo from '../example/layouts_group/build.json'
+import categorizationDemo from '../example/layouts_categorization/build.json'
 </script>
 
 # Layouts
@@ -41,7 +41,7 @@ Horizontal layouts use the `HorizontalLayout` type and arrange their contained e
 }
 ```
 
-<CjfDemos :models="horizontalDemo.models" :views="horizontalDemo.views" :data="horizontalDemo.data" />
+<CjfDemos :forms="horizontalDemo.forms" />
 
 ### VerticalLayout
 
@@ -70,7 +70,7 @@ Vertical Layouts use the `VerticalLayout` type and arrange their elements in a v
 }
 ```
 
-<CjfDemos :models="verticalDemo.models" :views="verticalDemo.views" :data="verticalDemo.data" />
+<CjfDemos :forms="verticalDemo.forms" />
 
 ### Group
 
@@ -95,7 +95,7 @@ Groups are very similar to `VerticalLayout`s but feature an additional mandatory
 }
 ```
 
-<CjfDemos :models="groupDemo.models" :views="groupDemo.views" :data="groupDemo.data" />
+<CjfDemos :forms="groupDemo.forms" />
 
 ### Categorization
 
@@ -125,6 +125,6 @@ Categorization uses the `Categorization` type and can only contain elements of t
 }
 ```
 
-<CjfDemos :models="categorizationDemo.models" :views="categorizationDemo.views" :data="categorizationDemo.data" />
+<CjfDemos :forms="categorizationDemo.forms" />
 
 In the example above note how each child within the elements is of type `Category`. Click a summary to expand or collapse its section.

@@ -1,0 +1,33 @@
+{
+  "forms": [
+    {
+      "model": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        }
+      },
+      "view": {
+        "title": "UI Schema label",
+        "type": "VerticalLayout",
+        "elements": [
+          {
+            "type": "Control",
+            "scope": "#/properties/name",
+            "label": "First Name"
+          }
+        ]
+      },
+      "data": {
+        "name": "Max Mustermann"
+      }
+    }
+  ],
+  "options": {
+    "classless": "vp.min.css",
+    "compression": "brotli"
+  }
+}

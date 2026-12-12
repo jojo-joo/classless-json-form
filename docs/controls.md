@@ -1,12 +1,12 @@
 <script setup>
-import scopeDemo from './demos/controls_scope.json'
-import labelDemo from './demos/controls_label.json'
-import arraysDefault from './demos/arrays_default.json'
-import arraysGenerated from './demos/arrays_generated.json'
-import arraysInline from './demos/arrays_inline.json'
-import radioDemo from './demos/controls_radio.json'
-import switchDemo from './demos/controls_switch.json'
-import readonlyDemo from './demos/controls_readonly.json'
+import scopeDemo from '../example/controls_scope/build.json'
+import labelDemo from '../example/controls_label/build.json'
+import arraysDefault from '../example/arrays_default/build.json'
+import arraysGenerated from '../example/arrays_generated/build.json'
+import arraysInline from '../example/arrays_inline/build.json'
+import radioDemo from '../example/controls_radio/build.json'
+import switchDemo from '../example/controls_switch/build.json'
+import readonlyDemo from '../example/controls_readonly/build.json'
 </script>
 
 # Controls
@@ -46,7 +46,7 @@ The corresponding view needs to set the type of the UI Schema Element to `Contro
 
 c-jsonforms will render the following form from this view:
 
-<CjfDemos :models="scopeDemo.models" :views="scopeDemo.views" :data="scopeDemo.data" />
+<CjfDemos :forms="scopeDemo.forms" />
 
 c-jsonforms ships with a default renderer set which consists of renderers for all primitive types as well as for arrays. A view can also be a single `Control` at the root; it is then wrapped in a form automatically. There is no global form registry: every `CJF.render` call takes exactly one model, one view and one data object. To show several forms, create several instances.
 
@@ -64,7 +64,7 @@ By default, controls use the humanized name of the property they point to as a l
 
 Here's the rendered form:
 
-<CjfDemos :models="labelDemo.models" :views="labelDemo.views" :data="labelDemo.data" />
+<CjfDemos :forms="labelDemo.forms" />
 
 You can also completely disable the label by setting it to `false`. See [Labels](/labels) for the full precedence rules, including JSON Schema `title` and `oneOf` enum titles.
 
@@ -88,7 +88,7 @@ When using the `detail` option, the items in the array will have a detail view. 
 
 The array is rendered as a table, one row per element. The string is case insensitive.
 
-<CjfDemos :models="arraysDefault.models" :views="arraysDefault.views" :data="arraysDefault.data" />
+<CjfDemos :forms="arraysDefault.forms" />
 
 #### GENERATED
 
@@ -102,7 +102,7 @@ The array is rendered as a table, one row per element. The string is case insens
 
 The array is rendered using the nested array renderer. The nested renderer uses a generated UI Schema to render the array elements: every element becomes its own detail block, and the fields inside it are derived from the item schema. The string is case insensitive.
 
-<CjfDemos :models="arraysGenerated.models" :views="arraysGenerated.views" :data="arraysGenerated.data" />
+<CjfDemos :forms="arraysGenerated.forms" />
 
 #### Inlined UI schema
 
@@ -122,7 +122,7 @@ The array is rendered using the nested array renderer. The nested renderer uses 
 
 The array is rendered using the nested array renderer. The nested renderer uses the specified UI Schema to render the array elements. In a detail UI schema, scopes are resolved relative to the array item, so `#/properties/name` points to the `name` of the current element.
 
-<CjfDemos :models="arraysInline.models" :views="arraysInline.views" :data="arraysInline.data" />
+<CjfDemos :forms="arraysInline.forms" />
 
 See [Layouts](/layout) for the layout elements that can be used inside a `detail` UI Schema.
 
@@ -138,7 +138,7 @@ See [Layouts](/layout) for the layout elements that can be used inside a `detail
 
 Use the `format: "radio"` option to display an enum as a radio group.
 
-<CjfDemos :models="radioDemo.models" :views="radioDemo.views" :data="radioDemo.data" />
+<CjfDemos :forms="radioDemo.forms" />
 
 ## readonly
 
@@ -152,7 +152,7 @@ Use the `format: "radio"` option to display an enum as a radio group.
 
 When using the `readonly` option, you can disable the control or the whole layout. A layout marked `readonly` passes the flag down to all controls inside it. The same visual state is also produced by `readOnly: true` in the JSON Schema.
 
-<CjfDemos :models="readonlyDemo.models" :views="readonlyDemo.views" :data="readonlyDemo.data" />
+<CjfDemos :forms="readonlyDemo.forms" />
 
 ## switch
 
@@ -166,7 +166,7 @@ When using the `readonly` option, you can disable the control or the whole layou
 
 When using `format: "switch"`, only the checkbox is affected: a boolean control is rendered as a toggle switch button. Other control types ignore this option.
 
-<CjfDemos :models="switchDemo.models" :views="switchDemo.views" :data="switchDemo.data" />
+<CjfDemos :forms="switchDemo.forms" />
 
 ## format button
 

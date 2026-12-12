@@ -10,7 +10,6 @@ generateDemos()
 export default withMermaid(defineConfig({
   title: "c-jsonforms",
   description: "classless, c language backend, compact library to convert json-schema to forms.",
-  srcExclude: ['demos/README.md'],
   vite: {
     // mermaid pulls in the CommonJS `fastdom`; prebundle both so Vite dev
     // does not fail on fastdom's missing ESM default export.

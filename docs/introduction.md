@@ -48,7 +48,7 @@ In older browsers the form still renders, but categories may stay open together 
 Let's look at an example: below is a model describing a task, a view which defines four controls, and the data behind it. Use the tabs to switch between the rendered form, the model, the view, and the data.
 
 <script setup>
-import demo from './demos/task.json'
+import demo from '../example/task/build.json'
 </script>
 
-<CjfDemos :models="demo.models" :views="demo.views" :data="demo.data" />
+<CjfDemos :forms="demo.forms" />

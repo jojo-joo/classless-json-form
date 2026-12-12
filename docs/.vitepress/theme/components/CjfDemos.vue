@@ -4,15 +4,9 @@ import generated from '../../generated/demos.json'
 import { demoKey, demoTitle } from '../lib/demo-key.mjs'
 
 const props = defineProps({
-  models: { type: Array, required: true },
-  views: { type: Array, required: true },
-  data: { type: Array, required: true },
+  forms: { type: Array, required: true },
   defaultTab: { type: String, default: 'demo' }
 })
-
-if (props.models.length !== props.views.length || props.models.length !== props.data.length) {
-  throw new Error('[CjfDemos] models, views and data must have the same length')
-}
 
 const tabs = [
   { id: 'demo', label: 'Demo' },
@@ -30,9 +24,10 @@ const current = item => {
 
 const items = computed(() => {
   const seen = new Set()
-  return props.models.map((model, index) => {
-    const view = props.views[index]
-    const data = props.data[index]
+  return props.forms.map((form, index) => {
+    const model = form.model
+    const view = form.view
+    const data = form.data
     const key = demoKey(model, view, data)
 
     if (seen.has(key)) {
@@ -131,4 +126,3 @@ const selectCategory = event => {
     </section>
   </div>
 </template>
-

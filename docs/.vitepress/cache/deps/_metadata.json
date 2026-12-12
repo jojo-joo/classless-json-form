@@ -1,67 +1,61 @@
 {
-  "hash": "8d758499",
+  "hash": "b7ffff59",
   "configHash": "f10fa949",
-  "lockfileHash": "b1b0cc5f",
-  "browserHash": "dad5f2bd",
+  "lockfileHash": "02d10d55",
+  "browserHash": "fd4f4649",
   "optimized": {
     "@braintree/sanitize-url": {
       "src": "../../../../node_modules/@braintree/sanitize-url/dist/index.js",
       "file": "@braintree_sanitize-url.js",
-      "fileHash": "d22ea355",
+      "fileHash": "8f222968",
       "needsInterop": true
     },
     "cytoscape-cose-bilkent": {
       "src": "../../../../node_modules/cytoscape-cose-bilkent/cytoscape-cose-bilkent.js",
       "file": "cytoscape-cose-bilkent.js",
-      "fileHash": "f90f5276",
+      "fileHash": "e8ac6284",
       "needsInterop": true
     },
     "cytoscape": {
       "src": "../../../../node_modules/cytoscape/dist/cytoscape.esm.mjs",
       "file": "cytoscape.js",
-      "fileHash": "6b328fef",
+      "fileHash": "afb45655",
       "needsInterop": false
     },
     "dayjs": {
       "src": "../../../../node_modules/dayjs/dayjs.min.js",
       "file": "dayjs.js",
-      "fileHash": "01f530c2",
-      "needsInterop": true
-    },
-    "debug": {
-      "src": "../../../../node_modules/debug/src/browser.js",
-      "file": "debug.js",
-      "fileHash": "823e4e0d",
+      "fileHash": "3f8e91e1",
       "needsInterop": true
     },
     "fastdom": {
       "src": "../../../../node_modules/fastdom/fastdom.js",
       "file": "fastdom.js",
-      "fileHash": "0b17f7bd",
+      "fileHash": "d4f8565c",
       "needsInterop": true
     },
     "mermaid": {
       "src": "../../../../node_modules/mermaid/dist/mermaid.core.mjs",
       "file": "mermaid.js",
-      "fileHash": "7d4449d1",
+      "fileHash": "5e5f18a9",
       "needsInterop": false
     },
     "vitepress > @vue/devtools-api": {
       "src": "../../../../node_modules/@vue/devtools-api/dist/index.js",
       "file": "vitepress_n_@vue_devtools-api.js",
-      "fileHash": "7e708eee",
+      "fileHash": "2596f4d5",
       "needsInterop": false
     },
     "vitepress > @vueuse/core": {
       "src": "../../../../node_modules/@vueuse/core/dist/index.js",
       "file": "vitepress_n_@vueuse_core.js",
-      "fileHash": "b68396a3",
+      "fileHash": "528853ff",
       "needsInterop": false
     },
     "vue": {
       "src": "../../../../node_modules/vue/dist/vue.runtime.esm-bundler.js",
       "file": "vue.js",
-      "fileHash": "0cf09a09",
+      "fileHash": "ff2cbded",
       "needsInterop": false
     }
   },

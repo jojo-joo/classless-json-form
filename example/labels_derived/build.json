@@ -1,0 +1,31 @@
+{
+  "forms": [
+    {
+      "model": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          }
+        }
+      },
+      "view": {
+        "title": "Derived by property",
+        "type": "VerticalLayout",
+        "elements": [
+          {
+            "type": "Control",
+            "scope": "#/properties/firstName"
+          }
+        ]
+      },
+      "data": {
+        "firstName": "Max"
+      }
+    }
+  ],
+  "options": {
+    "classless": "vp.min.css",
+    "compression": "brotli"
+  }
+}

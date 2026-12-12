@@ -1,0 +1,26 @@
+{
+  "forms": [
+    {
+      "model": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "view": {
+        "type": "Control",
+        "scope": "#/properties/name",
+        "label": "First name"
+      },
+      "data": {
+        "name": "Ottgar"
+      }
+    }
+  ],
+  "options": {
+    "classless": "vp.min.css",
+    "compression": "brotli"
+  }
+}

@@ -5,206 +5,43 @@ import { JSDOM } from 'jsdom'
 import { demoKey, demoSig, demoTitle } from '../docs/.vitepress/theme/lib/demo-key.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const DEMOS_DIR = path.join(ROOT, 'docs', 'demos')
+const EXAMPLES_DIR = path.join(ROOT, 'example')
 const OUT_DIR = path.join(ROOT, 'docs', '.vitepress', 'generated')
 const OUT_FILE = path.join(OUT_DIR, 'demos.json')
-const APP_FILE = path.join(ROOT, 'index.html')
+const RUNTIME_FILE = path.join(ROOT, 'cjf.js')
 
 const fail = message => {
   throw new Error(`[cjf-demos] ${message}`)
 }
 
-const readRuntimeSource = () => {
-  const html = fs.readFileSync(APP_FILE, 'utf8')
-  const match = html.match(/<script id="cjf-lib">([\s\S]*?)<\/script>/)
-  if (!match) fail('inline cjf-lib script not found in index.html')
-  return match[1]
-}
-
-const decode = token => token.replace(/~1/g, '/').replace(/~0/g, '~')
-
-const scopeTokens = scope => {
-  if (typeof scope !== 'string' || !scope) {
-    fail(`invalid scope ${JSON.stringify(scope)}; expected a JSON Pointer or a property name`)
-  }
-  if (scope === '#') return []
-  if (scope.charAt(0) !== '#') return [decode(scope)]
-  if (scope.slice(0, 2) !== '#/') {
-    fail(`invalid scope ${JSON.stringify(scope)}; expected a JSON Pointer like "#/properties/name"`)
-  }
-  return scope.slice(2).split('/').map(decode)
-}
-
-const resolveScope = (base, scope) => {
-  let schema = base
-  const tokens = scopeTokens(scope)
-
-  for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i]
-    if (token === 'properties') {
-      const key = tokens[++i]
-      schema = schema && schema.properties && schema.properties[key]
-    } else if (token === 'items') {
-      schema = schema && schema.items
-    } else if (token === 'prefixItems') {
-      schema = schema && schema.prefixItems && schema.prefixItems[+tokens[++i]]
-    } else {
-      schema = schema && (schema.properties ? schema.properties[token] : schema[token])
-    }
-    if (!schema) return null
-  }
-  return schema
-}
-
-const RULE_EFFECTS = ['HIDE', 'SHOW', 'DISABLE', 'ENABLE']
-
-const validateRule = (rule, baseSchema, where) => {
-  if (!rule || typeof rule !== 'object' || Array.isArray(rule)) {
-    fail(`${where}: "rule" must be an object`)
-  }
-
-  const effect = String(rule.effect || '').toUpperCase()
-  if (RULE_EFFECTS.indexOf(effect) === -1) {
-    fail(`${where}: invalid rule effect ${JSON.stringify(rule.effect)}`)
-  }
-
-  const condition = rule.condition
-  if (!condition || typeof condition !== 'object' || Array.isArray(condition)) {
-    fail(`${where}: rule needs a "condition" object`)
-  }
-  if (typeof condition.scope !== 'string' || !condition.scope) {
-    fail(`${where}: rule.condition needs a "scope"`)
-  }
-  if (!Object.prototype.hasOwnProperty.call(condition, 'schema')) {
-    fail(`${where}: rule.condition needs a "schema"`)
-  }
-  if (condition.failWhenUndefined !== undefined && typeof condition.failWhenUndefined !== 'boolean') {
-    fail(`${where}: rule.condition.failWhenUndefined must be a boolean`)
-  }
-  if (!resolveScope(baseSchema, condition.scope)) {
-    fail(`${where}: rule scope "${condition.scope}" does not resolve in the model`)
-  }
-}
-
-const walkView = (element, baseSchema, where) => {
-  if (!element || typeof element !== 'object' || Array.isArray(element)) {
-    fail(`${where}: view elements must be objects`)
-  }
-
-  if (element.rule !== undefined) {
-    validateRule(element.rule, baseSchema, where)
-  }
-
-  const type = element.type || 'Control'
-
-  if (type === 'Control') {
-    if (typeof element.scope !== 'string' || !element.scope) {
-      fail(`${where}: every Control needs a "scope"`)
-    }
-
-    const schema = resolveScope(baseSchema, element.scope)
-    if (!schema) {
-      fail(`${where}: scope "${element.scope}" does not resolve in the model`)
-    }
-
-    const detail = element.options && element.options.detail
-    if (detail && typeof detail === 'object') {
-      if (!schema.items) {
-        fail(`${where}: options.detail needs an array scope`)
-      }
-      walkView(detail, schema.items, where)
-    }
-    return
-  }
-
-  const layouts = ['VerticalLayout', 'HorizontalLayout', 'Group', 'Categorization', 'Category']
-  if (layouts.indexOf(type) === -1) {
-    fail(`${where}: unknown view element ${JSON.stringify(type)}`)
-  }
-
-  if (!Array.isArray(element.elements)) {
-    fail(`${where}: layout "${type}" needs an "elements" array`)
-  }
-  if (type === 'Categorization') {
-    for (const child of element.elements) {
-      if (!child || child.type !== 'Category') {
-        fail(`${where}: Categorization may only contain Category elements`)
-      }
-    }
-  }
-  for (const child of element.elements) {
-    walkView(child, baseSchema, where)
-  }
-}
-
-const validateDemo = (model, view, data, where) => {
-  if (!model || typeof model !== 'object' || Array.isArray(model)) {
-    fail(`${where}: model must be an object`)
-  }
-  if (!view || typeof view !== 'object' || Array.isArray(view)) {
-    fail(`${where}: view must be an object`)
-  }
-  if (!data || typeof data !== 'object' || Array.isArray(data)) {
-    fail(`${where}: data must be an object`)
-  }
-  const formOptions = view.options || {}
-  if (formOptions.form !== undefined) {
-    if (typeof formOptions.form !== 'string') {
-      fail(`${where}: invalid form layout ${JSON.stringify(formOptions.form)}`)
-    }
-    const form = formOptions.form
-    const valid = form === 'stacked' || form === 'aligned' ||
-      /^aligned-\d+(?:\.\d+)?-\d+(?:\.\d+)?$/.test(form)
-    if (!valid) fail(`${where}: invalid form layout ${JSON.stringify(formOptions.form)}`)
-  }
-  walkView(view, model, where)
-}
-
 const readDemos = () => {
-  if (!fs.existsSync(DEMOS_DIR)) fs.mkdirSync(DEMOS_DIR, { recursive: true })
-
-  const files = fs.readdirSync(DEMOS_DIR)
-    .filter(name => name.endsWith('.json'))
-    .sort()
-
   const demos = []
   const signatures = new Map()
 
-  for (const file of files) {
-    const fullPath = path.join(DEMOS_DIR, file)
+  for (const name of fs.readdirSync(EXAMPLES_DIR).sort()) {
+    const file = path.join(EXAMPLES_DIR, name, 'build.json')
+    if (!fs.existsSync(file)) continue
+
     let payload
     try {
-      payload = JSON.parse(fs.readFileSync(fullPath, 'utf8').replace(/^\uFEFF/, ''))
+      payload = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
     } catch (error) {
-      fail(`${file}: ${error.message}`)
+      fail(`example/${name}/build.json: ${error.message}`)
     }
 
-    const { models, views, data } = payload || {}
-    if (!Array.isArray(models) || !Array.isArray(views) || !Array.isArray(data)) {
-      fail(`${file}: expected "models", "views" and "data" arrays`)
-    }
-    if (models.length !== views.length || models.length !== data.length) {
-      fail(`${file}: models/views/data must have the same length`)
-    }
-
-    const keys = new Set()
-    models.forEach((model, index) => {
-      const view = views[index]
-      const value = data[index]
-      const where = `${file}[${index}]`
-      validateDemo(model, view, value, where)
-
-      const key = demoKey(model, view, value)
-      const signature = demoSig(model, view, value)
-      if (keys.has(key)) {
-        fail(`${where}: duplicate demo in this file (same model/view/data)`)
+    const forms = Array.isArray(payload && payload.forms) ? payload.forms : []
+    forms.forEach((form, index) => {
+      if (!form || !form.model || !form.view) {
+        fail(`example/${name}/build.json[${index}]: model/view missing`)
       }
+      const data = form.data || {}
+      const key = demoKey(form.model, form.view, data)
+      const signature = demoSig(form.model, form.view, data)
       if (signatures.has(key) && signatures.get(key) !== signature) {
-        fail(`${where}: demo hash collision with another demo`)
+        fail(`example/${name}/build.json[${index}]: demo hash collision`)
       }
-      keys.add(key)
       signatures.set(key, signature)
-      demos.push({ key, file, index, model, view, data: value })
+      demos.push({ key, file: `example/${name}/build.json`, index, model: form.model, view: form.view, data })
     })
   }
 
@@ -212,7 +49,7 @@ const readDemos = () => {
 }
 
 const renderDemos = demos => {
-  const source = readRuntimeSource()
+  const source = fs.readFileSync(RUNTIME_FILE, 'utf8')
   const dom = new JSDOM(
     '<!doctype html><html><body></body></html>',
     { runScripts: 'outside-only', url: 'https://example.org/' }
@@ -221,7 +58,7 @@ const renderDemos = demos => {
   const { document } = window
 
   window.eval(source)
-  if (!window.CJF) fail('inline CJF runtime did not expose window.CJF')
+  if (!window.CJF) fail('cjf.js did not expose window.CJF')
 
   const output = {}
 
@@ -229,14 +66,12 @@ const renderDemos = demos => {
     const root = document.createElement('div')
     document.body.appendChild(root)
 
-    let instance
+    let form
     try {
-      instance = window.CJF.render(root, demo.model, demo.view, demo.data)
+      form = window.CJF.render(root, demo.model, demo.view, demo.data)
     } catch (error) {
       fail(`${demo.file}[${demo.index}]: ${error.message}`)
     }
-
-    const form = instance && instance.form
     if (!form) fail(`${demo.file}[${demo.index}]: render produced no form`)
 
     const container = document.createElement('div')
@@ -297,15 +132,15 @@ export const generateDemos = () => {
 export const demosPlugin = () => ({
   name: 'cjf-demos-generator',
   configureServer (server) {
-    const watched = [DEMOS_DIR, APP_FILE]
+    const watched = [EXAMPLES_DIR, RUNTIME_FILE]
     server.watcher.add(watched)
     let timer
 
     const schedule = file => {
       if (!file) return
       const resolved = path.resolve(file)
-      const inDemos = resolved.startsWith(DEMOS_DIR + path.sep) && resolved.endsWith('.json')
-      if (resolved !== APP_FILE && !inDemos) return
+      const inExamples = resolved.startsWith(EXAMPLES_DIR + path.sep) && resolved.endsWith('build.json')
+      if (resolved !== RUNTIME_FILE && !inExamples) return
       clearTimeout(timer)
       timer = setTimeout(() => {
         try {

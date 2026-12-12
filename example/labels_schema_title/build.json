@@ -1,0 +1,32 @@
+{
+  "forms": [
+    {
+      "model": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "First Name"
+          }
+        }
+      },
+      "view": {
+        "title": "JSON Schema title",
+        "type": "VerticalLayout",
+        "elements": [
+          {
+            "type": "Control",
+            "scope": "#/properties/name"
+          }
+        ]
+      },
+      "data": {
+        "name": "Max Mustermann"
+      }
+    }
+  ],
+  "options": {
+    "classless": "vp.min.css",
+    "compression": "brotli"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "forms": [
+    {
+      "model": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "view": {
+        "title": "Task",
+        "type": "VerticalLayout",
+        "elements": [
+          {
+            "type": "Control",
+            "scope": "#/properties/name",
+            "label": "Name"
+          },
+          {
+            "type": "Control",
+            "scope": "#/properties/description",
+            "label": "Description"
+          },
+          {
+            "type": "Control",
+            "scope": "#/properties/rating",
+            "label": "Rating"
+          },
+          {
+            "type": "Control",
+            "scope": "#/properties/done",
+            "label": "Done?"
+          }
+        ]
+      },
+      "data": {
+        "name": "Buy milk",
+        "description": "2 liters",
+        "rating": 4,
+        "done": false
+      }
+    }
+  ],
+  "options": {
+    "classless": "vp.min.css",
+    "compression": "brotli"
+  }
+}

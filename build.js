@@ -8,12 +8,8 @@ const { minify } = require('html-minifier-terser');
 const Ajv2020 = require('ajv/dist/2020');
 
 const root = __dirname;
-const srcPath = path.join(root, 'index.html');
-const htmlPath = path.join(root, 'index.min.html');
-const brPath = htmlPath + '.br';
-const gzPath = htmlPath + '.gz';
-
-/* ---- schema / view validation (dev-time only) ---- */
+const cssDir = path.join(root, 'css');
+const examplesDir = path.join(root, 'example');
 
 const EFFECTS = ['HIDE', 'SHOW', 'DISABLE', 'ENABLE'];
 const LAYOUTS = ['VerticalLayout', 'HorizontalLayout', 'Group', 'Categorization', 'Category'];
@@ -25,6 +21,7 @@ const ajv = new Ajv2020({ strict: false, validateFormats: false, allErrors: true
 const decode = token => token.replace(/~1/g, '/').replace(/~0/g, '~');
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const fail = (where, message) => errors.push(`${where}: ${message}`);
+const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
 
 const scopeTokens = (scope, where) => {
   if (typeof scope !== 'string' || !scope) {
@@ -70,14 +67,14 @@ const enumValues = schema => {
 };
 
 const validateRule = (rule, base, basePath, where) => {
-  if (!rule || typeof rule !== 'object' || Array.isArray(rule)) {
+  if (!isObject(rule)) {
     fail(where, '"rule" must be an object');
     return;
   }
   const effect = String(rule.effect || '').toUpperCase();
   if (!EFFECTS.includes(effect)) fail(where, `invalid rule effect ${JSON.stringify(rule.effect)}`);
   const condition = rule.condition;
-  if (!condition || typeof condition !== 'object' || Array.isArray(condition)) {
+  if (!isObject(condition)) {
     fail(where, 'rule needs a "condition" object');
     return;
   }
@@ -92,7 +89,7 @@ const validateRule = (rule, base, basePath, where) => {
 };
 
 const walkView = (element, base, basePath, where) => {
-  if (!element || typeof element !== 'object' || Array.isArray(element)) {
+  if (!isObject(element)) {
     fail(where, 'view elements must be objects');
     return;
   }
@@ -149,7 +146,7 @@ const walkView = (element, base, basePath, where) => {
 };
 
 const validateView = (view, model, where) => {
-  if (!view || typeof view !== 'object' || Array.isArray(view)) {
+  if (!isObject(view)) {
     fail(where, 'view must be an object');
     return;
   }
@@ -160,122 +157,209 @@ const validateView = (view, model, where) => {
       fail(where, `invalid form layout ${JSON.stringify(form)}`);
     }
   }
-  if (options.post !== undefined && (typeof options.post !== 'string' || !options.post)) {
-    fail(where, 'options.post must be a non-empty string');
-  }
   walkView(view, model, [], where);
 };
 
-const readJSON = file => JSON.parse(
-  fs.readFileSync(path.join(root, file), 'utf8').replace(/^\uFEFF/, '')
-);
-
-const collectDemos = () => {
-  const demos = [];
-  for (const dir of ['example', 'test']) {
-    for (const name of fs.readdirSync(path.join(root, dir)).sort()) {
-      if (!name.endsWith('.json')) continue;
-      const file = `${dir}/${name}`;
-      const payload = readJSON(file);
-      demos.push({ file, model: payload.model, view: payload.view, data: payload.data });
-    }
-  }
-  for (const name of fs.readdirSync(path.join(root, 'docs/demos')).sort()) {
-    if (!name.endsWith('.json')) continue;
-    const file = `docs/demos/${name}`;
-    const payload = readJSON(file);
-    if (!Array.isArray(payload.models)) continue;
-    payload.models.forEach((model, index) => {
-      demos.push({ file: `${file}[${index}]`, model, view: payload.views[index], data: payload.data[index] });
-    });
-  }
-  return demos;
+const normalizeCompression = value => {
+  const text = String(value || 'brotli').toLowerCase();
+  if (text === 'gz' || text === 'gzip') return 'gz';
+  if (text === 'br' || text === 'brotli') return 'brotli';
+  return null;
 };
 
-const validateDemos = () => {
-  const demos = collectDemos();
-  for (const demo of demos) {
-    if (!demo.model || typeof demo.model !== 'object' || Array.isArray(demo.model)) {
-      fail(demo.file, 'model must be an object');
+const normalizeMethod = value => {
+  const text = String(value || 'post').toLowerCase();
+  return text === 'post' || text === 'put' ? text.toUpperCase() : null;
+};
+
+const validateExample = (name, payload, file) => {
+  const where = file;
+  if (!isObject(payload)) {
+    fail(where, 'build.json must be an object');
+    return null;
+  }
+  if (!Array.isArray(payload.forms) || !payload.forms.length) {
+    fail(where, 'expected a non-empty "forms" array');
+    return null;
+  }
+
+  payload.forms.forEach((form, index) => {
+    const at = `${where}[forms ${index}]`;
+    if (!isObject(form)) {
+      fail(at, 'form must be an object');
+      return;
+    }
+    if (form.name !== undefined && (typeof form.name !== 'string' || !form.name)) {
+      fail(at, 'form.name must be a non-empty string');
+    }
+    if (form.data !== undefined && !isObject(form.data)) {
+      fail(at, 'form.data must be an object');
+    }
+    if (form.url !== undefined && (typeof form.url !== 'string' || !form.url)) {
+      fail(at, 'form.url must be a non-empty string');
+    }
+    if (form.method !== undefined && !normalizeMethod(form.method)) {
+      fail(at, `invalid form.method ${JSON.stringify(form.method)}`);
+    }
+    if (!isObject(form.model)) {
+      fail(at, 'form.model must be an object');
+      return;
+    }
+    if (!ajv.validateSchema(form.model)) {
+      fail(at, `invalid model schema: ${ajv.errorsText(ajv.errors)}`);
+    }
+    validateView(form.view, form.model, at);
+  });
+
+  const options = payload.options;
+  if (!isObject(options)) {
+    fail(where, 'expected an "options" object');
+    return null;
+  }
+  if (typeof options.classless !== 'string' || !options.classless) {
+    fail(where, 'options.classless must be a css file name');
+  } else if (path.basename(options.classless) !== options.classless ||
+    !fs.existsSync(path.join(cssDir, options.classless))) {
+    fail(where, `css/${options.classless} not found`);
+  }
+  if (options.compression !== undefined && !normalizeCompression(options.compression)) {
+    fail(where, `invalid options.compression ${JSON.stringify(options.compression)}`);
+  }
+  if (options.method !== undefined && !normalizeMethod(options.method)) {
+    fail(where, `invalid options.method ${JSON.stringify(options.method)}`);
+  }
+  if (options.url !== undefined && (typeof options.url !== 'string' || !options.url)) {
+    fail(where, 'options.url must be a non-empty string');
+  }
+
+  return {
+    name,
+    forms: payload.forms,
+    options: {
+      classless: options.classless,
+      compression: normalizeCompression(options.compression),
+      url: options.url || '',
+      method: normalizeMethod(options.method)
+    }
+  };
+};
+
+const loadExamples = () => {
+  const examples = [];
+  for (const name of fs.readdirSync(examplesDir).sort()) {
+    const dir = path.join(examplesDir, name);
+    if (!fs.statSync(dir).isDirectory()) continue;
+    const file = path.join(dir, 'build.json');
+    if (!fs.existsSync(file)) continue;
+    const where = `example/${name}/build.json`;
+    let payload;
+    try {
+      payload = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+    } catch (error) {
+      fail(where, error.message);
       continue;
     }
-    if (!ajv.validateSchema(demo.model)) {
-      fail(demo.file, `invalid model schema: ${ajv.errorsText(ajv.errors)}`);
-    }
-    validateView(demo.view, demo.model, demo.file);
+    const example = validateExample(name, payload, where);
+    if (example) examples.push(example);
   }
+  return examples;
+};
+
+const titleOf = name => name
+  .replace(/[_-]+/g, ' ')
+  .trim()
+  .replace(/\b\w/g, character => character.toUpperCase());
+
+const htmlOptions = {
+  collapseWhitespace: true,
+  conservativeCollapse: false,
+  removeComments: true,
+  removeAttributeQuotes: true,
+  removeRedundantAttributes: true,
+  removeEmptyAttributes: true,
+  removeOptionalTags: true,
+  collapseBooleanAttributes: true,
+  useShortDoctype: true,
+  sortAttributes: true,
+  sortClassName: true,
+  minifyCSS: true,
+  minifyJS: {
+    compress: { passes: 2 },
+    mangle: { toplevel: true },
+    format: { comments: false }
+  }
+};
+
+const brotli = data => zlib.brotliCompressSync(data, {
+  params: {
+    [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
+    [zlib.constants.BROTLI_PARAM_MODE]: zlib.constants.BROTLI_MODE_TEXT,
+    [zlib.constants.BROTLI_PARAM_LGWIN]: 24,
+    [zlib.constants.BROTLI_PARAM_SIZE_HINT]: data.length
+  }
+});
+
+const buildExample = async example => {
+  const template = fs.readFileSync(path.join(root, 'cjf.html'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'cjf.css'), 'utf8');
+  const js = fs.readFileSync(path.join(root, 'cjf.js'), 'utf8');
+  const theme = fs.readFileSync(path.join(cssDir, example.options.classless), 'utf8');
+  const config = JSON.stringify({ forms: example.forms, options: example.options })
+    .replace(/<\/script/gi, '<\\/script');
+
+  const html = template
+    .replace('__CJF_TITLE__', () => titleOf(example.name))
+    .replace('__CJF_THEME__', () => theme)
+    .replace('__CJF_CSS__', () => css)
+    .replace('__CJF_CONFIG__', () => config)
+    .replace('__CJF_JS__', () => js.replace(/<\/script/gi, '<\\/script'));
+
+  const minified = await minify(html, htmlOptions);
+  const outDir = path.join(examplesDir, example.name);
+  const outFile = path.join(outDir, 'index.html');
+  fs.writeFileSync(outFile, minified);
+
+  const data = Buffer.from(minified);
+  const compressed = example.options.compression === 'gz'
+    ? zlib.gzipSync(data, { level: 9 })
+    : brotli(data);
+  const ext = example.options.compression === 'gz' ? '.gz' : '.br';
+  fs.writeFileSync(outFile + ext, compressed);
+  const stale = path.join(outDir, 'index.html' + (ext === '.gz' ? '.br' : '.gz'));
+  if (fs.existsSync(stale)) fs.unlinkSync(stale);
+
+  return {
+    name: example.name,
+    raw: Buffer.byteLength(html),
+    min: data.length,
+    compressed: compressed.length,
+    ext
+  };
+};
+
+(async () => {
+  const examples = loadExamples();
   if (errors.length) {
     console.error('[build] schema/view validation failed:');
     for (const message of errors) console.error(`  ${message}`);
     process.exit(1);
   }
-  console.log(`[build] validated ${demos.length} form(s)`);
-};
-
-/* ---- build ---- */
-
-(async () => {
-  validateDemos();
-
-  const source = fs.readFileSync(srcPath, 'utf8');
-
-  const html = await minify(source, {
-    collapseWhitespace: true,
-    conservativeCollapse: false,
-    removeComments: true,
-    removeAttributeQuotes: true,
-    removeRedundantAttributes: true,
-    removeEmptyAttributes: true,
-    removeOptionalTags: true,
-    collapseBooleanAttributes: true,
-    useShortDoctype: true,
-    sortAttributes: true,
-    sortClassName: true,
-    minifyCSS: true,
-    minifyJS: {
-      compress: { passes: 2 },
-      mangle: { toplevel: true },
-      format: { comments: false }
-    }
-  });
-
-  fs.writeFileSync(htmlPath, html);
-
-  const raw = Buffer.byteLength(source);
-  const min = Buffer.byteLength(html);
-  const data = Buffer.from(html);
-  // Maximum Brotli effort: quality 11 (best), text mode, full window and size hint.
-  const brotli = zlib.brotliCompressSync(data, {
-    params: {
-      [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
-      [zlib.constants.BROTLI_PARAM_MODE]: zlib.constants.BROTLI_MODE_TEXT,
-      [zlib.constants.BROTLI_PARAM_LGWIN]: 24,
-      [zlib.constants.BROTLI_PARAM_SIZE_HINT]: data.length
-    }
-  });
-  const gzip = zlib.gzipSync(data, { level: 9 });
-  const useBrotli = brotli.length <= gzip.length;
-
-  if (useBrotli) {
-    fs.writeFileSync(brPath, brotli);
-    if (fs.existsSync(gzPath)) fs.unlinkSync(gzPath);
-  } else {
-    fs.writeFileSync(gzPath, gzip);
-    if (fs.existsSync(brPath)) fs.unlinkSync(brPath);
+  if (!examples.length) {
+    console.error('[build] no example/*/build.json found');
+    process.exit(1);
   }
 
-  // Older build output; the runtime is now part of index.html.
-  for (const stale of ['cjf.min.js', 'cjf.min.js.br', 'cjf.min.js.gz']) {
-    const file = path.join(root, stale);
-    if (fs.existsSync(file)) fs.unlinkSync(file);
-  }
+  const results = [];
+  for (const example of examples) results.push(await buildExample(example));
 
-  console.log(`index.html      ${raw} B`);
-  console.log(`index.min.html  ${min} B (${(100 * min / raw).toFixed(1)}% of source)`);
-  console.log(`brotli          ${brotli.length} B`);
-  console.log(`gzip            ${gzip.length} B`);
-  console.log(`using           ${useBrotli ? 'brotli' : 'gzip'} (${(100 * (useBrotli ? brotli.length : gzip.length) / min).toFixed(1)}% of minified HTML)`);
-})().catch(err => {
-  console.error(err.message);
+  console.log(`[build] built ${results.length} example(s)`);
+  for (const result of results) {
+    console.log(`  ${result.name.padEnd(24)} ${String(result.min).padStart(7)} B  ${result.ext} ${String(result.compressed).padStart(6)} B`);
+  }
+  const totalMin = results.reduce((sum, result) => sum + result.min, 0);
+  const totalCompressed = results.reduce((sum, result) => sum + result.compressed, 0);
+  console.log(`  ${'total'.padEnd(24)} ${String(totalMin).padStart(7)} B       ${String(totalCompressed).padStart(6)} B`);
+})().catch(error => {
+  console.error(error.message);
   process.exit(1);
 });

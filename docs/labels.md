@@ -1,8 +1,8 @@
 <script setup>
-import uiLabelDemo from './demos/labels_ui_label.json'
-import schemaTitleDemo from './demos/labels_schema_title.json'
-import derivedDemo from './demos/labels_derived.json'
-import oneOfDemo from './demos/labels_oneof.json'
+import uiLabelDemo from '../example/labels_ui_label/build.json'
+import schemaTitleDemo from '../example/labels_schema_title/build.json'
+import derivedDemo from '../example/labels_derived/build.json'
+import oneOfDemo from '../example/labels_oneof/build.json'
 </script>
 
 # Labels
@@ -30,7 +30,7 @@ Labels can be specified in UI Schemas via the `label` attribute. If both the JSO
 }
 ```
 
-<CjfDemos :models="uiLabelDemo.models" :views="uiLabelDemo.views" :data="uiLabelDemo.data" />
+<CjfDemos :forms="uiLabelDemo.forms" />
 
 ## JSON Schema `title`
 
@@ -47,13 +47,13 @@ When no UI Schema `label` is set, JSON Forms will use the JSON Schema `title` an
 }
 ```
 
-<CjfDemos :models="schemaTitleDemo.models" :views="schemaTitleDemo.views" :data="schemaTitleDemo.data" />
+<CjfDemos :forms="schemaTitleDemo.forms" />
 
 ## Derived by property
 
 When no `label` in the UI Schema and no `title` in the JSON Schema is provided, JSON Forms will derive the label directly from the property name. For example if the input name is `firstname`, the label will be `Firstname`. In order to have a label with multiple separated words, camel case can be used. So if the input name is `firstName`, the label will be `First Name`. Separators such as `_` and `-` are treated as word breaks and every word is capitalized, so `main_dns` becomes `Main Dns`.
 
-<CjfDemos :models="derivedDemo.models" :views="derivedDemo.views" :data="derivedDemo.data" />
+<CjfDemos :forms="derivedDemo.forms" />
 
 ## `oneOf` enum titles
 
@@ -73,4 +73,4 @@ JSON Schema does not provide a way to specify titles for enum values. However yo
 }
 ```
 
-<CjfDemos :models="oneOfDemo.models" :views="oneOfDemo.views" :data="oneOfDemo.data" />
+<CjfDemos :forms="oneOfDemo.forms" />

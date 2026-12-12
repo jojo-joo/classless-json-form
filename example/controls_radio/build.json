@@ -1,0 +1,34 @@
+{
+  "forms": [
+    {
+      "model": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "free",
+              "pro",
+              "team"
+            ]
+          }
+        }
+      },
+      "view": {
+        "type": "Control",
+        "scope": "#/properties/plan",
+        "label": "Plan",
+        "options": {
+          "format": "radio"
+        }
+      },
+      "data": {
+        "plan": "pro"
+      }
+    }
+  ],
+  "options": {
+    "classless": "vp.min.css",
+    "compression": "brotli"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "forms": [
+    {
+      "model": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "view": {
+        "title": "HorizontalLayout",
+        "type": "HorizontalLayout",
+        "elements": [
+          {
+            "type": "Control",
+            "label": "Name",
+            "scope": "#/properties/name"
+          },
+          {
+            "type": "Control",
+            "label": "Birth Date",
+            "scope": "#/properties/birthDate"
+          }
+        ]
+      },
+      "data": {
+        "name": "Max Mustermann",
+        "birthDate": "1990-01-01"
+      }
+    }
+  ],
+  "options": {
+    "classless": "vp.min.css",
+    "compression": "brotli"
+  }
+}
