@@ -69,7 +69,6 @@ const encode = t => String(t).replace(/~/g, '~0').replace(/\//g, '~1');
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 const resolve = (base, basePath, scope) => {
-  if (typeof scope !== 'string' || !scope) throw new Error('CJF: bad scope');
   const toks = scope === '#' || scope === '#/' ? [] : scope[0] !== '#' ? [decode(scope)] : scope.slice(2).split('/').map(decode);
   let s = base, parent = null, key = null;
   const path = basePath.slice();
@@ -92,7 +91,6 @@ const resolve = (base, basePath, scope) => {
       s = s && (s.properties ? s.properties[t] : s[t]);
       path.push(t);
     }
-    if (!s) throw new Error(`CJF: scope not found: ${scope}`);
   }
 
   const required = !!(parent && parent.required && key != null && parent.required.includes(key));
@@ -150,18 +148,12 @@ const matchesSchema = (schema, value) => {
   return true;
 };
 
-const RULE_EFFECTS = ['HIDE', 'SHOW', 'DISABLE', 'ENABLE'];
-
 const ruleAttrs = (n, ctx) => {
   if (!n.rule) return '';
   const rule = n.rule;
   const effect = String(rule.effect || '').toUpperCase();
-  if (!RULE_EFFECTS.includes(effect)) throw new Error(`CJF: bad rule effect: ${rule.effect}`);
 
   const c = rule.condition;
-  if (!c || typeof c !== 'object' || typeof c.scope !== 'string' || !c.scope || !has(c, 'schema')) {
-    throw new Error('CJF: rule needs scope and schema');
-  }
 
   const path = resolve(ctx.schema, ctx.path, c.scope).path;
   return ` data-rule="${esc(JSON.stringify([effect, path, c.schema, c.failWhenUndefined === true]))}"`;
@@ -216,7 +208,6 @@ const vHTML = (label, body, attrs, required, forId) =>
   `<v${attrs}>${label ? `<label${req(required)}${forId ? ` for="${forId}"` : ''}>${esc(label)}</label>` : ''}${body}</v>`;
 
 const controlHTML = (n, ctx) => {
-  if (!n.scope) throw new Error('CJF: Control needs a scope');
 
   const r = resolve(ctx.schema, ctx.path, n.scope);
   const s = r.schema;
@@ -229,10 +220,6 @@ const controlHTML = (n, ctx) => {
     if (r.path.length === 0) {
       return `<v${attrs}><input type="button" value="${esc(n.title)}" data-path=""` +
         `${ro ? ' disabled data-lock' : ''}></v>`;
-    }
-    const options = enumOptions(s);
-    if (!['boolean', 'number', 'string'].includes(s.type) || !options.length) {
-      throw new Error('CJF: enum expected for button');
     }
     return vHTML(label, buttonBody(s, r.path, r.key, ro), attrs, r.required, '');
   }
@@ -337,7 +324,6 @@ const categorizationHTML = (n, ctx) => {
   const ro = roOf(n, ctx);
   const group = `cjf-cat-${++CATEGORY_SEQ}`;
   const body = (n.elements || []).map((e, i) => {
-    if (!e || e.type !== 'Category') throw new Error('CJF: only Category allowed');
     return categoryHTML(e, {...ctx, readonly: ro, categoryGroup: group}, i === 0);
   }).join('');
   return `<div data-layout="categorization"${ruleAttrs(n, ctx)}>${body}</div>`;
@@ -364,19 +350,13 @@ const VIEWS = {
 };
 
 const viewHTML = (n, ctx) => {
-  if (!n || typeof n !== 'object') return '';
   const type = n.type || 'Control';
-  const handler = VIEWS[type];
-  if (!handler) throw new Error(`CJF: bad view element ${type}`);
-  return handler(n, ctx);
+  return VIEWS[type](n, ctx);
 };
 
 const formHTML = view => {
   const opts = view.options || {};
   const form = opts.form === undefined ? 'stacked' : opts.form;
-  if (opts.post !== undefined && (typeof opts.post !== 'string' || !opts.post)) {
-    throw new Error('CJF: bad post');
-  }
   const post = opts.post ? ` data-post="${esc(opts.post)}"` : '';
   const ratio = /^aligned-(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(form);
   let layout = 'stacked';
@@ -385,8 +365,6 @@ const formHTML = view => {
   if (form === 'aligned' || ratio) {
     layout = 'aligned';
     if (ratio) style = ` style="--cols:${ratio[1]}fr ${ratio[2]}fr"`;
-  } else if (form !== 'stacked') {
-    throw new Error(`CJF: bad layout ${JSON.stringify(form)}`);
   }
 
   const ctx = {schema: M, path: [], readonly: !!(view.options && view.options.readonly === true)};
@@ -459,8 +437,6 @@ const refresh = form => {
 const renderForm = (root, model, view, data) => {
   if (typeof root === 'string') root = q(root);
   if (!root) throw new Error('CJF: no target');
-  if (!isObject(model)) throw new Error('CJF: model must be object');
-  if (!isObject(view)) throw new Error('CJF: view must be object');
 
   M = model;
   D = data && typeof data === 'object' ? data : {};
