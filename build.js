@@ -244,8 +244,14 @@ const validateDemos = () => {
   const raw = Buffer.byteLength(source);
   const min = Buffer.byteLength(html);
   const data = Buffer.from(html);
+  // Maximum Brotli effort: quality 11 (best), text mode, full window and size hint.
   const brotli = zlib.brotliCompressSync(data, {
-    params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 }
+    params: {
+      [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
+      [zlib.constants.BROTLI_PARAM_MODE]: zlib.constants.BROTLI_MODE_TEXT,
+      [zlib.constants.BROTLI_PARAM_LGWIN]: 24,
+      [zlib.constants.BROTLI_PARAM_SIZE_HINT]: data.length
+    }
   });
   const gzip = zlib.gzipSync(data, { level: 9 });
   const useBrotli = brotli.length <= gzip.length;
