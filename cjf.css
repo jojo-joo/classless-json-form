@@ -2,7 +2,6 @@
    external classless CSS theme. */
 body{max-width:720px;margin:0 auto;padding:16px 0 0}
 nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:1em;margin:0 0 1em}
-v:has(>label)>input:not([type=checkbox],[type=radio]),v:has(>label)>select,td>input:not([type=checkbox],[type=radio]),td>select{height:1.75rem;padding-top:.125rem;padding-bottom:.125rem;margin:0;line-height:1.25}
 [hidden]{display:none!important}
 form[data-layout=stacked] v{display:block}
 form[data-layout=stacked] v>label{display:block;text-align:left;margin-bottom:4px}
@@ -14,12 +13,10 @@ legend{padding:0 .4em}
 v{display:grid;grid-template-columns:var(--cols,1fr 2fr);gap:1em;align-items:center;margin:.25em 0}
 v>label{text-align:right}
 v>*{min-width:0}
-input,select{box-sizing:border-box;width:100%}
+input:not([type=checkbox],[type=radio]),select{box-sizing:border-box;width:100%}
 button,input[type=button],input[type=submit],input[type=reset]{margin:0}
 nav a{color:inherit;text-decoration:none}
 nav a[aria-current="page"]{color:var(--text-link,var(--pico-primary,#1976d2));text-decoration:underline}
-input[type=checkbox]:not([role=switch]){width:1.25rem;height:1.25rem;margin:0;justify-self:start}
-input[type=radio]{width:auto;height:auto;margin:0}
 v>:only-child{grid-column:1/-1}
 v>fieldset{margin:0;min-inline-size:0}
 v>fieldset>legend{margin:0 0 .25em}
@@ -28,7 +25,6 @@ v>h{display:flex;gap:8px;flex-wrap:wrap}
 v>h>fieldset{flex:1 1 0;min-width:0;margin:0;min-inline-size:0}
 v>h>label{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
 v>h>input[type=button]{flex:1 1 0;min-width:0;width:auto}
-v:has(>label)>h>input[type=button]{height:1.75rem;line-height:1.75rem;padding-top:0;padding-bottom:0}
 @media (max-width:480px){v:has(>label)>h>input[type=button]{padding-inline:.25rem}}
 @media (max-width:360px){v:has(>label)>h>input[type=button]{padding-inline:.125rem}}
 fieldset:not(:has(>label>:is([type=radio],[type=checkbox]))){margin:.75em 0;padding:.5em 1em 1em}

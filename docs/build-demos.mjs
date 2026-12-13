@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { JSDOM } from 'jsdom'
-import { demoKey, demoSig, demoTitle } from '../docs/.vitepress/theme/lib/demo-key.mjs'
+import { demoKey, demoSig, demoTitle } from './.vitepress/theme/lib/demo-key.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const EXAMPLES_DIR = path.join(ROOT, 'example')

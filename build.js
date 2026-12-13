@@ -282,7 +282,9 @@ const htmlOptions = {
   useShortDoctype: true,
   sortAttributes: true,
   sortClassName: true,
-  minifyCSS: true,
+  // The theme CSS files are already minified; re-minifying them with a
+  // nesting-unaware CSS minifier corrupts nested rules (materia uses them).
+  minifyCSS: false,
   minifyJS: {
     compress: { passes: 2 },
     mangle: { toplevel: true },

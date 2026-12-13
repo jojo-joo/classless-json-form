@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
-import { generateDemos, demosPlugin } from '../../scripts/build-demos.mjs'
+import { generateDemos, demosPlugin } from '../build-demos.mjs'
 
 // Render every demo in docs/demos/*.json once, at config load time. The
 // generated HTML is imported by the CjfDemos component as static markup.
