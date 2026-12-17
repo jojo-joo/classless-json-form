@@ -88,7 +88,7 @@ const validateRule = (rule, base, basePath, where) => {
   resolveScope(base, basePath, condition.scope, where);
 };
 
-const walkView = (element, base, basePath, where) => {
+const walkView = (element, base, basePath, where, io) => {
   if (!isObject(element)) {
     fail(where, 'view elements must be objects');
     return;
@@ -105,13 +105,33 @@ const walkView = (element, base, basePath, where) => {
     if (!target) return;
     const schema = target.schema;
     const format = element.options && element.options.format;
+    const action = element.options && element.options.action;
     if (format === 'button') {
-      if (target.path.length === 0) {
-        if (typeof element.title !== 'string' || !element.title) {
-          fail(where, 'submit button needs a "title"');
+      if (typeof element.title !== 'string' || !element.title) {
+        fail(where, 'format "button" needs a non-empty "title"');
+      }
+    } else if (format === 'buttons') {
+      if (!['boolean', 'number', 'string'].includes(schema.type) || !enumValues(schema).length) {
+        fail(where, 'format "buttons" needs boolean/number/string with enum');
+      }
+    }
+    if (action !== undefined) {
+      if (format === 'button') {
+        if (action !== 'upload' && action !== 'download') {
+          fail(where, `invalid button action ${JSON.stringify(action)}`);
+        } else if (action === 'upload' && !io.upload) {
+          fail(where, 'action "upload" needs a form upload config');
+        } else if (action === 'download' && !io.download) {
+          fail(where, 'action "download" needs a form download config');
         }
-      } else if (!['boolean', 'number', 'string'].includes(schema.type) || !enumValues(schema).length) {
-        fail(where, 'format "button" needs boolean/number/string with enum');
+      } else if (format === 'buttons') {
+        if (action !== 'upload') {
+          fail(where, 'format "buttons" only supports action "upload"');
+        } else if (!io.upload) {
+          fail(where, 'action "upload" needs a form upload config');
+        }
+      } else {
+        fail(where, `format ${JSON.stringify(format)} does not support "action"`);
       }
     }
     const detail = element.options && element.options.detail;
@@ -120,7 +140,7 @@ const walkView = (element, base, basePath, where) => {
         fail(where, 'options.detail needs an array scope');
         return;
       }
-      walkView(detail, schema.items, target.path.concat(0), `${where}.detail`);
+      walkView(detail, schema.items, target.path.concat(0), `${where}.detail`, io);
     }
     return;
   }
@@ -141,11 +161,11 @@ const walkView = (element, base, basePath, where) => {
     });
   }
   element.elements.forEach((child, index) => {
-    walkView(child, base, basePath, `${where}.elements[${index}]`);
+    walkView(child, base, basePath, `${where}.elements[${index}]`, io);
   });
 };
 
-const validateView = (view, model, where) => {
+const validateView = (view, model, where, io) => {
   if (!isObject(view)) {
     fail(where, 'view must be an object');
     return;
@@ -157,7 +177,7 @@ const validateView = (view, model, where) => {
       fail(where, `invalid form layout ${JSON.stringify(form)}`);
     }
   }
-  walkView(view, model, [], where);
+  walkView(view, model, [], where, io || {});
 };
 
 const normalizeCompression = value => {
@@ -167,9 +187,41 @@ const normalizeCompression = value => {
   return null;
 };
 
-const normalizeMethod = value => {
-  const text = String(value || 'post').toLowerCase();
+const normalizeUploadMethod = value => {
+  const text = String(value || '').toLowerCase();
   return text === 'post' || text === 'put' ? text.toUpperCase() : null;
+};
+
+const normalizeDownloadMethod = value => String(value || '').toLowerCase() === 'get' ? 'GET' : null;
+
+const validateUpload = (value, where) => {
+  if (!isObject(value)) {
+    fail(where, 'upload must be an object');
+    return null;
+  }
+  if (typeof value.url !== 'string' || !value.url) {
+    fail(where, 'upload.url must be a non-empty string');
+  }
+  const method = normalizeUploadMethod(value.method);
+  if (!method) fail(where, 'upload.method must be POST or PUT');
+  return {url: value.url, method};
+};
+
+const validateDownload = (value, where) => {
+  if (!isObject(value)) {
+    fail(where, 'download must be an object');
+    return null;
+  }
+  if (typeof value.url !== 'string' || !value.url) {
+    fail(where, 'download.url must be a non-empty string');
+  }
+  const method = normalizeDownloadMethod(value.method);
+  if (!method) fail(where, 'download.method must be GET');
+  if (own(value, 'payload')) fail(where, 'download.payload is not supported');
+  if (value.auto !== undefined && typeof value.auto !== 'boolean') {
+    fail(where, 'download.auto must be a boolean');
+  }
+  return {url: value.url, method, auto: value.auto !== false};
 };
 
 const validateExample = (name, payload, file) => {
@@ -195,11 +247,14 @@ const validateExample = (name, payload, file) => {
     if (form.data !== undefined && !isObject(form.data)) {
       fail(at, 'form.data must be an object');
     }
-    if (form.url !== undefined && (typeof form.url !== 'string' || !form.url)) {
-      fail(at, 'form.url must be a non-empty string');
+    if (own(form, 'url')) fail(at, 'form.url is no longer supported; use form.upload');
+    if (own(form, 'method')) fail(at, 'form.method is no longer supported; use form.upload.method');
+    const io = {upload: false, download: false};
+    if (form.upload !== undefined) {
+      io.upload = !!validateUpload(form.upload, `${at}.upload`);
     }
-    if (form.method !== undefined && !normalizeMethod(form.method)) {
-      fail(at, `invalid form.method ${JSON.stringify(form.method)}`);
+    if (form.download !== undefined) {
+      io.download = !!validateDownload(form.download, `${at}.download`);
     }
     if (!isObject(form.model)) {
       fail(at, 'form.model must be an object');
@@ -208,7 +263,7 @@ const validateExample = (name, payload, file) => {
     if (!ajv.validateSchema(form.model)) {
       fail(at, `invalid model schema: ${ajv.errorsText(ajv.errors)}`);
     }
-    validateView(form.view, form.model, at);
+    validateView(form.view, form.model, at, io);
   });
 
   const options = payload.options;
@@ -225,11 +280,11 @@ const validateExample = (name, payload, file) => {
   if (options.compression !== undefined && !normalizeCompression(options.compression)) {
     fail(where, `invalid options.compression ${JSON.stringify(options.compression)}`);
   }
-  if (options.method !== undefined && !normalizeMethod(options.method)) {
-    fail(where, `invalid options.method ${JSON.stringify(options.method)}`);
-  }
-  if (options.url !== undefined && (typeof options.url !== 'string' || !options.url)) {
-    fail(where, 'options.url must be a non-empty string');
+  if (own(options, 'url')) fail(where, 'options.url is no longer supported; use a form upload config');
+  if (own(options, 'method')) fail(where, 'options.method is no longer supported; use a form upload config');
+  if (own(options, 'post')) fail(where, 'options.post is no longer supported; use a form upload config');
+  if (own(options, 'upload') || own(options, 'download')) {
+    fail(where, 'upload/download must be configured on each form, not in options');
   }
 
   return {
@@ -237,9 +292,7 @@ const validateExample = (name, payload, file) => {
     forms: payload.forms,
     options: {
       classless: options.classless,
-      compression: normalizeCompression(options.compression),
-      url: options.url || '',
-      method: normalizeMethod(options.method)
+      compression: normalizeCompression(options.compression)
     }
   };
 };

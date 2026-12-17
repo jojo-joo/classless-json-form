@@ -9,11 +9,11 @@ Some UI Schema elements allow an `options` property which allows for further con
 c-jsonforms deliberately has no global form registry. Each call creates exactly one independent form instance:
 
 ```js
-const account = CJF.render(target, model, view, data)
-account.collect() // { ... }
+const form = CJF.render(target, model, view, data)
+CJF.collect(form) // { ... }
 ```
 
-To show several forms, call `CJF.render` several times with different targets, models, views and data objects. This keeps instances isolated and makes it explicit which data belongs to which form.
+To show several forms, call `CJF.render` several times with different targets, models, views and data objects. This keeps instances isolated and makes it explicit which data belongs to which form. A fifth argument can carry the form-level endpoints: `CJF.render(target, model, view, data, { upload, download })`. The runtime startup passes each form's `upload` / `download` config automatically.
 
 ## Form layout
 
@@ -34,22 +34,34 @@ The root view controls the form-wide label placement with `options.form`:
 }
 ```
 
-### Upload URL
+### Upload and download endpoints
 
-The root view can define one form-level upload URL with `options.post`:
+Communication endpoints are form-level. They live next to `model`, `view` and `data` in the form definition, never in the view or on a button:
 
 ```json
 {
-  "type": "VerticalLayout",
-  "options": {
-    "form": "aligned-1-1",
-    "post": "/api/config"
+  "model": { "...": "..." },
+  "view": { "...": "..." },
+  "data": {},
+  "upload": {
+    "url": "/api/up",
+    "method": "POST"
   },
-  "elements": []
+  "download": {
+    "url": "/api/down",
+    "method": "GET",
+    "auto": true
+  }
 }
 ```
 
-`post` is a non-empty string and there can only be one per form. Only POST is supported for now; PUT may be added later. Enum buttons (`options.format: "button"`) send the clicked value keyed by their property name to this URL; a button with `scope: "#"` sends the whole form data.
+- `upload` is optional. `url` and `method` are required; `method` must be `POST` or `PUT`.
+- `download` is optional. `url` and `method` are required; `method` must be `GET`. There is no payload for a download.
+- `download.auto` defaults to `true`. On first mount the form performs one `GET` to the download URL and replaces the whole model data with the returned JSON. Set `auto: false` to download only from a button.
+- Upload and download requests use JSON responses. A 2xx JSON response replaces the data at the target scope; 204 or an empty body keeps the current data; non-2xx keeps the current data and logs an error.
+- Buttons trigger these endpoints through `options.action: "upload"` or `options.action: "download"`. See [Controls](/controls#buttons) for `format: "button"` and `format: "buttons"`.
+
+The old `options.post` and form-level `url` / `method` fields are removed. Configure the endpoints on each form instead.
 
 ## Available elements
 
@@ -66,4 +78,4 @@ The model, view and data use the JSON Forms vocabulary. To keep a view portable:
 - use `enum` or `oneOf` with `const` / `title` for choices,
 - keep `Categorization` children as `Category`.
 
-Options such as `form`, `post` and `format` are c-jsonforms extensions; JSON Forms ignores them. JSON Forms renders `Categorization` as tabs, while c-jsonforms renders it as collapsible details.
+Options such as `form`, `format` and `action` are c-jsonforms extensions; JSON Forms ignores them. JSON Forms renders `Categorization` as tabs, while c-jsonforms renders it as collapsible details.

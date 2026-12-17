@@ -168,46 +168,23 @@ When using `format: "switch"`, only the checkbox is affected: a boolean control 
 
 <CjfDemos :forms="switchDemo.forms" />
 
-## format button
+## Buttons
 
-```json
-{
-  "type": "Control",
-  "scope": "#/properties/status/properties/ir1",
-  "options": {
-    "format": "button"
-  }
-}
-```
+Buttons come in two shapes:
 
-`format: "button"` renders one `input type="button"` per enum option. It is limited to `boolean`, `number` and `string` schemas, and the schema must provide `enum` or `oneOf` values.
+- `format: "button"` always renders a single `input[type=button]`, with the button text taken from the control's `title`.
+- `format: "buttons"` renders one `input[type=button]` per `enum` / `oneOf const` option of the target schema.
 
-The clicked value is sent as JSON with POST to the form-level `options.post` URL, keyed by the control's property name:
+`format` only decides the UI. Network behavior is opt-in through `options.action`. Currently only the button formats support `action`:
 
-```json
-{
-  "restart": 10
-}
-```
+| format | allowed `action` |
+|---|---|
+| `button` | omitted, `"upload"`, `"download"` |
+| `buttons` | omitted, `"upload"` |
 
-For example, this schema produces a `Restart` button that sends `{ "restart": 10 }`:
+The endpoints are configured on the form, not on the button. See [Upload and download endpoints](/view#upload-and-download-endpoints).
 
-```json
-"restart": {
-  "type": "number",
-  "oneOf": [
-    { "const": 10, "title": "Restart" }
-  ]
-}
-```
-
-Without `options.post`, the buttons are display-only. The root view may define only one `post` URL.
-
-Enum buttons keep the normal control label. The root form button (`scope: "#"`) has no separate label; its text is the control `title`.
-
-### Submit the whole form
-
-Use `scope: "#"` (or `"#/"`) when the button should submit the form data instead of one field value:
+### Single button: `format: "button"`
 
 ```json
 {
@@ -215,12 +192,66 @@ Use `scope: "#"` (or `"#/"`) when the button should submit the form data instead
   "scope": "#",
   "title": "Save",
   "options": {
-    "format": "button"
+    "format": "button",
+    "action": "upload"
   }
 }
 ```
 
-This needs no model property and no `data` entry. The button text is the control's `title`. Clicking it sends the complete form data to the form-level `options.post` URL.
+`format: "button"` always renders one button, regardless of the target schema or whether its scope is the root. The `title` is required and is the button text. `scope` selects the data the action operates on: `#` is the whole model, any other scope is a subtree.
 
-There is no separate `options.submit` flag.
+- No `action`: a plain button that only displays; no request is made.
+- `action: "upload"`: sends the JSON value at `scope` to the form's `upload` URL using its `method` (`POST` or `PUT`). With `scope: "#"` the whole collected model is sent; with a subtree scope only that value is sent. A 2xx JSON response replaces the value at the same scope; 204 or an empty body keeps the current data; non-2xx keeps the data and logs an error.
+- `action: "download"`: `GET`s the form's `download` URL. A 2xx JSON response replaces the value at `scope` the same way.
 
+```json
+{
+  "type": "Control",
+  "scope": "#/properties/address",
+  "title": "Load address",
+  "options": {
+    "format": "button",
+    "action": "download"
+  }
+}
+```
+
+### Enum buttons: `format: "buttons"`
+
+```json
+{
+  "type": "Control",
+  "scope": "#/properties/status/properties/ir1",
+  "options": {
+    "format": "buttons",
+    "action": "upload"
+  }
+}
+```
+
+`format: "buttons"` renders one button per option. It is limited to `boolean`, `number` and `string` schemas that provide `enum` or `oneOf` values.
+
+For example, this schema produces `Erase`, `Study` and `Send` buttons:
+
+```json
+"ir1": {
+  "type": "number",
+  "oneOf": [
+    { "const": 0, "title": "Erase" },
+    { "const": 1, "title": "Study" },
+    { "const": 2, "title": "Send" }
+  ]
+}
+```
+
+- No `action`: the option buttons are display-only.
+- `action: "upload"`: clicking an option sends that option's `const` value as JSON to the form's `upload` URL, using its `method` (`POST` or `PUT`). The payload keeps the original property key. For the example above it is:
+
+  ```json
+  { "ir1": 2 }
+  ```
+
+  A 2xx JSON response replaces the value at the control's scope; 204 or an empty body keeps the current data; non-2xx keeps the data and logs an error. Return 204 when the click should only trigger an action on the server.
+- `action: "download"` is not supported for `buttons`. Use `format: "button"` with `action: "download"` to load a value into an enum property.
+
+Enum buttons keep the normal control label. If `buttons` is used on an enum schema at the root scope, there is no property key, so the clicked `const` value itself is sent.

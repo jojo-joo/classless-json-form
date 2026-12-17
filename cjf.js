@@ -146,14 +146,22 @@ const radioBody = (s, path, id, ro, label) => {
     ).join('') + '</fieldset>';
 };
 
-const buttonBody = (s, path, key, ro) =>
-  '<h>' + enumOptions(s).map(option =>
-    `<input type="button" value="${esc(option.label)}"` +
-    ` data-value="${esc(JSON.stringify(option.value))}"` +
-    ` data-key="${esc(key == null ? '' : key)}"` +
-    ` data-path="${esc(nameOf(path))}"` +
-    `${ro ? ' disabled data-lock' : ''}>`
-  ).join('') + '</h>';
+const actionAttrs = (action, path) =>
+  action === 'upload' || action === 'download'
+    ? ` data-action="${action}" data-scope="${esc(JSON.stringify(path))}"`
+    : '';
+
+const buttonBody = (s, path, key, ro, action) =>
+  '<h>' + enumOptions(s).map(option => {
+    let a = ` type="button" value="${esc(option.label)}"`;
+    if (action === 'upload') {
+      a += ` data-action="upload" data-scope="${esc(JSON.stringify(path))}"` +
+        ` data-key="${esc(key == null ? '' : key)}"` +
+        ` data-value="${esc(JSON.stringify(option.value))}"`;
+    }
+    if (ro) a += ' disabled data-lock';
+    return `<input${a}>`;
+  }).join('') + '</h>';
 
 const vHTML = (label, body, attrs, required, forId) =>
   `<v${attrs}>${label ? `<label${req(required)}${forId ? ` for="${forId}"` : ''}>${esc(label)}</label>` : ''}${body}</v>`;
@@ -167,12 +175,13 @@ const controlHTML = (n, ctx) => {
   const attrs = ruleAttrs(n, ctx);
 
   const format = n.options && n.options.format;
+  const action = n.options && n.options.action;
   if (format === 'button') {
-    if (r.path.length === 0) {
-      return `<v${attrs}><input type="button" value="${esc(n.title)}" data-path=""` +
-        `${ro ? ' disabled data-lock' : ''}></v>`;
-    }
-    return vHTML(label, buttonBody(s, r.path, r.key, ro), attrs, r.required, '');
+    return `<v${attrs}><input type="button" value="${esc(n.title)}"${actionAttrs(action, r.path)}` +
+      `${ro ? ' disabled data-lock' : ''}></v>`;
+  }
+  if (format === 'buttons') {
+    return vHTML(label, buttonBody(s, r.path, r.key, ro, action), attrs, r.required, '');
   }
 
   if (s.type === 'array' || s.items) {
@@ -389,7 +398,58 @@ const refresh = form => {
   qa('[data-rule]', form).forEach(el => applyRule(el, data));
 };
 
-const renderForm = (root, model, view, data) => {
+const readData = async (res, label) => {
+  if (!res.ok) {
+    let detail = '';
+    try { detail = (await res.text()).trim(); } catch {}
+    console.error(`CJF: ${label} failed: HTTP ${res.status}${detail ? ' ' + detail.slice(0, 200) : ''}`);
+    return null;
+  }
+  if (res.status === 204) return {has: false};
+  const text = await res.text();
+  if (!text.trim()) return {has: false};
+  try {
+    return {has: true, value: JSON.parse(text)};
+  } catch (err) {
+    console.error(`CJF: ${label} returned invalid JSON`, err);
+    return null;
+  }
+};
+
+const applyScopeData = (form, path, value) => {
+  const meta = form.__cjfMeta;
+  if (!meta || meta.root.__cjfGen !== form.__cjfGen) return;
+  refresh(form);
+  let data = form.__cjfData;
+  if (!path.length) {
+    data = value;
+  } else {
+    data = clone(data);
+    set(data, path, value);
+  }
+  renderForm(meta.root, meta.model, meta.view, data, meta.config, true);
+};
+
+const doRequest = async (form, direction, payload, path) => {
+  const meta = form.__cjfMeta;
+  const endpoint = meta && meta.config && meta.config[direction];
+  if (!endpoint || !endpoint.url) return;
+  const method = String(endpoint.method || '').toUpperCase();
+  const init = {method, headers: {'Accept': 'application/json'}};
+  if (payload !== undefined) {
+    init.headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(payload);
+  }
+  try {
+    const res = await fetch(endpoint.url, init);
+    const result = await readData(res, `${method} ${endpoint.url}`);
+    if (result && result.has) applyScopeData(form, path, result.value);
+  } catch (err) {
+    console.error(`CJF: ${method} ${endpoint.url} failed`, err);
+  }
+};
+
+const renderForm = (root, model, view, data, config, noAuto) => {
   if (typeof root === 'string') root = q(root);
   if (!root) throw new Error('CJF: no target');
 
@@ -397,9 +457,20 @@ const renderForm = (root, model, view, data) => {
   D = data && typeof data === 'object' ? data : {};
 
   ++SEQ;
+  root.__cjfGen = (root.__cjfGen || 0) + 1;
   root.innerHTML = formHTML(view);
   const form = root.firstElementChild;
   form.__cjfData = clone(D);
+  form.__cjfGen = root.__cjfGen;
+  form.__cjfMeta = {
+    root,
+    model,
+    view,
+    config: {
+      upload: config && config.upload,
+      download: config && config.download
+    }
+  };
   refresh(form);
 
   if (!root.__cjf) {
@@ -408,34 +479,43 @@ const renderForm = (root, model, view, data) => {
       root.addEventListener(type, e => {
         if (e.target.form) refresh(e.target.form);
       });
-    }    root.addEventListener('click', e => {
-      const button = e.target.closest('input[type=button][data-path]');
-      if (button) {
-        const form = button.form;
-        const url = form && form.dataset.url;
-        if (!url) return;
-        let body;
-        if (button.dataset.path === '') {
-          body = collect(form, form.__cjfData);
-        } else {
+    }
+    root.addEventListener('click', e => {
+      const button = e.target.closest('input[type=button][data-action]');
+      if (!button) return;
+      const form = button.form;
+      if (!form || !form.__cjfMeta) return;
+      let path;
+      try {
+        path = JSON.parse(button.dataset.scope || '[]');
+      } catch (err) {
+        return;
+      }
+      if (!Array.isArray(path)) return;
+      if (button.dataset.action === 'download') {
+        doRequest(form, 'download', undefined, path);
+      } else if (button.dataset.action === 'upload') {
+        if (button.hasAttribute('data-value')) {
+          let value;
           try {
-            const value = JSON.parse(button.dataset.value);
-            body = button.dataset.key ? {[button.dataset.key]: value} : value;
+            value = JSON.parse(button.dataset.value);
           } catch (err) {
             return;
           }
+          const key = button.dataset.key;
+          doRequest(form, 'upload', key ? {[key]: value} : value, path);
+        } else {
+          refresh(form);
+          const data = form.__cjfData || {};
+          const value = path.length ? get(data, path) : data;
+          doRequest(form, 'upload', value === undefined ? null : value, path);
         }
-        fetch(url, {
-          method: form.dataset.method || 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(body)
-        }).catch(err => {
-          console.error(`CJF: ${form.dataset.method || 'POST'} ${url} failed`, err);
-        });
-        return;
       }
     });
   }
+
+  const download = form.__cjfMeta.config.download;
+  if (!noAuto && download && download.auto !== false) doRequest(form, 'download', undefined, []);
 
   return form;
 };
@@ -447,7 +527,6 @@ const cfg = window.CJF_CONFIG;
 if (cfg) {
   const app = q('main');
   const forms = cfg.forms || [];
-  const options = cfg.options || {};
 
   if (forms.length > 1) {
     app.innerHTML = `<nav>${forms.map(form => `<a href="#" onclick="event.preventDefault()">${esc(form.name || '')}</a>`).join('')}</nav>` +
@@ -471,10 +550,7 @@ if (cfg) {
 
   forms.forEach((entry, i) => {
     const panel = forms.length > 1 ? app.children[i + 1] : app;
-    renderForm(panel, entry.model, entry.view, clone(entry.data || {}));
-    const form = panel.firstElementChild;
-    form.dataset.url = entry.url || options.url || '';
-    form.dataset.method = String(entry.method || options.method || 'post').toUpperCase();
+    renderForm(panel, entry.model, entry.view, clone(entry.data || {}), entry);
   });
 }
 
