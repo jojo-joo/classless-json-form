@@ -7,6 +7,7 @@ import arraysInline from '../example/arrays_inline/build.json'
 import radioDemo from '../example/controls_radio/build.json'
 import switchDemo from '../example/controls_switch/build.json'
 import readonlyDemo from '../example/controls_readonly/build.json'
+import sliderDemo from '../example/controls_slider/build.json'
 </script>
 
 # Controls
@@ -167,6 +168,31 @@ When using the `readonly` option, you can disable the control or the whole layou
 When using `format: "switch"`, only the checkbox is affected: a boolean control is rendered as a toggle switch button. Other control types ignore this option.
 
 <CjfDemos :forms="switchDemo.forms" />
+
+## slider
+
+```json
+{
+  "options": {
+    "format": "slider"
+  }
+}
+```
+
+When using `format: "slider"` on a `number` schema, the control is rendered as an `<input type="range">`.
+
+The schema must define both a numeric `minimum` and a numeric `maximum`, with `minimum` less than `maximum`; otherwise the build fails. If the schema has a positive `multipleOf`, it is used as the range input's `step`; otherwise `step` is `"any"`.
+
+```json
+{
+  "type": "number",
+  "minimum": 0,
+  "maximum": 100,
+  "multipleOf": 1
+}
+```
+
+<CjfDemos :forms="sliderDemo.forms" />
 
 ## Buttons
 

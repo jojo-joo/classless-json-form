@@ -111,13 +111,19 @@ const ruleAttrs = (n, ctx) => {
 const isNum = s => s.type === 'number';
 const req = on => on ? ' data-req' : '';
 const inputHTML = (s, path, id, opts) => {
-  const type = s.type === 'boolean' ? 'checkbox' : isNum(s) ? 'number' : FMT[s.format] || 'text';
+  const type = opts.slider ? 'range'
+    : s.type === 'boolean' ? 'checkbox' : isNum(s) ? 'number' : FMT[s.format] || 'text';
   const v = get(D, path);
   let a = ` type="${type}" id="${id}" name="${nameOf(path)}"`;
 
   if (opts.aria) a += ` aria-label="${esc(opts.aria)}"`;
   if (opts.switch && type === 'checkbox') a += ' role="switch"';
-  if (opts.ro) a += type === 'checkbox' ? ' disabled data-lock' : ' readonly data-lock';
+  if (opts.ro) a += type === 'checkbox' || type === 'range' ? ' disabled data-lock' : ' readonly data-lock';
+  if (opts.slider) {
+    const step = typeof s.multipleOf === 'number' && Number.isFinite(s.multipleOf) && s.multipleOf > 0
+      ? s.multipleOf : 'any';
+    a += ` min="${esc(s.minimum)}" max="${esc(s.maximum)}" step="${esc(step)}" data-type="number"`;
+  }
   if (type === 'datetime-local' || type === 'time') a += ' step="1"';
   if (type === 'checkbox') {
     if (v === true) a += ' checked';
@@ -200,8 +206,10 @@ const controlHTML = (n, ctx) => {
       `${label ? `<span class="cjf-lbl"${req(r.required)} aria-hidden="true">${esc(label)}</span>` : ''}` +
       `<h>${radioBody(s, r.path, id, ro, label)}</h></v>`;
   }
-  const body = options.length ? selectHTML(s, r.path, id, {ro})
-    : inputHTML(s, r.path, id, {ro, switch: format === 'switch'});
+  const body = format === 'slider'
+    ? inputHTML(s, r.path, id, {ro, slider: true})
+    : options.length ? selectHTML(s, r.path, id, {ro})
+      : inputHTML(s, r.path, id, {ro, switch: format === 'switch'});
   return vHTML(label, body, attrs, r.required, id);
 };
 

@@ -114,6 +114,15 @@ const walkView = (element, base, basePath, where, io) => {
       if (!['boolean', 'number', 'string'].includes(schema.type) || !enumValues(schema).length) {
         fail(where, 'format "buttons" needs boolean/number/string with enum');
       }
+    } else if (format === 'slider') {
+      if (schema.type !== 'number') {
+        fail(where, 'format "slider" needs a number schema');
+      } else if (typeof schema.minimum !== 'number' || !Number.isFinite(schema.minimum) ||
+        typeof schema.maximum !== 'number' || !Number.isFinite(schema.maximum)) {
+        fail(where, 'format "slider" needs numeric minimum and maximum');
+      } else if (schema.minimum >= schema.maximum) {
+        fail(where, 'format "slider" needs minimum < maximum');
+      }
     }
     if (action !== undefined) {
       if (format === 'button') {

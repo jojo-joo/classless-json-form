@@ -304,6 +304,14 @@
         "type": "VerticalLayout",
         "elements": [
           {
+            "type": "Control",
+            "scope": "#/properties/age",
+            "label": "Age",
+            "options": {
+              "format": "slider"
+            }
+          },
+          {
             "type": "HorizontalLayout",
             "elements": [
               {

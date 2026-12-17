@@ -1,0 +1,53 @@
+{
+  "forms": [
+    {
+      "model": {
+        "type": "object",
+        "properties": {
+          "volume": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "multipleOf": 1
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": -20,
+            "maximum": 50,
+            "multipleOf": 0.5
+          }
+        }
+      },
+      "view": {
+        "title": "Slider",
+        "type": "VerticalLayout",
+        "elements": [
+          {
+            "type": "Control",
+            "scope": "#/properties/volume",
+            "label": "Volume",
+            "options": {
+              "format": "slider"
+            }
+          },
+          {
+            "type": "Control",
+            "scope": "#/properties/temperature",
+            "label": "Temperature",
+            "options": {
+              "format": "slider"
+            }
+          }
+        ]
+      },
+      "data": {
+        "volume": 60,
+        "temperature": 22.5
+      }
+    }
+  ],
+  "options": {
+    "classless": "vp.min.css",
+    "compression": "brotli"
+  }
+}
